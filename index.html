@@ -9667,6 +9667,14 @@ function formatMathTextForSpeech(raw){
  s=s.replace(/\r?\n+/g,'. ');
  s=s.replace(/\b(\d{1,3})\s(\d{3})(?=\b)/g,'$1$2');
  s=s.replace(/\b(\d{1,3})\s(\d{3})(?=\b)/g,'$1$2');
+ // Chuẩn hóa chữ viết tắt "VD" và các tên đơn vị có dấu gạch ngang
+ s=s.replace(/(^|[^A-Za-z\u00C0-\u1EF9])VD\s*:?(?=$|[^A-Za-z\u00C0-\u1EF9])/g,'$1ví dụ ');
+ s=s.replace(/xăng\s*-\s*ti\s*-\s*mét/gi,'xăng ti mét');
+ s=s.replace(/đề\s*-\s*xi\s*-\s*mét/gi,'đề xi mét');
+ s=s.replace(/mi\s*-\s*li\s*-\s*mét/gi,'mi li mét');
+ s=s.replace(/ki\s*-\s*lô\s*-\s*mét/gi,'ki lô mét');
+ s=s.replace(/ki\s*-\s*lô\s*-\s*gam/gi,'ki lô gam');
+ s=s.replace(/mi\s*-\s*li\s*-\s*lít/gi,'mi li lít');
  s=s.replace(/dấu\s*\?/gi,'dấu hỏi chấm');
  s=s.replace(/ô\s*dấu\s*\?/gi,'ô dấu hỏi chấm');
  s=s.replace(/([+,])\s*(?:…|\.{3,})\s*([+,])/g,'$1 vân vân $2');
@@ -9677,6 +9685,33 @@ function formatMathTextForSpeech(raw){
  s=s.replace(/_{2,}/g,blankWord);
  s=s.replace(/…|\.{3,}/g,blankWord);
  s=s.replace(/\b(\d{1,2})\s*:\s*([0-5]\d)\b/g,(m,h,mn)=>`${h} giờ ${mn==='00'?'đúng':Number(mn)+' phút'}`);
+ // 1. Đơn vị đo đặt trong ngoặc đơn: (cm), (dm), (mm), (km), (m), (kg), (g), (l), (ml), (cm²), (đơn vị: cm)...
+ const parenUnits=[
+  ['cm(?:³|3)','xăng ti mét khối',true],
+  ['dm(?:³|3)','đề xi mét khối',true],
+  ['m(?:³|3)','mét khối',true],
+  ['cm(?:²|2)','xăng ti mét vuông',true],
+  ['dm(?:²|2)','đề xi mét vuông',true],
+  ['mm(?:²|2)','mi li mét vuông',true],
+  ['km(?:²|2)','ki lô mét vuông',true],
+  ['m(?:²|2)','mét vuông',true],
+  ['km\\s*\\/\\s*(?:giờ|h)','ki lô mét trên giờ',true],
+  ['cm','xăng ti mét',true],
+  ['dm','đề xi mét',true],
+  ['mm','mi li mét',true],
+  ['km','ki lô mét',true],
+  ['kg','ki lô gam',true],
+  ['ml','mi li lít',true],
+  ['m','mét',false],
+  ['g','gam',false],
+  ['(?:l|ℓ)','lít',false],
+  ['°C','độ xê',true]
+ ];
+ for(const [pat,spokenUnit,ci] of parenUnits){
+  const re=new RegExp(`\\s*\\(\\s*(?:đơn\\s*vị\\s*:?\\s*)?${pat}\\s*\\)`,ci?'gi':'g');
+  s=s.replace(re,`, đơn vị ${spokenUnit}`);
+ }
+ // 2. Phép tính & so sánh
  s=s.replace(/(\d)\s*[×xX]\s*(\d)/g,'$1 nhân $2');
  s=s.replace(/×/g,' nhân ');
  s=s.replace(/(\d)\s*[:÷]\s*(\d)/g,'$1 chia $2');
@@ -9691,15 +9726,41 @@ function formatMathTextForSpeech(raw){
  s=s.replace(/\b1\/3\b/g,'một phần ba');
  s=s.replace(/\b1\/4\b/g,'một phần tư');
  s=s.replace(/\b1\/5\b/g,'một phần năm');
- s=s.replace(/(\d)\s*cm\b/gi,'$1 xăng ti mét');
- s=s.replace(/(\d)\s*dm\b/gi,'$1 đề xi mét');
- s=s.replace(/(\d)\s*mm\b/gi,'$1 mi li mét');
- s=s.replace(/(\d)\s*km\b/gi,'$1 ki lô mét');
- s=s.replace(/(\d)\s*kg\b/gi,'$1 ki lô gam');
- s=s.replace(/(\d)\s*g\b/gi,'$1 gam');
- s=s.replace(/(\d)\s*(?:l|ℓ)\b/g,'$1 lít');
- s=s.replace(/(\d)\s*m\b/gi,'$1 mét');
- s=s.replace(/^\s*\.\s*/,'');
+ // 3. Đơn vị đo nhiều chữ cái đứng sau số hoặc đứng độc lập (vd: "bao nhiêu cm?", "bằng mấy dm.", "5 cm")
+ const multiUnits=[
+  ['cm(?:³|3)','xăng ti mét khối'],
+  ['dm(?:³|3)','đề xi mét khối'],
+  ['m(?:³|3)','mét khối'],
+  ['cm(?:²|2)','xăng ti mét vuông'],
+  ['dm(?:²|2)','đề xi mét vuông'],
+  ['mm(?:²|2)','mi li mét vuông'],
+  ['km(?:²|2)','ki lô mét vuông'],
+  ['m(?:²|2)','mét vuông'],
+  ['km\\s*\\/\\s*(?:giờ|h)','ki lô mét trên giờ'],
+  ['cm','xăng ti mét'],
+  ['dm','đề xi mét'],
+  ['mm','mi li mét'],
+  ['km','ki lô mét'],
+  ['kg','ki lô gam'],
+  ['ml','mi li lít']
+ ];
+ for(const [pat,spokenUnit] of multiUnits){
+  const reNum=new RegExp(`(\\d)\\s*${pat}(?=$|[^A-Za-z\\u00C0-\\u1EF9])`,'gi');
+  s=s.replace(reNum,`$1 ${spokenUnit}`);
+  const reWord=new RegExp(`(^|[^A-Za-z\\u00C0-\\u1EF9])${pat}(?=$|[^A-Za-z\\u00C0-\\u1EF9])`,'gi');
+  s=s.replace(reWord,`$1${spokenUnit}`);
+ }
+ // 4. Đơn vị 1 chữ cái (m, g, l, ℓ): đứng sau số hoặc sau cụm hỏi/đổi đơn vị
+ s=s.replace(/(\d)\s*°C(?=$|[^A-Za-z\u00C0-\u1EF9])/gi,'$1 độ xê');
+ s=s.replace(/(\d)\s*g(?=$|[^A-Za-z\u00C0-\u1EF9])/g,'$1 gam');
+ s=s.replace(/(\d)\s*(?:l|ℓ)(?=$|[^A-Za-z\u00C0-\u1EF9])/g,'$1 lít');
+ s=s.replace(/(\d)\s*m(?=$|[^A-Za-z\u00C0-\u1EF9])/g,'$1 mét');
+ s=s.replace(/(bằng mấy|ô trống|chỗ trống|bao nhiêu|đơn vị\s*:?)\s+m(?=$|[^A-Za-z\u00C0-\u1EF9])/gi,'$1 mét');
+ s=s.replace(/(bằng mấy|ô trống|chỗ trống|bao nhiêu|đơn vị\s*:?)\s+g(?=$|[^A-Za-z\u00C0-\u1EF9])/gi,'$1 gam');
+ s=s.replace(/(bằng mấy|ô trống|chỗ trống|bao nhiêu|đơn vị\s*:?)\s+(?:l|ℓ)(?=$|[^A-Za-z\u00C0-\u1EF9])/gi,'$1 lít');
+ // Làm gọn dấu câu
+ s=s.replace(/^\s*[.,]\s*/,'');
+ s=s.replace(/,\s*([.,?!;:])/g,'$1');
  s=s.replace(/\s*([.,?!;:])\s*/g,'$1 ');
  s=s.replace(/\.\s*\./g,'.');
  s=s.replace(/\s+/g,' ').trim();
