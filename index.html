@@ -13027,7 +13027,7 @@ async function applyUserSession(user, isFreshLogin=false){
  lbArenaMode='all';
  syncLeaderboardScopeUI();
  if(user.role==='student'){loadStudentHomeworks(true,true);}else{const hb=$('#studentHomeworkBox');if(hb)hb.hidden=true;updateAssignedNavBadge();}
- if(user.role==='teacher'){loadTeacherStudents(true,true);loadTeacherAssignments(true,true);}
+ if(user.role==='teacher'){loadTeacherStudents(true,true);loadTeacherAssignments(true,true);}else{teacherStudentsCache=[];teacherAssignmentsCache=[];}
  loadClassLeaderboard(true,true);
  if(isRegisteredTrialAccount(user)){syncRegisteredTrialAccountFromCloud().catch(()=>{});}
  startLiveSyncTimers();
@@ -13041,7 +13041,7 @@ function logoutUser(){
  clearMathCursor();
  clearSession();
  progress=emptyProgress();
- studentHwCache=[];studentSubsMap={};_lastStuHwFetch=0;lbStudentsCache=[];lbArenaMap={};lbGlobalCache=null;lbAllStudentsCache=null;lbAllBoardsCache=null;lbTeachersCache=null;lbLastFetch=0;lbGlobalLastFetch=0;
+ teacherStudentsCache=[];teacherAssignmentsCache=[];studentHwCache=[];studentSubsMap={};_lastStuHwFetch=0;lbStudentsCache=[];lbArenaMap={};lbGlobalCache=null;lbAllStudentsCache=null;lbAllBoardsCache=null;lbTeachersCache=null;lbLastFetch=0;lbGlobalLastFetch=0;
  syncTopAccountBar('');
  $('#navAdmin').hidden=true;$('#navStudents').hidden=true;
  if($('#navAssigned')){$('#navAssigned').hidden=true;$('#navAssigned').classList.remove('has-pending-hw');}
@@ -13261,6 +13261,7 @@ async function createBulkStudents(){
 }
 
 function openEditStudentModal(username){
+ if(!currentUser||currentUser.role!=='teacher')return;
  const s=teacherStudentsCache.find(x=>x.username===username);if(!s)return;
  $('#eaTitle').textContent=`✏️ Chỉnh sửa học sinh: ${s.username}`;
  $('#eaBody').innerHTML=`
@@ -13289,6 +13290,7 @@ function openEditStudentModal(username){
 }
 
 async function toggleStudentActive(teacherId,username,fromAdmin){
+ if(!currentUser||(fromAdmin?currentUser.role!=='admin':currentUser.role!=='teacher'))return;
  const list=fromAdmin?adminStudentsCache:teacherStudentsCache;
  const s=list.find(x=>x.username===username&&x.teacherId===teacherId);if(!s)return;
  const next=s.active===false?true:false;
@@ -13300,6 +13302,7 @@ async function toggleStudentActive(teacherId,username,fromAdmin){
 }
 
 async function deleteStudentAccount(teacherId,username,fromAdmin){
+ if(!currentUser||(fromAdmin?currentUser.role!=='admin':currentUser.role!=='teacher'))return;
  if(!confirm(`Xóa tài khoản học sinh "${username}" và toàn bộ tiến độ lưu trên hệ thống?`))return;
  try{
   await Promise.all([
@@ -13314,6 +13317,7 @@ async function deleteStudentAccount(teacherId,username,fromAdmin){
 
 // ===== MODAL CHI TIẾT TIẾN ĐỘ HỌC SINH (DÙNG CHUNG CHO GIÁO VIÊN & ADMIN) =====
 async function openStudentDetail(teacherId,username){
+ if(!currentUser||(currentUser.role!=='teacher'&&currentUser.role!=='admin'))return;
  $('#studentDetailOverlay').classList.add('show');
  $('#sdTitle').textContent='Đang tải…';$('#sdMeta').textContent='';
  $('#sdBody').innerHTML='<div class="empty">⏳ Đang tải chi tiết tiến độ học tập…</div>';
@@ -13556,6 +13560,7 @@ function switchAdminTab(name,skipHist=false){
 }
 
 async function createTeacherAccount(){
+ if(!currentUser||currentUser.role!=='admin')return;
  const fullName=($('#gvFullName').value||'').trim();
  const username=cleanKey($('#gvUser').value);
  const password=($('#gvPass').value||'').trim();
@@ -13575,6 +13580,7 @@ async function createTeacherAccount(){
 }
 
 function openEditTeacherModal(username){
+ if(!currentUser||currentUser.role!=='admin')return;
  const t=adminTeachersCache.find(x=>x.username===username);if(!t)return;
  $('#eaTitle').textContent=`✏️ Chỉnh sửa Giáo viên: ${t.username}`;
  $('#eaBody').innerHTML=`
@@ -13608,6 +13614,7 @@ function openEditTeacherModal(username){
 }
 
 async function toggleTeacherActive(username){
+ if(!currentUser||currentUser.role!=='admin')return;
  const t=adminTeachersCache.find(x=>x.username===username);if(!t)return;
  const next=t.active===false?true:false;
  try{
@@ -13618,6 +13625,7 @@ async function toggleTeacherActive(username){
 }
 
 async function deleteTeacherAccount(username){
+ if(!currentUser||currentUser.role!=='admin')return;
  const stus=adminStudentsCache.filter(s=>s.teacherId===username);
  if(!confirm(`Xóa tài khoản Giáo viên "${username}"${stus.length?` cùng ${stus.length} học sinh do GV này quản lý`:''}?`))return;
  try{
@@ -19932,6 +19940,7 @@ async function handleRegisterSubmit(e){
     fullName,
     childGrades,
     grade:childGrades[0],
+    canManageStudents:false,
     active:true,
     isRegisteredTrial:true,
     trialDays:REG_TRIAL_DAYS,
@@ -20138,6 +20147,7 @@ function renderAdminParentsTable(){
  tbody.querySelectorAll('[data-ph-del]').forEach(b=>b.onclick=()=>deleteParentAccount(b.dataset.phDel));
 }
 async function upgradeParentAccount(username){
+ if(!currentUser||currentUser.role!=='admin')return;
  const p=adminParentsCache.find(x=>x.username===username);if(!p)return;
  if(!confirm(`Nâng cấp tài khoản Phụ huynh "${p.fullName}" lên chính thức (không giới hạn 3 ngày, 10 đề/ngày và mở nhiều mã đề)?`))return;
  try{
@@ -20147,6 +20157,7 @@ async function upgradeParentAccount(username){
  }catch(e){showToast('Lỗi nâng cấp: '+e.message,'err');}
 }
 async function toggleParentActive(username){
+ if(!currentUser||currentUser.role!=='admin')return;
  const p=adminParentsCache.find(x=>x.username===username);if(!p)return;
  const next=p.active===false?true:false;
  try{
@@ -20156,6 +20167,7 @@ async function toggleParentActive(username){
  }catch(e){showToast('Lỗi cập nhật: '+e.message,'err');}
 }
 async function deleteParentAccount(username){
+ if(!currentUser||currentUser.role!=='admin')return;
  const p=adminParentsCache.find(x=>x.username===username);if(!p)return;
  if(!confirm(`Xóa tài khoản Phụ huynh "${p.fullName}" (${username})?`))return;
  try{
