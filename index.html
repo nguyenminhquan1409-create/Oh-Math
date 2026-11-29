@@ -8033,6 +8033,328 @@ html.force-desktop-view .view-mode-btn {
  .claw-plush-svg { width: 44px; height: 36px; }
 }
 
+
+/* ===== CẬP NHẬT V50: CHIA ĐÔI NÚT ĐĂNG KÝ / TRẢI NGHIỆM & MODAL ĐĂNG KÝ DÙNG THỬ 3 NGÀY ===== */
+.role-parent{background:#dcfce7;color:#15803d}
+.auth-dual-actions{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ width:100%;
+}
+.auth-dual-btn{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:8px!important;
+ min-height:50px!important;
+ padding:10px 12px!important;
+ border:0;
+ border-radius:13px!important;
+ font-size:15px!important;
+ font-weight:800!important;
+ color:#ffffff!important;
+ line-height:1.25!important;
+ transition:transform .14s ease, filter .14s ease, box-shadow .14s ease;
+ white-space:nowrap;
+}
+.auth-dual-btn:hover:not(:disabled){
+ filter:brightness(1.06);
+ transform:translateY(-1px);
+}
+.auth-dual-btn:active:not(:disabled){
+ transform:scale(0.98);
+}
+.btn-register-split{
+ background:linear-gradient(110deg,#f59e0b 0%,#ea580c 100%)!important;
+ box-shadow:0 6px 16px rgba(234,88,12,.28);
+}
+.btn-trial-split{
+ background:linear-gradient(110deg,#16a34a 0%,#22c55e 100%)!important;
+ box-shadow:0 6px 16px rgba(22,163,74,.28);
+}
+.btn-trial-split.is-locked,
+.btn-trial-split:disabled{
+ background:#cbd5e1!important;
+ color:#475569!important;
+ box-shadow:none!important;
+ cursor:not-allowed!important;
+ opacity:0.85!important;
+}
+.reg-btn-ic{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ width:22px;
+ height:22px;
+ flex:0 0 22px;
+}
+
+/* Modal Đăng ký Phụ Huynh / Giáo Viên (Nền mạch điện + đám mây đồng bộ .auth-right) */
+.reg-overlay{
+ position:fixed;
+ inset:0;
+ z-index:2200;
+ background:rgba(14,26,66,.72);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:14px;
+ overflow-y:auto;
+}
+.reg-overlay[hidden]{display:none!important}
+.reg-modal{
+ position:relative;
+ isolation:isolate;
+ width:min(640px,100%);
+ max-height:94vh;
+ overflow:hidden;
+ display:flex;
+ flex-direction:column;
+ background-color:#ffffff;
+ background-image:
+  url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 540' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='rc1' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='%232563eb' stop-opacity='0.28'/><stop offset='50%' stop-color='%2306b6d4' stop-opacity='0.24'/><stop offset='100%' stop-color='%236366f1' stop-opacity='0.28'/></linearGradient><linearGradient id='rc2' x1='1' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='%230ea5e9' stop-opacity='0.26'/><stop offset='100%' stop-color='%233b82f6' stop-opacity='0.18'/></linearGradient></defs><g fill='%233b82f6' fill-opacity='0.10'><circle cx='350' cy='24' r='1.5'/><circle cx='370' cy='24' r='1.5'/><circle cx='390' cy='24' r='1.5'/><circle cx='410' cy='24' r='1.5'/><circle cx='430' cy='24' r='1.5'/><circle cx='350' cy='44' r='1.5'/><circle cx='370' cy='44' r='1.5'/><circle cx='390' cy='44' r='1.5'/><circle cx='410' cy='44' r='1.5'/><circle cx='430' cy='44' r='1.5'/><circle cx='370' cy='64' r='1.5'/><circle cx='390' cy='64' r='1.5'/><circle cx='410' cy='64' r='1.5'/><circle cx='430' cy='64' r='1.5'/><circle cx='28' cy='470' r='1.5'/><circle cx='48' cy='470' r='1.5'/><circle cx='68' cy='470' r='1.5'/><circle cx='88' cy='470' r='1.5'/><circle cx='28' cy='490' r='1.5'/><circle cx='48' cy='490' r='1.5'/><circle cx='68' cy='490' r='1.5'/><circle cx='88' cy='490' r='1.5'/><circle cx='28' cy='510' r='1.5'/><circle cx='48' cy='510' r='1.5'/><circle cx='68' cy='510' r='1.5'/></g><g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M196 0 V24 L224 52 H302 L326 28 H392 L416 52 H460' stroke='url(%23rc1)' stroke-width='2.1'/><path d='M238 0 V18 L258 38 H308 L334 12 H424' stroke='url(%23rc2)' stroke-width='1.7'/><path d='M348 0 V32 L374 58 H416 L440 82 V154' stroke='url(%23rc1)' stroke-width='1.9'/><path d='M460 104 H422 L398 128 V176' stroke='%2306b6d4' stroke-opacity='0.22' stroke-width='1.7'/><path d='M286 52 V76 L306 96 H352' stroke='%236366f1' stroke-opacity='0.18' stroke-width='1.5'/><path d='M0 36 H54 L78 60 H136' stroke='url(%23rc2)' stroke-width='1.9'/><path d='M0 54 H42 L68 80 H108' stroke='%233b82f6' stroke-opacity='0.18' stroke-width='1.5'/><path d='M0 144 H22 L40 162 V214' stroke='%2306b6d4' stroke-opacity='0.16' stroke-width='1.5'/><path d='M460 226 H434 L416 244 V316 L436 336 H460' stroke='%233b82f6' stroke-opacity='0.17' stroke-width='1.6'/><path d='M0 432 H44 L72 460 H148 L174 486 V540' stroke='url(%23rc1)' stroke-width='2.1'/><path d='M0 456 H32 L64 488 H128 L152 512 V540' stroke='url(%23rc2)' stroke-width='1.7'/><path d='M88 460 V426 L108 406 H156' stroke='%2306b6d4' stroke-opacity='0.18' stroke-width='1.5'/><path d='M460 416 H408 L382 442 H316 L288 470 V540' stroke='url(%23rc1)' stroke-width='2.1'/><path d='M460 444 H418 L392 470 H336 L312 494 V540' stroke='url(%23rc2)' stroke-width='1.7'/><path d='M460 478 H426 L402 502 H356' stroke='%236366f1' stroke-opacity='0.22' stroke-width='1.6'/><path d='M218 540 V506 L242 482 H274' stroke='%230ea5e9' stroke-opacity='0.20' stroke-width='1.6'/><g stroke='%232563eb' stroke-opacity='0.24' stroke-width='1.5'><rect x='392' y='66' width='22' height='22' rx='4' fill='%23dbeafe' fill-opacity='0.45'/><rect x='398' y='72' width='10' height='10' rx='2' fill='%233b82f6' fill-opacity='0.20'/><line x1='398' y1='61' x2='398' y2='66'/><line x1='408' y1='61' x2='408' y2='66'/><line x1='398' y1='88' x2='398' y2='93'/><line x1='408' y1='88' x2='408' y2='93'/><line x1='387' y1='72' x2='392' y2='72'/><line x1='387' y1='82' x2='392' y2='82'/><line x1='414' y1='72' x2='419' y2='72'/><line x1='414' y1='82' x2='419' y2='82'/></g><g stroke='%230ea5e9' stroke-opacity='0.24' stroke-width='1.4'><rect x='54' y='496' width='18' height='18' rx='3.5' fill='%23e0f2fe' fill-opacity='0.5'/><line x1='60' y1='492' x2='60' y2='496'/><line x1='66' y1='492' x2='66' y2='496'/><line x1='60' y1='514' x2='60' y2='518'/><line x1='66' y1='514' x2='66' y2='518'/></g></g><g><circle cx='136' cy='60' r='4.2' fill='%23ffffff' stroke='%232563eb' stroke-opacity='0.36' stroke-width='2'/><circle cx='108' cy='80' r='3' fill='%2306b6d4' fill-opacity='0.34'/><circle cx='40' cy='214' r='3.5' fill='%23ffffff' stroke='%2306b6d4' stroke-opacity='0.30' stroke-width='1.8'/><circle cx='352' cy='96' r='4' fill='%23ffffff' stroke='%236366f1' stroke-opacity='0.34' stroke-width='2'/><circle cx='424' cy='12' r='3.6' fill='%230ea5e9' fill-opacity='0.36'/><circle cx='440' cy='154' r='4.2' fill='%23ffffff' stroke='%232563eb' stroke-opacity='0.36' stroke-width='2'/><circle cx='398' cy='176' r='3.2' fill='%2306b6d4' fill-opacity='0.34'/><circle cx='416' cy='280' r='3.2' fill='%233b82f6' fill-opacity='0.28'/><circle cx='156' cy='406' r='3.8' fill='%23ffffff' stroke='%2306b6d4' stroke-opacity='0.34' stroke-width='1.9'/><circle cx='148' cy='460' r='3.2' fill='%232563eb' fill-opacity='0.34'/><circle cx='274' cy='482' r='4' fill='%23ffffff' stroke='%230ea5e9' stroke-opacity='0.36' stroke-width='2'/><circle cx='356' cy='502' r='3.6' fill='%236366f1' fill-opacity='0.34'/><circle cx='316' cy='442' r='3.4' fill='%232563eb' fill-opacity='0.30'/><circle cx='392' cy='470' r='3.2' fill='%2306b6d4' fill-opacity='0.34'/></g></svg>"),
+  radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.12) 0%, transparent 38%),
+  radial-gradient(circle at 10% 92%, rgba(99, 102, 241, 0.10) 0%, transparent 40%),
+  linear-gradient(155deg, #ffffff 0%, #f8fbff 58%, #eff6ff 100%);
+ background-size:100% 100%, 100% 100%, 100% 100%, 100% 100%;
+ background-repeat:no-repeat;
+ border:3px solid #ffffff;
+ border-radius:24px;
+ padding:0;
+ box-shadow:0 24px 70px rgba(8,20,62,.42);
+}
+.reg-modal::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0NjAgNTYwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJhcmMxIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iIzkzYzVmZCIgc3RvcC1vcGFjaXR5PSIwLjIyIi8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZTBmMmZlIiBzdG9wLW9wYWNpdHk9IjAuMDYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iYXJjMiIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM3ZGQzZmMiIHN0b3Atb3BhY2l0eT0iMC4xOCIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2YwZjlmZiIgc3RvcC1vcGFjaXR5PSIwLjA0Ii8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PCEtLSDEkMOhbSBtw6J5IHhhbmggcGjhuqVuIG5o4bq5IGfDs2MgdHLDqm4gcGjhuqNpIC0tPjxwYXRoIGQ9Ik0yNzggOTYgSDQ3NiBDNDcyIDc0IDQ1NCA2MiA0MzQgNjUgQzQyNCA0MiAzOTQgMzQgMzcyIDQ3IEMzNTYgMjggMzI0IDMwIDMxMCA1MCBDMjk0IDQ4IDI4MCA2MCAyNzggNzggWiIgZmlsbD0idXJsKCNhcmMxKSIvPjwhLS0gxJDDoW0gbcOieSBuaOG7jyBiw6puIHRyw6FpIGzhuqVwIGzDsyAtLT48cGF0aCBkPSJNLTIwIDE0MCBIMTI2IEMxMjQgMTI1IDExMiAxMTcgOTggMTE5IEM5MiAxMDMgNzIgOTggNTggMTA3IEM0NiA5NSAyNCA5NyAxNCAxMTEgQzAgMTEwIC0xNCAxMjAgLTIwIDE0MCBaIiBmaWxsPSJ1cmwoI2FyYzIpIi8+PCEtLSDEkMOhbSBtw6J5IG3hu50gZ8OzYyBkxrDhu5tpIHRyw6FpIC0tPjxwYXRoIGQ9Ik0tMTggNTY0IEgyMDYgQzIwMiA1NDIgMTg0IDUyOCAxNjIgNTMyIEMxNTIgNTA2IDEyMCA0OTYgOTYgNTEwIEM3OCA0ODggNDIgNDg4IDI0IDUxMCBDNCA1MDYgLTE0IDUyMiAtMTggNTQ0IFoiIGZpbGw9InVybCgjYXJjMSkiLz48IS0tIMSQw6FtIG3DonkgbeG7nSBnw7NjIGTGsOG7m2kgcGjhuqNpIC0tPjxwYXRoIGQ9Ik0yODYgNTY0IEg0NzggQzQ3NCA1NDQgNDU4IDUzMiA0MzggNTM1IEM0MjggNTEyIDQwMCA1MDQgMzc4IDUxNiBDMzY0IDQ5OCAzMzIgNTAwIDMxOCA1MjAgQzMwMiA1MTggMjg4IDUzMiAyODYgNTUwIFoiIGZpbGw9InVybCgjYXJjMikiLz48L3N2Zz4=");
+ background-size:cover;
+ background-position:center center;
+ background-repeat:no-repeat;
+ pointer-events:none;
+ z-index:0;
+}
+.reg-modal-inner{
+ position:relative;
+ z-index:1;
+ overflow-y:auto;
+ padding:clamp(18px,2.4vw,26px);
+ flex:1 1 auto;
+ min-height:0;
+}
+.reg-head{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding-bottom:12px;
+ margin-bottom:14px;
+ border-bottom:2px dashed #cbd8ff;
+}
+.reg-title-brand{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-width:0;
+}
+.reg-brand-logo{
+ width:52px;
+ height:52px;
+ flex:0 0 52px;
+ object-fit:contain;
+ display:block;
+ filter:drop-shadow(0 4px 8px rgba(10,25,76,.22));
+}
+.reg-head h3{
+ margin:0;
+ font-size:clamp(20px,2.1vw,26px);
+ line-height:1.2;
+ color:#1a338c;
+}
+.reg-close{
+ border:0;
+ width:38px;
+ height:38px;
+ flex:0 0 38px;
+ border-radius:50%;
+ background:#ffe4e6;
+ color:#be123c;
+ font-size:20px;
+ font-weight:800;
+}
+.reg-role-tabs{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin-bottom:14px;
+}
+.reg-role-btn{
+ border:2px solid #cbd8ff;
+ border-radius:16px;
+ background:rgba(255,255,255,0.94);
+ padding:11px 16px;
+ text-align:left;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ color:#1b348c;
+ transition:.15s;
+}
+.reg-role-btn:hover{border-color:#608cff;background:#f2f6ff}
+.reg-role-btn.active{
+ border-color:#2857f0;
+ background:linear-gradient(135deg,#eef4ff 0%,#ede9fe 100%);
+ box-shadow:0 0 0 3px rgba(40,87,240,.16);
+}
+.reg-role-btn[data-reg-role="parent"].active{
+ border-color:#16a34a;
+ background:linear-gradient(135deg,#f0fdf4 0%,#e0f2fe 100%);
+ box-shadow:0 0 0 3px rgba(22,163,74,.16);
+}
+.reg-role-ic{
+ width:42px;
+ height:42px;
+ flex:0 0 42px;
+ border-radius:12px;
+ background:#fff;
+ display:grid;
+ place-items:center;
+ font-size:23px;
+ box-shadow:0 4px 10px rgba(34,66,158,.10);
+}
+.reg-role-btn b{display:block;font-size:16.5px;line-height:1.2}
+.reg-form-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+.reg-form-grid .full{grid-column:1/-1}
+.reg-field{display:grid;gap:5px}
+.reg-field label{font-size:13.5px;font-weight:700;color:#243a73}
+.reg-field label .req{color:#dc2626}
+.reg-input-wrap{position:relative;display:flex;align-items:center}
+.reg-field input,.reg-field select{
+ width:100%;
+ border:1.8px solid #c8d7ff;
+ border-radius:12px;
+ padding:11px 13px;
+ font-size:15px;
+ background:rgba(255,255,255,0.94);
+ color:var(--ink);
+ outline:none;
+ min-height:46px;
+}
+.reg-field input:focus,.reg-field select:focus{
+ border-color:#2857f0;
+ box-shadow:0 0 0 3px rgba(40,87,240,.14);
+}
+.reg-pw-wrap input{padding-right:76px}
+.reg-pw-eye{
+ position:absolute;
+ right:7px;
+ border:1.5px solid #cbd8ff;
+ background:#eef4ff;
+ color:#2448c8;
+ border-radius:9px;
+ padding:5px 9px;
+ font-size:12px;
+ font-weight:800;
+}
+.reg-grades-grid{
+ display:grid;
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ gap:8px;
+}
+.reg-grade-chip{
+ position:relative;
+ cursor:pointer;
+ user-select:none;
+ border:2px solid #cbd8ff;
+ border-radius:13px;
+ background:rgba(255,255,255,0.94);
+ padding:9px 6px;
+ text-align:center;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:3px;
+ transition:.14s;
+}
+.reg-grade-chip input{position:absolute;opacity:0;pointer-events:none}
+.reg-grade-chip .gc-num{
+ width:28px;
+ height:28px;
+ border-radius:9px;
+ display:grid;
+ place-items:center;
+ background:#eef4ff;
+ color:#1d4ed8;
+ font-weight:800;
+ font-size:15px;
+}
+.reg-grade-chip .gc-lbl{font-size:12.5px;font-weight:800;color:#243a73}
+.reg-grade-chip.is-checked{
+ border-color:#16a34a;
+ background:#ecfdf5;
+ box-shadow:0 0 0 3px rgba(22,163,74,.16);
+}
+.reg-grade-chip.is-checked .gc-num{background:#16a34a;color:#fff}
+.reg-grade-chip.is-checked .gc-lbl{color:#065f46}
+.reg-err{
+ margin-top:12px;
+ padding:10px 13px;
+ border-radius:12px;
+ background:#fff1f2;
+ border:1.5px solid #fda4af;
+ color:#b91c1c;
+ font-size:13.5px;
+ font-weight:700;
+ line-height:1.45;
+}
+.reg-submit-row{
+ display:flex;
+ gap:10px;
+ justify-content:flex-end;
+ flex-wrap:wrap;
+ margin-top:16px;
+}
+.btn-reg-submit{
+ background:linear-gradient(110deg,#16a34a,#10b981)!important;
+ color:#ffffff!important;
+ box-shadow:0 6px 14px rgba(22,163,74,.26);
+}
+.mt-code-trial-note{
+ margin-top:5px;
+ font-size:12px;
+ font-weight:700;
+ color:#b45309;
+ line-height:1.35;
+}
+.pill-trial3d{
+ display:inline-block;
+ margin-left:4px;
+ padding:2px 8px;
+ border-radius:999px;
+ background:#fef3c7;
+ color:#b45309;
+ font-size:11px;
+ font-weight:800;
+ border:1px solid #fcd34d;
+ white-space:nowrap;
+}
+@media(max-width:560px){
+ .reg-form-grid{grid-template-columns:1fr}
+ .reg-role-tabs{grid-template-columns:1fr}
+ .reg-grades-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .reg-overlay{align-items:flex-start;padding:10px 8px 20px}
+ .auth-dual-btn{font-size:14px!important;padding:9px 8px!important;min-height:46px!important}
+}
+@media print{
+ #registerOverlay{display:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -8533,6 +8855,7 @@ html.force-desktop-view .view-mode-btn {
                 <option value="8">8 mã đề (101–108)</option>
                 <option value="10">10 mã đề (101–110)</option>
               </select>
+              <div class="mt-code-trial-note" id="mtCodeTrialNote" hidden></div>
             </div>
             <div class="field" style="margin:0">
               <label for="mtMinutes">Thời gian làm bài</label>
@@ -8878,6 +9201,7 @@ html.force-desktop-view .view-mode-btn {
 
     <div class="subtabs" id="adminSubtabs">
       <button type="button" class="subtab active" data-atab="teachers">👩‍🏫 Danh sách Giáo viên (Cấp quyền GV)</button>
+      <button type="button" class="subtab" data-atab="parents">👨‍👩‍👧 Phụ huynh đăng ký <span class="subtab-count" id="admParentsCount">0</span></button>
       <button type="button" class="subtab" data-atab="audit">📋 Danh sách GV cấp quyền Học sinh</button>
       <button type="button" class="subtab" data-atab="settings">⚙️ Cấu hình Firebase &amp; Admin</button>
     </div>
@@ -8932,7 +9256,39 @@ html.force-desktop-view .view-mode-btn {
     </div>
 
     <!-- SUBTAB 2: DANH SÁCH GV CẤP QUYỀN CHO AI (TAB DANH SÁCH RIÊNG CHO ADMIN) -->
-    <div class="subpane" id="atab-audit">
+        <!-- SUBTAB PHỤ HUYNH ĐĂNG KÝ -->
+    <div class="subpane" id="atab-parents">
+      <div class="panel">
+        <div class="toolbar-row">
+          <div class="toolbar-left">
+            <input id="aParentSearch" placeholder="🔎 Tìm tên Phụ huynh, tài khoản, lớp con…" style="min-width:240px;border:1.5px solid #c8d7ff;border-radius:12px;padding:10px 13px">
+          </div>
+          <div class="toolbar-right">
+            <button type="button" class="btn soft" id="btnTogglePhPw">👁️ Hiện mật khẩu</button>
+            <button type="button" class="btn light" id="btnAdminRefreshParents">🔄 Tải mới từ Cloud</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Họ và tên Phụ huynh</th>
+                <th>Tài khoản / Mật khẩu</th>
+                <th>Lớp con đang học</th>
+                <th>Lượt tạo đề hôm nay</th>
+                <th>Hạn sử dụng</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="adminParentRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+<div class="subpane" id="atab-audit">
       <div class="panel">
         <div class="sectionhead" style="margin-top:0">
           <div>
@@ -9231,9 +9587,137 @@ html.force-desktop-view .view-mode-btn {
         <div class="auth-err" id="loginErr" hidden></div>
         <button type="submit" class="btn primary" id="btnLoginSubmit" style="width:100%;min-height:50px">🚀 Đăng nhập ngay</button>
       </form>
-      <button type="button" class="btn trial-quick-btn" id="btnStartGuestTrial"><span class="trial-btn-main">✨ Trải nghiệm</span></button>
+      <div class="auth-dual-actions">
+        <button type="button" class="auth-dual-btn btn-register-split" id="btnOpenRegister">
+          <span class="reg-btn-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22">
+              <rect x="2.5" y="3" width="13.5" height="18" rx="2.2" fill="#fffbeb" stroke="#7c2d12" stroke-width="1.4"/>
+              <rect x="2.5" y="3" width="3.2" height="18" rx="1" fill="#fde047"/>
+              <line x1="7.8" y1="8" x2="13.8" y2="8" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="7.8" y1="11.5" x2="13.8" y2="11.5" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
+              <line x1="7.8" y1="15" x2="11.6" y2="15" stroke="#9a3412" stroke-width="1.4" stroke-linecap="round"/>
+              <g transform="rotate(34 17.5 14)">
+                <rect x="15.8" y="6.5" width="3.6" height="11.5" rx="0.9" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.15"/>
+                <rect x="15.8" y="6.5" width="3.6" height="2.4" rx="0.7" fill="#f43f5e"/>
+                <polygon points="15.8,18 19.4,18 17.6,21.6" fill="#fef08a" stroke="#7c2d12" stroke-width="1" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </span>
+          <span>Đăng ký</span>
+        </button>
+        <button type="button" class="auth-dual-btn btn-trial-split" id="btnStartGuestTrial"><span>✨ Trải nghiệm</span></button>
+      </div>
       <div class="trial-lock-notice" id="trialLockNotice" hidden></div>
       <button type="button" class="btn soft auth-viewmode-btn view-mode-btn" id="btnAuthViewMode" hidden>🖥️ Xem giao diện đầy đủ như máy tính</button><div class="auth-foot"><b>Design by Nguyễn Minh Quân - 0937.707.001</b></div>
+    </div>
+  </div>
+</div>
+
+
+<div class="reg-overlay" id="registerOverlay" hidden>
+  <div class="reg-modal" role="dialog" aria-modal="true" aria-labelledby="regModalTitle">
+    <div class="reg-modal-inner">
+      <div class="reg-head">
+        <div class="reg-title-brand">
+          <img class="reg-brand-logo" src="data:image/webp;base64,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" alt="Logo Toán Ơi !">
+          <h3 id="regModalTitle">Tạo tài khoản Toán Ơi !</h3>
+        </div>
+        <button type="button" class="reg-close" id="btnCloseRegister" aria-label="Đóng">✕</button>
+      </div>
+
+      <div class="reg-role-tabs" id="regRoleTabs">
+        <button type="button" class="reg-role-btn active" data-reg-role="parent">
+          <span class="reg-role-ic">👨‍👩‍👧</span>
+          <b>Phụ Huynh</b>
+        </button>
+        <button type="button" class="reg-role-btn" data-reg-role="teacher">
+          <span class="reg-role-ic">👩‍🏫</span>
+          <b>Giáo Viên</b>
+        </button>
+      </div>
+
+      <form id="registerForm" novalidate>
+        <!-- FORM PHỤ HUYNH -->
+        <div id="regParentFields" class="reg-form-grid">
+          <div class="reg-field full">
+            <label for="regParentName">Họ và tên Phụ huynh <span class="req">*</span></label>
+            <input id="regParentName" placeholder="VD: Nguyễn Văn Minh" autocomplete="name">
+          </div>
+          <div class="reg-field full">
+            <label for="regParentUser">Tên đăng nhập <span class="req">*</span></label>
+            <input id="regParentUser" placeholder="Chữ không dấu, số, dấu gạch dưới (VD: ph_minh01)" autocomplete="username">
+          </div>
+          <div class="reg-field">
+            <label for="regParentPass">Mật khẩu <span class="req">*</span></label>
+            <div class="reg-input-wrap reg-pw-wrap">
+              <input id="regParentPass" type="password" placeholder="Tối thiểu 4 ký tự" autocomplete="new-password">
+              <button type="button" class="reg-pw-eye" data-toggle-pw="regParentPass">Hiện</button>
+            </div>
+          </div>
+          <div class="reg-field">
+            <label for="regParentPass2">Nhập lại mật khẩu <span class="req">*</span></label>
+            <div class="reg-input-wrap reg-pw-wrap">
+              <input id="regParentPass2" type="password" placeholder="Nhập lại đúng mật khẩu" autocomplete="new-password">
+              <button type="button" class="reg-pw-eye" data-toggle-pw="regParentPass2">Hiện</button>
+            </div>
+          </div>
+          <div class="reg-field full">
+            <label>Lớp con đang học <span class="req">*</span></label>
+            <div class="reg-grades-grid" id="regParentGrades">
+              <label class="reg-grade-chip is-checked"><input type="checkbox" value="1" checked><span class="gc-num">1</span><span class="gc-lbl">Lớp 1</span></label>
+              <label class="reg-grade-chip"><input type="checkbox" value="2"><span class="gc-num">2</span><span class="gc-lbl">Lớp 2</span></label>
+              <label class="reg-grade-chip"><input type="checkbox" value="3"><span class="gc-num">3</span><span class="gc-lbl">Lớp 3</span></label>
+              <label class="reg-grade-chip"><input type="checkbox" value="4"><span class="gc-num">4</span><span class="gc-lbl">Lớp 4</span></label>
+              <label class="reg-grade-chip"><input type="checkbox" value="5"><span class="gc-num">5</span><span class="gc-lbl">Lớp 5</span></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- FORM GIÁO VIÊN -->
+        <div id="regTeacherFields" class="reg-form-grid" hidden>
+          <div class="reg-field">
+            <label for="regTeacherName">Họ và tên Giáo viên <span class="req">*</span></label>
+            <input id="regTeacherName" placeholder="VD: Trần Thị Lan" autocomplete="name">
+          </div>
+          <div class="reg-field">
+            <label for="regTeacherSchool">Đơn vị đang công tác <span class="req">*</span></label>
+            <input id="regTeacherSchool" placeholder="VD: Trường Tiểu học An Khánh">
+          </div>
+          <div class="reg-field full">
+            <label for="regTeacherUser">Tên đăng nhập <span class="req">*</span></label>
+            <input id="regTeacherUser" placeholder="Chữ không dấu, số, dấu gạch dưới (VD: gv_lan3a)" autocomplete="username">
+          </div>
+          <div class="reg-field">
+            <label for="regTeacherPass">Mật khẩu <span class="req">*</span></label>
+            <div class="reg-input-wrap reg-pw-wrap">
+              <input id="regTeacherPass" type="password" placeholder="Tối thiểu 4 ký tự" autocomplete="new-password">
+              <button type="button" class="reg-pw-eye" data-toggle-pw="regTeacherPass">Hiện</button>
+            </div>
+          </div>
+          <div class="reg-field">
+            <label for="regTeacherPass2">Nhập lại mật khẩu <span class="req">*</span></label>
+            <div class="reg-input-wrap reg-pw-wrap">
+              <input id="regTeacherPass2" type="password" placeholder="Nhập lại đúng mật khẩu" autocomplete="new-password">
+              <button type="button" class="reg-pw-eye" data-toggle-pw="regTeacherPass2">Hiện</button>
+            </div>
+          </div>
+          <div class="reg-field">
+            <label for="regTeacherClass">Lớp đang chủ nhiệm <span class="req">*</span></label>
+            <input id="regTeacherClass" placeholder="VD: 1A, 2B, 3C, 4D, 5A">
+          </div>
+          <div class="reg-field">
+            <label for="regTeacherStuQty">Số lượng học sinh <span class="req">*</span></label>
+            <input id="regTeacherStuQty" type="number" min="1" max="60" value="35" placeholder="VD: 35">
+          </div>
+        </div>
+
+        <div class="reg-err" id="regErr" hidden></div>
+
+        <div class="reg-submit-row">
+          <button type="button" class="btn soft" id="btnCancelRegister">Hủy bỏ</button>
+          <button type="submit" class="btn btn-reg-submit" id="btnSubmitRegister">✅ Hoàn tất đăng ký</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -9534,6 +10018,8 @@ const SESSION_KEY = 'ttt_kntt_2026_session_v1';
 let currentUser = null;
 let teacherStudentsCache = [];
 let adminTeachersCache = [];
+let adminParentsCache = [];
+let showAdminPhPw = false;
 let adminStudentsCache = [];
 let showTeacherStuPw = false;
 let showAdminGvPw = false;
@@ -10457,7 +10943,7 @@ function syncTopAccountBar(page){
   return;
  }
  if(tp)tp.hidden=true;
- const showBar=(currentUser.role==='admin'&&page==='admin')||(currentUser.role==='teacher'&&page==='students')||(currentUser.role==='student'&&page==='progress');
+ const showBar=(currentUser.role==='admin'&&page==='admin')||(currentUser.role==='teacher'&&page==='students')||(currentUser.role==='student'&&page==='progress')||(currentUser.role==='parent'&&(page==='home'||page==='progress'));
  if(cs)cs.hidden=!showBar;
  if(uc)uc.hidden=!showBar;
  if(cp)cp.hidden=!showBar||(currentUser.role==='student');
@@ -12153,7 +12639,7 @@ function loadLocalDb(){
   const d=raw?JSON.parse(raw):{};
   if(!d||typeof d!=='object')return {admin:{username:'admin',password:'admin123',fullName:'Quản trị viên'},teachers:{},students:{},student_index:{},progress:{},assignments:{},submissions:{}};
   d.admin=d.admin||{username:'admin',password:'admin123',fullName:'Quản trị viên'};
-  d.teachers=d.teachers||{};d.students=d.students||{};d.student_index=d.student_index||{};d.progress=d.progress||{};d.assignments=d.assignments||{};d.submissions=d.submissions||{};
+  d.teachers=d.teachers||{};d.parents=d.parents||{};d.students=d.students||{};d.student_index=d.student_index||{};d.progress=d.progress||{};d.assignments=d.assignments||{};d.submissions=d.submissions||{};
   return d;
  }catch(e){return {admin:{username:'admin',password:'admin123',fullName:'Quản trị viên'},teachers:{},students:{},student_index:{},progress:{}}}
 }
@@ -12355,18 +12841,58 @@ async function performLogin(usernameRaw,passwordRaw,remember){
  if(gv&&gv.username){
   if(String(gv.password)!==pw)throw new Error('Sai mật khẩu tài khoản Giáo viên.');
   if(gv.active===false)throw new Error('Tài khoản Giáo viên này đang bị Admin tạm khóa.');
-  if(isExpired(gv.expireDate))throw new Error(`Tài khoản Giáo viên đã hết hạn sử dụng (${gv.expireDate}). Liên hệ Admin để gia hạn.`);
-  return saveSession({role:'teacher',username:gv.username,fullName:gv.fullName||gv.username,school:gv.school||'',maxStudents:Number(gv.maxStudents)||0,expireDate:gv.expireDate||''},remember);
+  if(isRegisteredTrialExpired(gv))throw new Error('Tài khoản Giáo viên dùng thử 3 ngày đã hết hạn sử dụng. Liên hệ Admin để gia hạn.');
+  if(!gv.isRegisteredTrial&&isExpired(gv.expireDate))throw new Error(`Tài khoản Giáo viên đã hết hạn sử dụng (${gv.expireDate}). Liên hệ Admin để gia hạn.`);
+  return saveSession({
+   role:'teacher',
+   username:gv.username,
+   fullName:gv.fullName||gv.username,
+   school:gv.school||'',
+   homeroomClass:gv.homeroomClass||'',
+   homeroomGrade:Number(gv.homeroomGrade)||0,
+   maxStudents:Number(gv.maxStudents)||0,
+   expireDate:gv.expireDate||'',
+   isRegisteredTrial:!!gv.isRegisteredTrial,
+   trialExpiresAt:Number(gv.trialExpiresAt)||0,
+   dailyGenLimit:Number(gv.dailyGenLimit)||REG_DAILY_GEN_LIMIT,
+   dailyGenDate:gv.dailyGenDate||'',
+   dailyGenUsed:Number(gv.dailyGenUsed)||0,
+   maxExamCodes:Number(gv.maxExamCodes)||REG_MAX_EXAM_CODES
+  },remember);
  }
- // 3. Học sinh (tra cứu O(1) qua student_index để không tải toàn bộ danh sách)
+ // 3. Phụ huynh
+ const ph=await dbGet(`parents/${u}`);
+ if(ph&&ph.username){
+  if(String(ph.password)!==pw)throw new Error('Sai mật khẩu tài khoản Phụ huynh.');
+  if(ph.active===false)throw new Error('Tài khoản Phụ huynh này đang bị Admin tạm khóa.');
+  if(isRegisteredTrialExpired(ph))throw new Error('Tài khoản Phụ huynh dùng thử 3 ngày đã hết hạn sử dụng. Liên hệ Admin để gia hạn.');
+  if(!ph.isRegisteredTrial&&isExpired(ph.expireDate))throw new Error(`Tài khoản Phụ huynh đã hết hạn sử dụng (${ph.expireDate}). Liên hệ Admin để gia hạn.`);
+  const cGrades=Array.isArray(ph.childGrades)&&ph.childGrades.length?ph.childGrades.map(Number).filter(x=>x>=1&&x<=5):[Number(ph.grade)||1];
+  return saveSession({
+   role:'parent',
+   username:ph.username,
+   fullName:ph.fullName||ph.username,
+   childGrades:cGrades,
+   grade:cGrades[0]||1,
+   expireDate:ph.expireDate||'',
+   isRegisteredTrial:!!ph.isRegisteredTrial,
+   trialExpiresAt:Number(ph.trialExpiresAt)||0,
+   dailyGenLimit:Number(ph.dailyGenLimit)||REG_DAILY_GEN_LIMIT,
+   dailyGenDate:ph.dailyGenDate||'',
+   dailyGenUsed:Number(ph.dailyGenUsed)||0,
+   maxExamCodes:Number(ph.maxExamCodes)||REG_MAX_EXAM_CODES
+  },remember);
+ }
+ // 4. Học sinh (tra cứu O(1) qua student_index để không tải toàn bộ danh sách)
  const teacherId=await dbGet(`student_index/${u}`);
  if(teacherId){
   const stu=await dbGet(`students/${teacherId}/${u}`);
   if(!stu)throw new Error('Không tìm thấy hồ sơ học sinh. Vui lòng liên hệ Giáo viên.');
   if(String(stu.password)!==pw)throw new Error('Sai mật khẩu tài khoản Học sinh.');
   if(stu.active===false)throw new Error('Tài khoản Học sinh này đang bị tạm khóa.');
-  const ownerActive=await dbGet(`teachers/${teacherId}/active`);
-  if(ownerActive===false)throw new Error('Tài khoản Giáo viên quản lý lớp đang bị tạm khóa.');
+  const ownerGv=await dbGet(`teachers/${teacherId}`);
+  if(ownerGv&&ownerGv.active===false)throw new Error('Tài khoản Giáo viên quản lý lớp đang bị tạm khóa.');
+  if(ownerGv&&isRegisteredTrialExpired(ownerGv))throw new Error('Tài khoản Giáo viên dùng thử 3 ngày đã hết hạn sử dụng.');
   return saveSession({role:'student',username:stu.username,fullName:stu.fullName||stu.username,className:stu.className||'',grade:Number(stu.grade)||1,teacherId:teacherId,teacherName:stu.teacherName||teacherId},remember);
  }
  throw new Error('Tài khoản không tồn tại trong hệ thống.');
@@ -12437,8 +12963,12 @@ async function applyUserSession(user, isFreshLogin=false){
   tag.textContent='ADMIN';tag.className='user-role-tag role-admin';
   nameEl.textContent=user.fullName||'Quản trị viên';
  }else if(user.role==='teacher'){
-  tag.textContent='GIÁO VIÊN';tag.className='user-role-tag role-teacher';
-  nameEl.textContent=user.fullName+(user.school?` · ${user.school}`:'');
+  tag.textContent=user.isRegisteredTrial?'GV · DÙNG THỬ 3N':'GIÁO VIÊN';tag.className='user-role-tag role-teacher';
+  nameEl.textContent=user.fullName+(user.school?` · ${user.school}`:'')+(user.isRegisteredTrial?` (${formatRegTrialShort(user)})`:'');
+ }else if(user.role==='parent'){
+  tag.textContent=user.isRegisteredTrial?'PH · DÙNG THỬ 3N':'PHỤ HUYNH';tag.className='user-role-tag role-parent';
+  const gTxt=(Array.isArray(user.childGrades)&&user.childGrades.length)?` · Lớp ${user.childGrades.join(', ')}`:'';
+  nameEl.textContent=user.fullName+gTxt+(user.isRegisteredTrial?` (${formatRegTrialShort(user)})`:'');
  }else if(user.isTrial){
   tag.textContent='DÙNG THỬ';tag.className='user-role-tag role-student';
   nameEl.textContent=isTrialLockActive()?'Khách trải nghiệm (10 phút)':'Khách trải nghiệm (Không giới hạn)';
@@ -12470,14 +13000,19 @@ async function applyUserSession(user, isFreshLogin=false){
  const homeWsBtn=$(`[data-go="worksheet"]`);
  if(homeWsBtn)homeWsBtn.hidden=isStu;
 
- // Tự động chọn đúng khối lớp cho Học sinh
- if(user.role==='student'&&user.grade){
-  const g=String(user.grade);
-  ['globalGrade','courseGrade','practiceGrade','iqGrade','printGrade','examGrade','examPracticeGrade'].forEach(id=>{
+ // Tự động chọn đúng khối lớp cho Học sinh, Phụ huynh hoặc GV chủ nhiệm
+ const autoInitGrade=(user.role==='student'&&user.grade)?user.grade
+  :(user.role==='parent'&&(user.childGrades?.[0]||user.grade))?(user.childGrades?.[0]||user.grade)
+  :(user.role==='teacher'&&user.homeroomGrade)?user.homeroomGrade:0;
+ if(autoInitGrade){
+  const g=String(autoInitGrade);
+  ['globalGrade','courseGrade','practiceGrade','iqGrade','printGrade','mtGrade','hwGrade','examGrade','examPracticeGrade'].forEach(id=>{
    const el=$('#'+id);if(el)el.value=g;
   });
   populateDynamic('practice',0);populateDynamic('print',0);
+  if(typeof updateMultiExamScopeUI==='function')updateMultiExamScopeUI();
  }
+ syncRegisteredTrialExamCodeUI();
 
  // Hiển thị ngay lập tức từ dữ liệu cục bộ để không chờ mạng (tốc độ 0ms)
  progress=loadStore();
@@ -12488,12 +13023,13 @@ async function applyUserSession(user, isFreshLogin=false){
  pullProgressFromCloud().then(()=>{updateHomeStats();renderHome();if(currentPageId==='course')renderCourse(Number($('#topicNav .selected')?.dataset.topic||0));if(currentPageId==='progress')renderProgress();}).catch(()=>{});
  studentHwCache=[];studentSubsMap={};_lastStuHwFetch=0;
  lbStudentsCache=[];lbArenaMap={};lbGlobalCache=null;lbAllStudentsCache=null;lbAllBoardsCache=null;lbTeachersCache=null;lbLastFetch=0;lbGlobalLastFetch=0;
- lbScope=(user.isTrial||user.role==='admin')?'all':'class';
+ lbScope=(user.isTrial||user.role==='admin'||user.role==='parent')?'all':'class';
  lbArenaMode='all';
  syncLeaderboardScopeUI();
  if(user.role==='student'){loadStudentHomeworks(true,true);}else{const hb=$('#studentHomeworkBox');if(hb)hb.hidden=true;updateAssignedNavBadge();}
  if(user.role==='teacher'){loadTeacherStudents(true,true);loadTeacherAssignments(true,true);}
  loadClassLeaderboard(true,true);
+ if(isRegisteredTrialAccount(user)){syncRegisteredTrialAccountFromCloud().catch(()=>{});}
  startLiveSyncTimers();
 }
 
@@ -12514,6 +13050,7 @@ function logoutUser(){
  if($('#btnNavWheel')){$('#btnNavWheel').hidden=false;$('#btnNavWheel').style.removeProperty('display');}
  $('#loginPass').value='';$('#loginErr').hidden=true;
  $('#authOverlay').hidden=false;
+ syncRegisteredTrialExamCodeUI();
  updateCloudBadge();
  refreshTrialLockOnLogin();
 }
@@ -12640,8 +13177,8 @@ function renderTeacherStudents(){
 
 async function isUsernameTaken(u){
  if(!u||u==='admin')return true;
- const [gv,si]=await Promise.all([dbGet(`teachers/${u}`),dbGet(`student_index/${u}`)]);
- return !!(gv||si);
+ const [gv,ph,si]=await Promise.all([dbGet(`teachers/${u}`),dbGet(`parents/${u}`),dbGet(`student_index/${u}`)]);
+ return !!(gv||ph||si);
 }
 
 async function createSingleStudent(){
@@ -12846,7 +13383,9 @@ async function loadAdminDashboard(silent=false,force=false){
  if(!currentUser||currentUser.role!=='admin')return;
  if(!force&&silent&&adminTeachersCache.length&&Date.now()-_lastAdminFetch<CLOUD_CACHE_TTL){renderAdminDashboard();return;}
  try{
-  const [gvObj,stuRoot,cfgObj]=await Promise.all([dbGet('teachers'),dbGet('students'),dbGet('settings')]);
+  const [gvObj,phObj,stuRoot,cfgObj]=await Promise.all([dbGet('teachers'),dbGet('parents'),dbGet('students'),dbGet('settings')]);
+  adminParentsCache=phObj&&typeof phObj==='object'?Object.values(phObj):[];
+  adminParentsCache.sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','vi'));
   if(cfgObj&&typeof cfgObj==='object'&&typeof cfgObj.trialLockEnabled==='boolean'){
    saveLocalTrialPolicy(cfgObj.trialLockEnabled);
   }
@@ -12877,6 +13416,7 @@ function renderAdminDashboard(){
  $('#aStatTeachers').textContent=adminTeachersCache.length;
  $('#aStatStudents').textContent=adminStudentsCache.length;
  $('#aStatActiveStudents').textContent=adminStudentsCache.filter(s=>(s.summary?.attempts||0)>0).length;
+ if(typeof renderAdminParentsTable==='function')renderAdminParentsTable();
  updateCloudBadge();
 
  // Đếm số HS theo từng GV
@@ -12894,7 +13434,7 @@ function renderAdminDashboard(){
   const pwView=isPwOpen?esc(t.password):'••••••';
   return `<tr>
    <td><b>${idx+1}</b></td>
-   <td><b class="stu-name-text">${esc(t.fullName)}</b></td>
+   <td><b class="stu-name-text">${esc(t.fullName)}</b>${t.isRegisteredTrial?'<br><span class="pill-trial3d">⏳ Dùng thử 3 ngày</span>':''}</td>
    <td>${esc(t.school||'—')}</td>
    <td>
     <div class="cell-account-stack">
@@ -13045,6 +13585,7 @@ function openEditTeacherModal(username){
    <div class="field"><label>Giới hạn HS (0 = không GH)</label><input id="edGvMax" type="number" min="0" value="${Number(t.maxStudents)||0}"></div>
   </div>
   <div class="field"><label>Hạn sử dụng (để trống = vĩnh viễn)</label><input id="edGvExp" type="date" value="${esc(t.expireDate||'')}"></div>
+  ${t.isRegisteredTrial?'<label class="small" style="display:flex;align-items:center;gap:8px;margin:8px 0 12px;cursor:pointer;font-weight:700;color:#0f766e"><input type="checkbox" id="edGvUpgrade"> 🌟 Nâng cấp tài khoản chính thức (gỡ giới hạn 3 ngày / 10 đề / 1 mã đề)</label>':''}
   <div class="actions" style="margin-bottom:0"><button type="button" class="btn primary" id="edGvSave">💾 Lưu thay đổi</button></div>
  `;
  $('#editAccountOverlay').classList.add('show');
@@ -13056,7 +13597,9 @@ function openEditTeacherModal(username){
   const expireDate=($('#edGvExp').value||'').trim();
   if(!fullName||!password){showToast('Họ tên và mật khẩu không được để trống!','err');return;}
   try{
-   await dbPatch(`teachers/${username}`,{fullName,school,password,maxStudents,expireDate});
+   const patchData={fullName,school,password,maxStudents,expireDate};
+   if($('#edGvUpgrade')?.checked){patchData.isRegisteredTrial=false;patchData.trialExpiresAt=0;patchData.maxExamCodes=10;patchData.dailyGenLimit=0;}
+   await dbPatch(`teachers/${username}`,patchData);
    $('#editAccountOverlay').classList.remove('show');
    showToast('Đã cập nhật thông tin Giáo viên!');
    await loadAdminDashboard(true,true);
@@ -13426,6 +13969,10 @@ function setupAuthAndManagement(){
     const gv=await dbGet(`teachers/${currentUser.username}`);
     if(!gv||String(gv.password)!==oldP){err.textContent='Mật khẩu hiện tại không đúng.';err.hidden=false;return;}
     await dbPatch(`teachers/${currentUser.username}`,{password:newP});
+   }else if(currentUser.role==='parent'){
+    const ph=await dbGet(`parents/${currentUser.username}`);
+    if(!ph||String(ph.password)!==oldP){err.textContent='Mật khẩu hiện tại không đúng.';err.hidden=false;return;}
+    await dbPatch(`parents/${currentUser.username}`,{password:newP});
    }
    $('#changePassOverlay').classList.remove('show');
    showToast('Đã đổi mật khẩu thành công!');
@@ -13538,7 +14085,16 @@ function setupAuthAndManagement(){
  // Tự khôi phục phiên nếu đã đăng nhập trước đó
  const saved=readSavedSession();
  if(saved&&saved.username&&saved.role){
-  applyUserSession(saved);
+  if(isRegisteredTrialExpired(saved)){
+   clearSession();
+   clearMathCursor();
+   $('#authOverlay').hidden=false;
+   refreshTrialLockOnLogin();
+   const err=$('#loginErr');
+   if(err){err.textContent='⌛ Tài khoản dùng thử 3 ngày của bạn đã hết hạn. Vui lòng liên hệ Admin để gia hạn!';err.hidden=false;}
+  }else{
+   applyUserSession(saved);
+  }
  }else{
   clearMathCursor();
   $('#authOverlay').hidden=false;
@@ -15992,6 +16548,7 @@ function renderTeacherAssignments(){
 
 async function createTeacherAssignment(){
  if(!currentUser||currentUser.role!=='teacher')return;
+ if(!consumeTrialGenQuota('giao bài tập'))return;
  const targetClass=$('#hwTargetClass').value||'ALL';
  const dueDate=$('#hwDueDate').value||'';
  if(!dueDate){showToast('Vui lòng chọn hạn nộp bài!','err');return;}
@@ -17045,7 +17602,9 @@ function buildMultiCodeExams(){
  const g=Number($('#mtGrade').value)||1;
  const term=$('#mtTerm').value||'chk2';
  const school=($('#mtSchool').value||'Trường Tiểu học …').trim();
- const codeCount=Math.max(1,Math.min(10,parseInt($('#mtCodes').value,10)||2));
+ const isRegTrialExam=isRegisteredTrialAccount(currentUser);
+ const codeCount=isRegTrialExam?REG_MAX_EXAM_CODES:Math.max(1,Math.min(10,parseInt($('#mtCodes').value,10)||2));
+ if(isRegTrialExam&&$('#mtCodes'))$('#mtCodes').value=String(REG_MAX_EXAM_CODES);
  const minutes=Number($('#mtMinutes').value)||40;
  const {mainQty,mcqQty,fillQty,essayQty,incIQ,extraFillQty}=readMatrixCounts('mt');
  $('#mtMcqQty').value=String(mainQty);
@@ -17568,8 +18127,9 @@ function submitArenaAnswer(val){
 
 function syncLeaderboardScopeUI(){
  const isGuest=!!currentUser?.isTrial;
+ const isParent=(currentUser?.role==='parent');
  const isAdmin=(currentUser?.role==='admin');
- if(isGuest&&lbScope!=='all')lbScope='all';
+ if((isGuest||isParent)&&lbScope!=='all')lbScope='all';
  if(isAdmin&&!['class','teacher','all'].includes(lbScope))lbScope='all';
  ['#lbScopeMode','#homeLbScopeMode'].forEach(sel=>{
   const wrap=$(sel);
@@ -17577,8 +18137,8 @@ function syncLeaderboardScopeUI(){
   const btnClass=wrap.querySelector('[data-lbscope="class"]');
   const btnTeacher=wrap.querySelector('[data-lbscope="teacher"]');
   const btnAll=wrap.querySelector('[data-lbscope="all"]');
-  if(btnClass)btnClass.hidden=isGuest;
-  if(btnTeacher)btnTeacher.hidden=isGuest;
+  if(btnClass)btnClass.hidden=(isGuest||isParent);
+  if(btnTeacher)btnTeacher.hidden=(isGuest||isParent);
   if(btnAll)btnAll.hidden=false;
   wrap.querySelectorAll('[data-lbscope]').forEach(b=>b.classList.toggle('active',b.dataset.lbscope===lbScope));
  });
@@ -18770,6 +19330,41 @@ function persistActiveTrialCounters(){
 }
 
 function consumeTrialGenQuota(kindLabel='tạo đề'){
+ // 1. Tài khoản tự đăng ký dùng thử 3 ngày (Phụ huynh / Giáo viên): giới hạn 3 ngày & 10 lần tạo đề/ngày
+ if(isRegisteredTrialAccount(currentUser)){
+  if(isRegisteredTrialExpired(currentUser)){
+   playWrongFx();
+   showToast('⌛ Tài khoản dùng thử 3 ngày của bạn đã hết hạn sử dụng. Vui lòng liên hệ Admin để gia hạn!','err');
+   setTimeout(()=>forceExpireRegisteredTrialSession(), 1200);
+   return false;
+  }
+  const today=getLocalTodayStr();
+  const localQuota=readLocalRegDailyQuota(currentUser.username,today);
+  let curUsed=(currentUser.dailyGenDate===today)?(Number(currentUser.dailyGenUsed)||0):0;
+  curUsed=Math.max(curUsed,localQuota);
+  const limit=Number(currentUser.dailyGenLimit)||REG_DAILY_GEN_LIMIT;
+  if(curUsed>=limit){
+   playWrongFx();
+   showToast(`🔒 Tài khoản dùng thử 3 ngày chỉ được tạo tối đa ${limit} lần/ngày (đã dùng ${curUsed}/${limit} lượt hôm nay). Ngày mai hệ thống sẽ tự cấp lại!`,'err');
+   return false;
+  }
+  const nextUsed=curUsed+1;
+  currentUser.dailyGenDate=today;
+  currentUser.dailyGenUsed=nextUsed;
+  saveLocalRegDailyQuota(currentUser.username,today,nextUsed);
+  try{
+   const rem=!!localStorage.getItem(SESSION_KEY);
+   saveSession(currentUser,rem);
+  }catch(e){}
+  const bucket=currentUser.role==='parent'?'parents':'teachers';
+  dbPatch(`${bucket}/${currentUser.username}`,{dailyGenDate:today,dailyGenUsed:nextUsed}).catch(()=>{});
+  const left=limit-nextUsed;
+  showToast(left>0
+   ? `📝 Đã dùng ${nextUsed}/${limit} lượt ${kindLabel} hôm nay (còn ${left} lượt).`
+   : `📝 Đã dùng ${nextUsed}/${limit} lượt tạo đề hôm nay (đã hết lượt trong ngày).`);
+  return true;
+ }
+ // 2. Chế độ Khách trải nghiệm nhanh (10 phút)
  if(!currentUser||!currentUser.isTrial||!isTrialLockActive())return true;
  const curUsed=Math.max(Number(currentUser.trialGenUsed)||0, Number(_trialStateCache.genUsed)||0);
  if(curUsed>=TRIAL_MAX_GEN){
@@ -19153,8 +19748,450 @@ function setupV17Features(){
  if($('#btnTrialToLogin'))$('#btnTrialToLogin').onclick=()=>exitTrialToLogin();
  if($('#btnCopyClassZalo'))$('#btnCopyClassZalo').onclick=copyClassWeeklyZaloReport;
 
+ setupRegisterModule();
  updateWrongBookBadges();
  renderArenaOverview();
+}
+
+// ============================================================================
+// V50: MODULE ĐĂNG KÝ TÀI KHOẢN PHỤ HUYNH / GIÁO VIÊN (DÙNG THỬ 3 NGÀY · 10 ĐỀ/NGÀY · 1 MÃ ĐỀ)
+// ============================================================================
+const REG_TRIAL_DAYS=3;
+const REG_TRIAL_MS=REG_TRIAL_DAYS*24*60*60*1000;
+const REG_DAILY_GEN_LIMIT=10;
+const REG_MAX_EXAM_CODES=1;
+const REG_MAX_STUDENTS_CAP=60;
+const REG_DAILY_QUOTA_LS_PREFIX='toanoi_reg_daily_gen_v1_';
+let _activeRegRole='parent';
+
+function getLocalTodayStr(){
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function inferGradeFromClassName(cls){
+ const m=String(cls||'').trim().match(/^([1-5])/);
+ return m?Number(m[1]):1;
+}
+function isRegisteredTrialAccount(user){
+ return !!(user&&user.isRegisteredTrial);
+}
+function isRegisteredTrialExpired(user){
+ if(!isRegisteredTrialAccount(user))return false;
+ const expMs=Number(user.trialExpiresAt)||0;
+ if(expMs>0)return Date.now()>=expMs;
+ return isExpired(user.expireDate);
+}
+function formatRegTrialShort(user){
+ if(!isRegisteredTrialAccount(user))return '';
+ const diff=(Number(user.trialExpiresAt)||0)-Date.now();
+ if(diff<=0)return 'Hết hạn';
+ const hrs=Math.ceil(diff/3600000);
+ if(hrs>=24){
+  const d=Math.floor(hrs/24), h=hrs%24;
+  return h>0?`còn ${d}n ${h}g`:`còn ${d} ngày`;
+ }
+ return `còn ${hrs} giờ`;
+}
+function readLocalRegDailyQuota(username,today){
+ try{
+  const raw=localStorage.getItem(REG_DAILY_QUOTA_LS_PREFIX+username);
+  if(!raw)return 0;
+  const obj=JSON.parse(raw);
+  return (obj&&obj.date===today)?(Number(obj.used)||0):0;
+ }catch(e){return 0;}
+}
+function saveLocalRegDailyQuota(username,today,used){
+ try{
+  localStorage.setItem(REG_DAILY_QUOTA_LS_PREFIX+username,JSON.stringify({date:today,used:Number(used)||0}));
+ }catch(e){}
+}
+function syncRegisteredTrialExamCodeUI(){
+ const sel=$('#mtCodes'), note=$('#mtCodeTrialNote');
+ if(!sel)return;
+ const restricted=isRegisteredTrialAccount(currentUser);
+ Array.from(sel.options).forEach(opt=>{
+  const val=Number(opt.value)||1;
+  opt.disabled=restricted&&val>REG_MAX_EXAM_CODES;
+ });
+ if(restricted){
+  sel.value=String(REG_MAX_EXAM_CODES);
+  if(note){
+   note.textContent=`🔒 Tài khoản dùng thử 3 ngày chỉ tạo được tối đa ${REG_MAX_EXAM_CODES} mã đề (101).`;
+   note.hidden=false;
+  }
+ }else{
+  if(note){note.textContent='';note.hidden=true;}
+ }
+}
+function forceExpireRegisteredTrialSession(){
+ stopLiveSyncTimers();
+ stopArenaGame(false);
+ clearMathCursor();
+ clearSession();
+ progress=emptyProgress();
+ syncTopAccountBar('');
+ syncRegisteredTrialExamCodeUI();
+ $('#navAdmin').hidden=true;$('#navStudents').hidden=true;
+ if($('#navAssigned')){$('#navAssigned').hidden=true;$('#navAssigned').classList.remove('has-pending-hw');}
+ $('#loginPass').value='';
+ const err=$('#loginErr');
+ if(err){err.textContent='⌛ Tài khoản dùng thử 3 ngày của bạn đã hết hạn sử dụng. Vui lòng liên hệ Admin để gia hạn!';err.hidden=false;}
+ $('#authOverlay').hidden=false;
+ refreshTrialLockOnLogin();
+}
+async function syncRegisteredTrialAccountFromCloud(){
+ if(!currentUser||!isRegisteredTrialAccount(currentUser))return;
+ const bucket=currentUser.role==='parent'?'parents':'teachers';
+ const remote=await dbGet(`${bucket}/${currentUser.username}`);
+ if(!remote||!remote.username)return;
+ if(remote.active===false){
+  showToast('🔒 Tài khoản của bạn đang bị Admin tạm khóa.','err');
+  forceExpireRegisteredTrialSession();
+  return;
+ }
+ currentUser.isRegisteredTrial=!!remote.isRegisteredTrial;
+ currentUser.trialExpiresAt=Number(remote.trialExpiresAt)||0;
+ currentUser.expireDate=remote.expireDate||'';
+ currentUser.dailyGenLimit=Number(remote.dailyGenLimit)||REG_DAILY_GEN_LIMIT;
+ currentUser.maxExamCodes=Number(remote.maxExamCodes)||REG_MAX_EXAM_CODES;
+ const today=getLocalTodayStr();
+ if(remote.dailyGenDate===today){
+  const merged=Math.max(Number(remote.dailyGenUsed)||0,Number(currentUser.dailyGenUsed)||0,readLocalRegDailyQuota(currentUser.username,today));
+  currentUser.dailyGenDate=today;
+  currentUser.dailyGenUsed=merged;
+  saveLocalRegDailyQuota(currentUser.username,today,merged);
+ }
+ if(isRegisteredTrialExpired(currentUser)){
+  forceExpireRegisteredTrialSession();
+  return;
+ }
+ try{saveSession(currentUser,!!localStorage.getItem(SESSION_KEY));}catch(e){}
+ syncRegisteredTrialExamCodeUI();
+}
+
+function setRegisterRole(role){
+ _activeRegRole=(role==='teacher')?'teacher':'parent';
+ $$('#regRoleTabs .reg-role-btn').forEach(b=>b.classList.toggle('active',b.dataset.regRole===_activeRegRole));
+ if($('#regParentFields'))$('#regParentFields').hidden=(_activeRegRole!=='parent');
+ if($('#regTeacherFields'))$('#regTeacherFields').hidden=(_activeRegRole!=='teacher');
+ if($('#regErr'))$('#regErr').hidden=true;
+}
+function openRegisterModal(){
+ const form=$('#registerForm');
+ if(form)form.reset();
+ $$('#regParentGrades .reg-grade-chip').forEach((chip,i)=>{
+  const cb=chip.querySelector('input[type="checkbox"]');
+  if(cb){cb.checked=(i===0);chip.classList.toggle('is-checked',cb.checked);}
+ });
+ if($('#regTeacherStuQty'))$('#regTeacherStuQty').value='35';
+ setRegisterRole('parent');
+ if($('#registerOverlay'))$('#registerOverlay').hidden=false;
+}
+function closeRegisterModal(){
+ if($('#registerOverlay'))$('#registerOverlay').hidden=true;
+}
+function showRegisterErr(msg){
+ const el=$('#regErr');
+ if(!el)return;
+ el.textContent='⚠️ '+msg;
+ el.hidden=false;
+}
+
+async function handleRegisterSubmit(e){
+ e.preventDefault();
+ const errEl=$('#regErr'), btn=$('#btnSubmitRegister');
+ if(errEl)errEl.hidden=true;
+ const createdAtMs=Date.now();
+ const expiresAtMs=createdAtMs+REG_TRIAL_MS;
+ const expireDate=new Date(expiresAtMs).toISOString().slice(0,10);
+ const createdAt=new Date(createdAtMs).toISOString();
+ const today=getLocalTodayStr();
+
+ if(_activeRegRole==='parent'){
+  const fullName=($('#regParentName')?.value||'').trim();
+  const username=cleanKey($('#regParentUser')?.value);
+  const password=($('#regParentPass')?.value||'').trim();
+  const password2=($('#regParentPass2')?.value||'').trim();
+  const childGrades=$$('#regParentGrades input[type="checkbox"]:checked').map(cb=>Number(cb.value)).filter(g=>g>=1&&g<=5).sort((a,b)=>a-b);
+  if(!fullName)return showRegisterErr('Vui lòng nhập Họ và tên Phụ huynh.');
+  if(username.length<3)return showRegisterErr('Tên đăng nhập cần tối thiểu 3 ký tự (chữ không dấu, số, dấu gạch dưới).');
+  if(password.length<4)return showRegisterErr('Mật khẩu cần tối thiểu 4 ký tự.');
+  if(password!==password2)return showRegisterErr('Mật khẩu nhập lại chưa khớp.');
+  if(!childGrades.length)return showRegisterErr('Vui lòng chọn ít nhất 1 lớp con đang học.');
+
+  if(btn){btn.disabled=true;btn.textContent='⏳ Đang tạo tài khoản…';}
+  try{
+   if(await isUsernameTaken(username)){
+    showRegisterErr(`Tên đăng nhập "${username}" đã tồn tại. Vui lòng chọn tên khác.`);
+    return;
+   }
+   const parentRec={
+    role:'parent',
+    username,
+    password,
+    fullName,
+    childGrades,
+    grade:childGrades[0],
+    active:true,
+    isRegisteredTrial:true,
+    trialDays:REG_TRIAL_DAYS,
+    trialExpiresAt:expiresAtMs,
+    expireDate,
+    dailyGenLimit:REG_DAILY_GEN_LIMIT,
+    dailyGenDate:today,
+    dailyGenUsed:0,
+    maxExamCodes:REG_MAX_EXAM_CODES,
+    createdAt,
+    createdBy:'self_register'
+   };
+   await dbPut(`parents/${username}`,parentRec);
+   saveLocalRegDailyQuota(username,today,0);
+   const sessionUser=saveSession({
+    role:'parent',
+    username,
+    fullName,
+    childGrades,
+    grade:childGrades[0],
+    expireDate,
+    isRegisteredTrial:true,
+    trialExpiresAt:expiresAtMs,
+    dailyGenLimit:REG_DAILY_GEN_LIMIT,
+    dailyGenDate:today,
+    dailyGenUsed:0,
+    maxExamCodes:REG_MAX_EXAM_CODES
+   },true);
+   closeRegisterModal();
+   await applyUserSession(sessionUser,true);
+   showToast(`🎉 Đăng ký Phụ huynh thành công! Dùng thử 3 ngày (Lớp ${childGrades.join(', ')}).`,'ok');
+  }catch(ex){
+   showRegisterErr('Lỗi đăng ký tài khoản: '+(ex.message||'Không thể kết nối máy chủ.'));
+  }finally{
+   if(btn){btn.disabled=false;btn.textContent='✅ Hoàn tất đăng ký';}
+  }
+  return;
+ }
+
+ // Vai trò Giáo viên
+ const fullName=($('#regTeacherName')?.value||'').trim();
+ const school=($('#regTeacherSchool')?.value||'').trim();
+ const username=cleanKey($('#regTeacherUser')?.value);
+ const password=($('#regTeacherPass')?.value||'').trim();
+ const password2=($('#regTeacherPass2')?.value||'').trim();
+ const homeroomClass=($('#regTeacherClass')?.value||'').trim();
+ const studentQty=parseInt($('#regTeacherStuQty')?.value,10);
+
+ if(!fullName)return showRegisterErr('Vui lòng nhập Họ và tên Giáo viên.');
+ if(!school)return showRegisterErr('Vui lòng nhập Đơn vị đang công tác.');
+ if(username.length<3)return showRegisterErr('Tên đăng nhập cần tối thiểu 3 ký tự (chữ không dấu, số, dấu gạch dưới).');
+ if(password.length<4)return showRegisterErr('Mật khẩu cần tối thiểu 4 ký tự.');
+ if(password!==password2)return showRegisterErr('Mật khẩu nhập lại chưa khớp.');
+ if(!homeroomClass)return showRegisterErr('Vui lòng nhập Lớp đang chủ nhiệm (VD: 1A, 2B, 3C).');
+ if(!Number.isInteger(studentQty)||studentQty<1||studentQty>REG_MAX_STUDENTS_CAP){
+  return showRegisterErr(`Số lượng học sinh phải từ 1 đến ${REG_MAX_STUDENTS_CAP}.`);
+ }
+
+ if(btn){btn.disabled=true;btn.textContent='⏳ Đang cấp tài khoản GV & học sinh…';}
+ try{
+  const [allGv,allPh,allIdx]=await Promise.all([dbGet('teachers'),dbGet('parents'),dbGet('student_index')]);
+  const used=new Set([
+   'admin',
+   ...Object.keys(allGv&&typeof allGv==='object'?allGv:{}),
+   ...Object.keys(allPh&&typeof allPh==='object'?allPh:{}),
+   ...Object.keys(allIdx&&typeof allIdx==='object'?allIdx:{})
+  ]);
+  if(used.has(username)){
+   showRegisterErr(`Tên đăng nhập "${username}" đã tồn tại. Vui lòng chọn tên khác.`);
+   return;
+  }
+  used.add(username);
+
+  const homeroomGrade=inferGradeFromClassName(homeroomClass);
+  const teacherRec={
+   role:'teacher',
+   username,
+   password,
+   fullName,
+   school,
+   homeroomClass,
+   homeroomGrade,
+   maxStudents:studentQty,
+   active:true,
+   isRegisteredTrial:true,
+   trialDays:REG_TRIAL_DAYS,
+   trialExpiresAt:expiresAtMs,
+   expireDate,
+   dailyGenLimit:REG_DAILY_GEN_LIMIT,
+   dailyGenDate:today,
+   dailyGenUsed:0,
+   maxExamCodes:REG_MAX_EXAM_CODES,
+   createdAt,
+   createdBy:'self_register'
+  };
+
+  // Tự động cấp đúng số lượng học sinh theo sĩ số đăng ký
+  const clsSlug=cleanKey(homeroomClass)||('lop'+homeroomGrade);
+  const stuPatch={}, idxPatch={};
+  for(let i=1;i<=studentQty;i++){
+   const stt=String(i).padStart(2,'0');
+   const base=cleanKey(`${clsSlug}_hs${stt}`)||`hs${stt}`;
+   let su=base, k=1;
+   while(used.has(su)){k++;su=`${base}_${k}`;}
+   used.add(su);
+   stuPatch[su]={
+    username:su,
+    password:'123456',
+    fullName:`Học sinh ${stt} - ${homeroomClass}`,
+    className:homeroomClass,
+    grade:homeroomGrade,
+    teacherId:username,
+    teacherName:fullName,
+    active:true,
+    autoProvisioned:true,
+    createdAt
+   };
+   idxPatch[su]=username;
+  }
+
+  await Promise.all([
+   dbPut(`teachers/${username}`,teacherRec),
+   dbPatch(`students/${username}`,stuPatch),
+   dbPatch('student_index',idxPatch)
+  ]);
+  saveLocalRegDailyQuota(username,today,0);
+  const sessionUser=saveSession({
+   role:'teacher',
+   username,
+   fullName,
+   school,
+   homeroomClass,
+   homeroomGrade,
+   maxStudents:studentQty,
+   expireDate,
+   isRegisteredTrial:true,
+   trialExpiresAt:expiresAtMs,
+   dailyGenLimit:REG_DAILY_GEN_LIMIT,
+   dailyGenDate:today,
+   dailyGenUsed:0,
+   maxExamCodes:REG_MAX_EXAM_CODES
+  },true);
+  closeRegisterModal();
+  await applyUserSession(sessionUser,true);
+  showToast(`🎉 Đăng ký Giáo viên thành công! Đã tự động cấp ${studentQty} tài khoản học sinh lớp ${homeroomClass}.`,'ok');
+ }catch(ex){
+  showRegisterErr('Lỗi đăng ký Giáo viên: '+(ex.message||'Không thể kết nối máy chủ.'));
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='✅ Hoàn tất đăng ký';}
+ }
+}
+
+// Quản lý danh sách Phụ huynh đăng ký trong trang Admin
+function renderAdminParentsTable(){
+ const tbody=$('#adminParentRows'), cntEl=$('#admParentsCount');
+ if(cntEl)cntEl.textContent=String(adminParentsCache.length);
+ if(!tbody)return;
+ const q=($('#aParentSearch')?.value||'').trim().toLowerCase();
+ const list=adminParentsCache.filter(p=>!q||`${p.fullName} ${p.username} ${(p.childGrades||[]).join(' ')}`.toLowerCase().includes(q));
+ const today=getLocalTodayStr();
+ tbody.innerHTML=list.length?list.map((p,idx)=>{
+  const gradesTxt=(Array.isArray(p.childGrades)&&p.childGrades.length)?`Lớp ${p.childGrades.join(', ')}`:`Lớp ${p.grade||1}`;
+  const genUsed=(p.dailyGenDate===today)?(Number(p.dailyGenUsed)||0):0;
+  const genLim=p.isRegisteredTrial?(Number(p.dailyGenLimit)||REG_DAILY_GEN_LIMIT):0;
+  const genTxt=genLim>0?`${genUsed} / ${genLim}`:'Không GH';
+  const expired=isRegisteredTrialExpired(p)||(!p.isRegisteredTrial&&isExpired(p.expireDate));
+  const expTxt=p.isRegisteredTrial
+   ?(expired?`<span class="pill-lock">Hết hạn 3 ngày</span>`:`<span class="pill-trial3d">⏳ ${esc(formatRegTrialShort(p))}</span>`)
+   :(p.expireDate?(expired?`<span class="pill-lock">Hết hạn ${esc(p.expireDate)}</span>`:esc(p.expireDate)):'Vĩnh viễn');
+  const isPwOpen=!!showAdminPhPw;
+  const pwView=isPwOpen?esc(p.password):'••••••';
+  return `<tr>
+   <td><b>${idx+1}</b></td>
+   <td><b class="stu-name-text">${esc(p.fullName)}</b></td>
+   <td>
+    <div class="cell-account-stack">
+     <b>${esc(p.username)}</b>
+     <button type="button" class="pw-mask pw-toggle-btn ${isPwOpen?'is-open':''}" data-inline-pw="${esc(p.password||'')}" data-pw-open="${isPwOpen?'1':'0'}" title="Bấm để hiện hoặc ẩn mật khẩu">
+      <span>MK:</span> <span class="pw-val">${pwView}</span> <span class="pw-eye">${isPwOpen?'🙈':'👁️'}</span>
+     </button>
+    </div>
+   </td>
+   <td class="nowrap-cell"><span class="pill-gv">${esc(gradesTxt)}</span></td>
+   <td class="nowrap-cell"><b>${genTxt}</b></td>
+   <td class="nowrap-cell">${expTxt}</td>
+   <td class="nowrap-cell">${p.active===false?'<span class="pill-lock">Đã khóa</span>':'<span class="pill-ok">Hoạt động</span>'}</td>
+   <td>
+    <div class="tbl-actions-2row tbl-actions-adm">
+     <div class="tbl-act-r1-single">
+      ${p.isRegisteredTrial?`<button type="button" class="tbl-btn good" data-ph-upgrade="${esc(p.username)}">🌟 Nâng cấp chính thức</button>`:`<button type="button" class="tbl-btn" disabled>✅ Tài khoản chính thức</button>`}
+     </div>
+     <div class="tbl-act-r2-pair">
+      <button type="button" class="tbl-btn warn" data-ph-lock="${esc(p.username)}">${p.active===false?'🔓 Mở khóa':'🔒 Khóa'}</button>
+      <button type="button" class="tbl-btn danger" data-ph-del="${esc(p.username)}" title="Xóa tài khoản Phụ huynh">🗑️</button>
+     </div>
+    </div>
+   </td>
+  </tr>`;
+ }).join(''):`<tr><td colspan="8" class="empty">Chưa có tài khoản Phụ huynh nào tự đăng ký.</td></tr>`;
+
+ tbody.querySelectorAll('[data-inline-pw]').forEach(b=>b.onclick=()=>toggleInlinePasswordBtn(b));
+ tbody.querySelectorAll('[data-ph-upgrade]').forEach(b=>b.onclick=()=>upgradeParentAccount(b.dataset.phUpgrade));
+ tbody.querySelectorAll('[data-ph-lock]').forEach(b=>b.onclick=()=>toggleParentActive(b.dataset.phLock));
+ tbody.querySelectorAll('[data-ph-del]').forEach(b=>b.onclick=()=>deleteParentAccount(b.dataset.phDel));
+}
+async function upgradeParentAccount(username){
+ const p=adminParentsCache.find(x=>x.username===username);if(!p)return;
+ if(!confirm(`Nâng cấp tài khoản Phụ huynh "${p.fullName}" lên chính thức (không giới hạn 3 ngày, 10 đề/ngày và mở nhiều mã đề)?`))return;
+ try{
+  await dbPatch(`parents/${username}`,{isRegisteredTrial:false,trialExpiresAt:0,expireDate:'',dailyGenLimit:0,maxExamCodes:10});
+  showToast(`🌟 Đã nâng cấp tài khoản Phụ huynh ${p.fullName} lên chính thức!`,'ok');
+  await loadAdminDashboard(true,true);
+ }catch(e){showToast('Lỗi nâng cấp: '+e.message,'err');}
+}
+async function toggleParentActive(username){
+ const p=adminParentsCache.find(x=>x.username===username);if(!p)return;
+ const next=p.active===false?true:false;
+ try{
+  await dbPatch(`parents/${username}`,{active:next});
+  showToast(next?`Đã mở khóa Phụ huynh ${p.fullName}`:`Đã tạm khóa Phụ huynh ${p.fullName}`);
+  await loadAdminDashboard(true,true);
+ }catch(e){showToast('Lỗi cập nhật: '+e.message,'err');}
+}
+async function deleteParentAccount(username){
+ const p=adminParentsCache.find(x=>x.username===username);if(!p)return;
+ if(!confirm(`Xóa tài khoản Phụ huynh "${p.fullName}" (${username})?`))return;
+ try{
+  await dbDelete(`parents/${username}`);
+  showToast(`Đã xóa tài khoản Phụ huynh ${username}.`);
+  await loadAdminDashboard(true,true);
+ }catch(e){showToast('Lỗi xóa tài khoản: '+e.message,'err');}
+}
+
+function setupRegisterModule(){
+ if($('#btnOpenRegister'))$('#btnOpenRegister').onclick=openRegisterModal;
+ if($('#btnCloseRegister'))$('#btnCloseRegister').onclick=closeRegisterModal;
+ if($('#btnCancelRegister'))$('#btnCancelRegister').onclick=closeRegisterModal;
+ if($('#registerOverlay'))$('#registerOverlay').onclick=e=>{if(e.target===$('#registerOverlay'))closeRegisterModal();};
+ $$('#regRoleTabs .reg-role-btn').forEach(b=>b.onclick=()=>setRegisterRole(b.dataset.regRole));
+ $$('#regParentGrades .reg-grade-chip input[type="checkbox"]').forEach(cb=>{
+  cb.onchange=()=>cb.closest('.reg-grade-chip').classList.toggle('is-checked',cb.checked);
+ });
+ $$('#registerOverlay .reg-pw-eye').forEach(btn=>{
+  btn.onclick=()=>{
+   const inp=$('#'+btn.dataset.togglePw);
+   if(!inp)return;
+   const show=(inp.type==='password');
+   inp.type=show?'text':'password';
+   btn.textContent=show?'Ẩn':'Hiện';
+  };
+ });
+ if($('#registerForm'))$('#registerForm').onsubmit=handleRegisterSubmit;
+ if($('#aParentSearch'))$('#aParentSearch').oninput=renderAdminParentsTable;
+ if($('#btnTogglePhPw'))$('#btnTogglePhPw').onclick=()=>{
+  showAdminPhPw=!showAdminPhPw;
+  $('#btnTogglePhPw').textContent=showAdminPhPw?'🙈 Ẩn mật khẩu':'👁️ Hiện mật khẩu';
+  renderAdminParentsTable();
+ };
+ if($('#btnAdminRefreshParents'))$('#btnAdminRefreshParents').onclick=()=>loadAdminDashboard(false,true);
+ syncRegisteredTrialExamCodeUI();
 }
 
 init();
