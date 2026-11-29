@@ -7001,6 +7001,1038 @@ html.force-desktop-view .view-mode-btn {
  }
 }
 
+
+/* ===== CẬP NHẬT V45: NÚT LOA GOOGLE DỊCH LỚP 1–2 & 5 TRÒ CHƠI GỌI TÊN HỌC SINH NÂNG CẤP ===== */
+
+/* 1. Nút hình cái loa đọc đề rõ ràng ngay trước câu hỏi (chỉ hiện Lớp 1–2, ẩn khi in A4) */
+.qtext-with-speak {
+ display: flex!important;
+ align-items: flex-start!important;
+ gap: 10px!important;
+}
+.qtext-with-speak .qtext-body {
+ flex: 1 1 auto;
+ min-width: 0;
+}
+.game-prompt.qtext-with-speak,
+#slideBack .slideq .qtext.qtext-with-speak {
+ justify-content: center!important;
+ align-items: center!important;
+}
+.game-prompt.qtext-with-speak .qtext-body,
+#slideBack .slideq .qtext.qtext-with-speak .qtext-body {
+ flex: 0 1 auto;
+}
+.q-speak-btn {
+ flex: 0 0 38px;
+ width: 38px;
+ height: 38px;
+ margin-top: 1px;
+ border-radius: 12px;
+ border: 2px solid #60a5fa;
+ background: linear-gradient(145deg, #ffffff 0%, #dbeafe 100%);
+ color: #1d4ed8;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ padding: 0;
+ box-shadow: 0 3px 9px rgba(37, 99, 235, 0.18);
+ transition: transform .15s ease, background .15s ease, border-color .15s ease, box-shadow .15s ease;
+ cursor: pointer;
+}
+.q-speak-btn svg {
+ display: block;
+ width: 22px;
+ height: 22px;
+}
+.q-speak-btn:hover {
+ background: linear-gradient(145deg, #2563eb 0%, #3b82f6 100%);
+ border-color: #1d4ed8;
+ color: #ffffff;
+ transform: scale(1.07);
+ box-shadow: 0 5px 14px rgba(37, 99, 235, 0.30);
+}
+.q-speak-btn:active {
+ transform: scale(0.95);
+}
+.q-speak-btn.is-loading {
+ background: linear-gradient(145deg, #fef3c7 0%, #fde68a 100%)!important;
+ border-color: #f59e0b!important;
+ color: #b45309!important;
+ animation: speakBtnPulse 0.7s ease-in-out infinite;
+}
+.q-speak-btn.is-speaking {
+ background: linear-gradient(145deg, #f97316 0%, #ef4444 100%)!important;
+ border-color: #dc2626!important;
+ color: #ffffff!important;
+ box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.28), 0 5px 14px rgba(239, 68, 68, 0.32)!important;
+ animation: speakBtnPulse 0.85s ease-in-out infinite;
+}
+.q-speak-btn.q-speak-lg {
+ flex: 0 0 48px;
+ width: 48px;
+ height: 48px;
+ border-radius: 15px;
+}
+.q-speak-btn.q-speak-lg svg {
+ width: 28px;
+ height: 28px;
+}
+.q-speak-btn.q-speak-sm {
+ flex: 0 0 30px;
+ width: 30px;
+ height: 30px;
+ border-radius: 9px;
+}
+.q-speak-btn.q-speak-sm svg {
+ width: 17px;
+ height: 17px;
+}
+@keyframes speakBtnPulse {
+ 0%, 100% { transform: scale(1); }
+ 50% { transform: scale(1.1); }
+}
+@media (max-width: 780px) {
+ .q-speak-btn {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+ }
+ .q-speak-btn svg {
+  width: 19px;
+  height: 19px;
+ }
+ .qtext-with-speak {
+  gap: 8px!important;
+ }
+}
+@media print {
+ .q-speak-btn {
+  display: none!important;
+ }
+}
+
+/* 2. Modal Vòng quay & 5 Trò chơi gọi tên học sinh + Chế độ tự động phóng to toàn màn hình */
+.wheel-modal-box {
+ width: min(1080px, 96vw)!important;
+ max-width: min(1080px, 96vw)!important;
+}
+.caller-mode-tabs {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 7px;
+ margin: 0 0 12px;
+ padding: 6px;
+ border-radius: 16px;
+ background: linear-gradient(120deg, #eff6ff 0%, #fdf4ff 52%, #fffbeb 100%);
+ border: 2px solid #dbe6ff;
+}
+.caller-mode-tab {
+ flex: 1 1 130px;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ padding: 9px 12px;
+ border-radius: 12px;
+ border: 2px solid transparent;
+ background: rgba(255, 255, 255, 0.85);
+ color: #243b7a;
+ font-size: 14px;
+ font-weight: 800;
+ cursor: pointer;
+ transition: transform .14s, background .14s, border-color .14s, box-shadow .14s;
+ white-space: nowrap;
+}
+.caller-mode-tab:hover {
+ background: #ffffff;
+ border-color: #93c5fd;
+ transform: translateY(-1px);
+}
+.caller-mode-tab.active {
+ background: linear-gradient(110deg, #2563eb 0%, #7c3aed 100%);
+ color: #ffffff;
+ border-color: transparent;
+ box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+}
+.caller-mode-tab[data-cmode="race"].active {
+ background: linear-gradient(110deg, #10b981 0%, #059669 100%);
+ box-shadow: 0 6px 14px rgba(16, 185, 129, 0.30);
+}
+.caller-mode-tab[data-cmode="balloon"].active {
+ background: linear-gradient(110deg, #0ea5e9 0%, #ec4899 100%);
+ box-shadow: 0 6px 14px rgba(14, 165, 233, 0.30);
+}
+.caller-mode-tab[data-cmode="gift"].active {
+ background: linear-gradient(110deg, #f59e0b 0%, #ef4444 100%);
+ box-shadow: 0 6px 14px rgba(245, 158, 11, 0.30);
+}
+.caller-mode-tab[data-cmode="claw"].active {
+ background: linear-gradient(110deg, #ec4899 0%, #8b5cf6 100%);
+ box-shadow: 0 6px 14px rgba(236, 72, 153, 0.30);
+}
+.wheel-layout {
+ grid-template-columns: minmax(0, 1.45fr) minmax(250px, 0.68fr)!important;
+ gap: 16px!important;
+}
+.caller-stage-box {
+ width: 100%;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+}
+.caller-subbar {
+ width: 100%;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ flex-wrap: wrap;
+ margin-bottom: 8px;
+ font-size: 13px;
+ font-weight: 700;
+ color: #364e85;
+}
+.caller-subbar-btns {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ flex-wrap: wrap;
+}
+.caller-mini-pill {
+ border: 1.5px solid #cbd8ff;
+ background: #ffffff;
+ color: #1d4ed8;
+ border-radius: 999px;
+ padding: 4px 11px;
+ font-size: 12.5px;
+ font-weight: 800;
+ cursor: pointer;
+}
+.caller-mini-pill:hover {
+ background: #eff6ff;
+ border-color: #60a5fa;
+}
+.caller-mini-pill.is-on {
+ background: #fef3c7;
+ border-color: #f59e0b;
+ color: #92400e;
+}
+
+/* Khung phóng to toàn màn hình dùng chung cho Đua thú, Bắn bóng bay, Chọn hộp quà & Gắp thú */
+#wheelOverlay.is-caller-expanded {
+ padding: 8px!important;
+ background: rgba(10, 22, 60, 0.90)!important;
+ align-items: stretch!important;
+ justify-content: stretch!important;
+}
+#wheelOverlay.is-caller-expanded .wheel-modal-box {
+ width: calc(100vw - 16px)!important;
+ max-width: calc(100vw - 16px)!important;
+ height: calc(100vh - 16px)!important;
+ height: calc(100dvh - 16px)!important;
+ max-height: calc(100vh - 16px)!important;
+ max-height: calc(100dvh - 16px)!important;
+ padding: 12px 16px!important;
+ border-radius: 20px!important;
+ display: flex!important;
+ flex-direction: column!important;
+ overflow: hidden!important;
+}
+#wheelOverlay.is-caller-expanded .slidehead {
+ flex: 0 0 auto;
+ margin-bottom: 8px!important;
+ padding-bottom: 8px!important;
+}
+#wheelOverlay.is-caller-expanded .caller-mode-tabs,
+#wheelOverlay.is-caller-expanded .wheel-group-bar,
+#wheelOverlay.is-caller-expanded .wheel-side,
+#wheelOverlay.is-caller-expanded .caller-bottom-actions,
+#wheelOverlay.is-caller-expanded .caller-subbar {
+ display: none!important;
+}
+#wheelOverlay.is-caller-expanded .wheel-layout {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ display: flex!important;
+ flex-direction: column!important;
+ grid-template-columns: 1fr!important;
+ gap: 0!important;
+}
+#wheelOverlay.is-caller-expanded .wheel-stage {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ width: 100%!important;
+ padding-top: 0!important;
+ gap: 6px!important;
+ justify-content: stretch!important;
+}
+#wheelOverlay.is-caller-expanded .caller-stage-box:not([hidden]) {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ height: 100%!important;
+ width: 100%!important;
+ display: flex!important;
+ flex-direction: column!important;
+ justify-content: stretch!important;
+}
+
+/* --- CHẾ ĐỘ 2: 🐾 ĐUA THÚ (HÌNH SVG CHIBI · 1/2 SĨ SỐ · TỰ PHÓNG TO) --- */
+.race-arena {
+ width: 100%;
+ border-radius: 22px;
+ padding: 10px 14px 12px 12px;
+ background:
+  radial-gradient(circle at 8% 7%, rgba(254, 240, 138, 0.95) 0 16px, rgba(254, 240, 138, 0.28) 17px 28px, transparent 29px),
+  radial-gradient(circle at 26% 6%, rgba(255, 255, 255, 0.85) 0 18px, transparent 19px),
+  radial-gradient(circle at 74% 6%, rgba(255, 255, 255, 0.85) 0 20px, transparent 21px),
+  linear-gradient(180deg, #bae6fd 0%, #e0f2fe 11%, #bbf7d0 12%, #86efac 100%);
+ border: 3px solid #22c55e;
+ box-shadow: inset 0 4px 16px rgba(255, 255, 255, 0.7), 0 10px 24px rgba(22, 163, 74, 0.18);
+ display: flex;
+ flex-direction: column;
+ min-height: 0;
+ position: relative;
+ overflow: hidden;
+}
+.race-banner {
+ flex: 0 0 auto;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 10px;
+ margin-bottom: 8px;
+ padding: 5px 10px;
+ border-radius: 12px;
+ background: rgba(255, 255, 255, 0.86);
+ font-size: 13px;
+ font-weight: 800;
+ color: #166534;
+}
+.race-live-leader {
+ padding: 3px 13px;
+ border-radius: 999px;
+ background: linear-gradient(90deg, #fef08a, #fed7aa);
+ border: 1.5px solid #f59e0b;
+ color: #9a3412;
+ font-size: 13px;
+ font-weight: 800;
+ white-space: nowrap;
+}
+.race-lanes-scroll {
+ width: 100%;
+ max-height: 360px;
+ overflow-y: auto;
+ padding-right: 2px;
+}
+.race-lanes {
+ position: relative;
+ display: grid;
+ gap: 6px;
+ padding-right: 18px;
+}
+.race-finish-line {
+ position: absolute;
+ top: 0;
+ bottom: 0;
+ right: 16px;
+ width: 14px;
+ border-radius: 4px;
+ background-image:
+  linear-gradient(45deg, #1e293b 25%, transparent 25%),
+  linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+  linear-gradient(45deg, transparent 75%, #1e293b 75%),
+  linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+ background-size: 10px 10px;
+ background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+ background-color: #ffffff;
+ border: 1.5px solid #334155;
+ z-index: 1;
+ pointer-events: none;
+}
+.race-lane {
+ position: relative;
+ height: 48px;
+ border-radius: 13px;
+ background: rgba(255, 255, 255, 0.84);
+ border: 1.5px dashed rgba(22, 163, 74, 0.42);
+ display: flex;
+ align-items: center;
+ padding: 0 8px;
+ overflow: visible;
+}
+.race-lane:nth-child(even) {
+ background: rgba(240, 253, 244, 0.92);
+}
+.race-lane.is-winner {
+ background: linear-gradient(90deg, #fef9c3 0%, #ffedd5 100%)!important;
+ border: 2px solid #f59e0b!important;
+ box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25);
+}
+.race-lane-num {
+ width: 24px;
+ height: 24px;
+ border-radius: 8px;
+ background: #dcfce7;
+ color: #166534;
+ font-size: 12px;
+ font-weight: 800;
+ display: grid;
+ place-items: center;
+ flex: 0 0 24px;
+ z-index: 2;
+}
+.race-track-bar {
+ position: relative;
+ flex: 1 1 auto;
+ height: 100%;
+ margin: 0 6px;
+}
+.race-runner {
+ position: absolute;
+ left: 0%;
+ top: 50%;
+ transform: translateY(-50%);
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ z-index: 3;
+ will-change: left, transform;
+}
+.race-runner-tag {
+ padding: 2px 9px;
+ border-radius: 999px;
+ font-size: 12px;
+ font-weight: 800;
+ color: #ffffff;
+ white-space: nowrap;
+ box-shadow: 0 3px 7px rgba(15, 23, 42, 0.18);
+ max-width: 142px;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+.race-animal-svg-wrap {
+ position: relative;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ width: 48px;
+ height: 40px;
+ flex: 0 0 auto;
+ filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.22));
+}
+.race-animal-svg-wrap svg {
+ display: block;
+ width: 100%;
+ height: 100%;
+ overflow: visible;
+}
+.race-dust {
+ position: absolute;
+ left: -13px;
+ bottom: 3px;
+ font-size: 12px;
+ opacity: 0;
+ pointer-events: none;
+}
+.race-runner.is-running .race-animal-svg-wrap {
+ animation: animalSvgHop 0.28s ease-in-out infinite alternate;
+}
+.race-runner.is-running .race-dust {
+ opacity: 0.9;
+ animation: dustPuff 0.40s ease-out infinite;
+}
+.race-runner.is-win .race-animal-svg-wrap {
+ animation: animalSvgWin 0.42s ease-in-out infinite alternate;
+}
+.race-crown {
+ position: absolute;
+ top: -16px;
+ right: 4px;
+ font-size: 20px;
+ pointer-events: none;
+ filter: drop-shadow(0 2px 4px rgba(180, 83, 9, 0.4));
+}
+@keyframes animalSvgHop {
+ 0% { transform: translateY(1.5px) rotate(-4deg); }
+ 100% { transform: translateY(-4.5px) rotate(5deg); }
+}
+@keyframes animalSvgWin {
+ 0% { transform: scale(1) translateY(0); }
+ 100% { transform: scale(1.18) translateY(-5px); }
+}
+@keyframes dustPuff {
+ 0% { transform: translateX(2px) scale(0.7); opacity: 0.9; }
+ 100% { transform: translateX(-12px) scale(1.25); opacity: 0; }
+}
+#wheelOverlay.is-caller-expanded .race-arena {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ height: 100%!important;
+ padding: 10px 16px 12px 14px!important;
+}
+#wheelOverlay.is-caller-expanded .race-lanes-scroll {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ max-height: none!important;
+ overflow: hidden!important;
+ display: flex!important;
+ flex-direction: column!important;
+}
+#wheelOverlay.is-caller-expanded .race-lanes {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ height: 100%!important;
+ grid-template-rows: repeat(var(--lane-count, 8), minmax(0, 1fr))!important;
+ gap: clamp(2px, 0.45vh, 7px)!important;
+}
+#wheelOverlay.is-caller-expanded .race-lane {
+ height: 100%!important;
+ min-height: 0!important;
+ border-radius: clamp(7px, 1vh, 13px)!important;
+ padding: 0 8px!important;
+}
+#wheelOverlay.is-caller-expanded .race-lane-num {
+ width: clamp(19px, 2.3vh, 26px)!important;
+ height: clamp(19px, 2.3vh, 26px)!important;
+ flex-basis: clamp(19px, 2.3vh, 26px)!important;
+ font-size: clamp(10px, 1.25vh, 13px)!important;
+}
+#wheelOverlay.is-caller-expanded .race-runner-tag {
+ font-size: clamp(10.5px, 1.45vh, 15px)!important;
+ padding: clamp(1px, 0.28vh, 4px) clamp(6px, 0.9vw, 11px)!important;
+ max-width: clamp(110px, 13vw, 185px)!important;
+}
+#wheelOverlay.is-caller-expanded .race-animal-svg-wrap {
+ height: clamp(24px, 4.4vh, 52px)!important;
+ width: clamp(30px, 5.4vh, 64px)!important;
+}
+#wheelOverlay.is-caller-expanded .race-crown {
+ font-size: clamp(14px, 2vh, 22px)!important;
+ top: -11px!important;
+}
+#wheelOverlay.is-caller-expanded .race-arena.is-dense .race-runner-tag {
+ font-size: clamp(9.5px, 1.25vh, 13px)!important;
+ padding: 1px 7px!important;
+}
+#wheelOverlay.is-caller-expanded .race-arena.is-dense .race-animal-svg-wrap {
+ height: clamp(20px, 3.4vh, 38px)!important;
+ width: clamp(25px, 4.2vh, 48px)!important;
+}
+
+/* --- CHẾ ĐỘ 3: 🎈 BẮN BÓNG BAY TỰ DO (100% DANH SÁCH LỚP · HỒNG TÂM DÒ 5–15 LẦN · SÁNG 1S) --- */
+.balloon-sky {
+ width: 100%;
+ height: 370px;
+ border-radius: 22px;
+ background:
+  radial-gradient(circle at 12% 16%, rgba(255, 255, 255, 0.92) 0 28px, transparent 29px),
+  radial-gradient(circle at 18% 19%, rgba(255, 255, 255, 0.88) 0 22px, transparent 23px),
+  radial-gradient(circle at 82% 15%, rgba(255, 255, 255, 0.90) 0 32px, transparent 33px),
+  radial-gradient(circle at 88% 19%, rgba(255, 255, 255, 0.82) 0 22px, transparent 23px),
+  radial-gradient(circle at 50% 10%, rgba(254, 240, 138, 0.45) 0 42px, transparent 44px),
+  linear-gradient(180deg, #7dd3fc 0%, #bae6fd 45%, #e0f2fe 78%, #fef9c3 100%);
+ border: 3px solid #38bdf8;
+ position: relative;
+ overflow: hidden;
+ box-shadow: inset 0 6px 20px rgba(255, 255, 255, 0.85), 0 10px 24px rgba(14, 165, 233, 0.16);
+}
+#wheelOverlay.is-caller-expanded .balloon-sky {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ height: 100%!important;
+}
+.balloon-status-pill {
+ position: absolute;
+ top: 10px;
+ left: 50%;
+ transform: translateX(-50%);
+ z-index: 25;
+ padding: 5px 15px;
+ border-radius: 999px;
+ background: rgba(255, 255, 255, 0.94);
+ border: 2px solid #38bdf8;
+ color: #0369a1;
+ font-size: 13.5px;
+ font-weight: 800;
+ white-space: nowrap;
+ box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
+ pointer-events: none;
+}
+.balloon-float {
+ position: absolute;
+ left: 0;
+ top: 0;
+ width: 78px;
+ height: 99px;
+ border: 0;
+ padding: 0;
+ background: transparent;
+ cursor: pointer;
+ z-index: 4;
+ transform: translate(-50%, -50%);
+ will-change: left, top, transform, filter;
+ transition: filter 0.2s ease, opacity 0.25s ease;
+}
+.balloon-sky.is-many .balloon-float {
+ width: 68px;
+ height: 86px;
+}
+.balloon-sky.is-very-many .balloon-float {
+ width: 60px;
+ height: 76px;
+}
+.balloon-float:hover:not(.is-popped) {
+ z-index: 12;
+ filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.95));
+}
+.balloon-float .balloon-svg {
+ width: 100%;
+ height: 100%;
+ display: block;
+ filter: drop-shadow(0 7px 10px rgba(15, 23, 42, 0.18));
+ transition: transform 0.22s ease;
+}
+.balloon-float.is-aim-glow {
+ z-index: 18!important;
+ filter:
+  drop-shadow(0 0 12px #fef08a)
+  drop-shadow(0 0 24px #f59e0b)
+  brightness(1.22)!important;
+}
+.balloon-float.is-aim-glow .balloon-svg {
+ transform: scale(1.24);
+}
+.balloon-float.is-popped {
+ pointer-events: none;
+ z-index: 15;
+}
+.balloon-pop-burst {
+ width: 100%;
+ height: 100%;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 3px;
+ animation: slideAnswerPop 0.35s ease both;
+}
+.balloon-pop-burst .bp-boom {
+ font-size: 30px;
+ line-height: 1;
+}
+.balloon-pop-burst b {
+ padding: 4px 10px;
+ border-radius: 999px;
+ background: #fef08a;
+ border: 2px solid #f59e0b;
+ color: #7c2d12;
+ font-size: 13px;
+ white-space: nowrap;
+ box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+}
+.balloon-crosshair {
+ position: absolute;
+ left: 50%;
+ top: 50%;
+ width: 78px;
+ height: 78px;
+ transform: translate(-50%, -50%);
+ pointer-events: none;
+ z-index: 30;
+ transition: left 0.40s cubic-bezier(0.22, 0.82, 0.32, 1), top 0.40s cubic-bezier(0.22, 0.82, 0.32, 1), transform 0.16s ease;
+ filter: drop-shadow(0 4px 10px rgba(220, 38, 38, 0.45));
+}
+.balloon-crosshair.is-locked {
+ transform: translate(-50%, -50%) scale(0.92);
+}
+.balloon-crosshair.is-fire {
+ transform: translate(-50%, -50%) scale(1.32);
+}
+#wheelOverlay.is-caller-expanded .balloon-float {
+ width: clamp(72px, 6.6vw, 100px);
+ height: clamp(92px, 8.4vw, 126px);
+}
+#wheelOverlay.is-caller-expanded .balloon-sky.is-many .balloon-float {
+ width: clamp(64px, 5.6vw, 88px);
+ height: clamp(82px, 7.1vw, 110px);
+}
+#wheelOverlay.is-caller-expanded .balloon-sky.is-very-many .balloon-float {
+ width: clamp(58px, 4.9vw, 78px);
+ height: clamp(74px, 6.2vw, 98px);
+}
+
+/* --- CHẾ ĐỘ 4: 🎁 CHỌN HỘP QUÀ 3D · ĐỦ 100% HỌC SINH · DÒ 5–15 LẦN (SÁNG NỀN 0.5S) --- */
+.gift-stage {
+ width: 100%;
+ min-height: 340px;
+ max-height: 380px;
+ overflow-y: auto;
+ border-radius: 22px;
+ padding: 14px;
+ background:
+  radial-gradient(circle at 12% 14%, rgba(254, 240, 138, 0.55) 0 40px, transparent 42px),
+  radial-gradient(circle at 88% 82%, rgba(196, 181, 253, 0.45) 0 50px, transparent 52px),
+  linear-gradient(155deg, #fff1f2 0%, #fef9c3 48%, #ede9fe 100%);
+ border: 3px solid #f472b6;
+ box-shadow: inset 0 4px 16px rgba(255, 255, 255, 0.85), 0 10px 24px rgba(236, 72, 153, 0.14);
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+}
+.gift-status-bar {
+ flex: 0 0 auto;
+ text-align: center;
+ padding: 6px 14px;
+ border-radius: 999px;
+ background: rgba(255, 255, 255, 0.92);
+ border: 2px solid #f59e0b;
+ color: #9a3412;
+ font-size: 14px;
+ font-weight: 800;
+ align-self: center;
+}
+.gift-grid {
+ display: grid;
+ grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+ gap: 10px;
+}
+.gift-box-btn {
+ position: relative;
+ border: 2.5px solid #ffffff;
+ border-radius: 18px;
+ padding: 10px 6px 8px;
+ background: linear-gradient(155deg, #ffffff 0%, #fff7ed 100%);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 4px;
+ min-height: 108px;
+ cursor: pointer;
+ box-shadow: 0 6px 14px rgba(147, 51, 234, 0.10);
+ transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+.gift-box-btn:hover:not(.is-opened) {
+ transform: translateY(-4px) scale(1.04);
+ border-color: #f59e0b;
+ box-shadow: 0 10px 20px rgba(245, 158, 11, 0.24);
+}
+.gift-box-btn.is-highlight {
+ transform: scale(1.10) translateY(-5px)!important;
+ border-color: #f59e0b!important;
+ background: radial-gradient(circle at 50% 40%, #ffffff 0%, #fef08a 52%, #fb923c 100%)!important;
+ box-shadow:
+  0 0 0 5px rgba(253, 224, 71, 0.85),
+  0 0 28px rgba(245, 158, 11, 0.72)!important;
+ z-index: 8;
+}
+.gift-box-btn.is-opened {
+ background: linear-gradient(155deg, #fef9c3 0%, #dcfce7 100%)!important;
+ border-color: #22c55e!important;
+ box-shadow: 0 6px 16px rgba(34, 197, 94, 0.24)!important;
+ cursor: default;
+}
+.gift-svg {
+ width: 68px;
+ height: 68px;
+ display: block;
+ filter: drop-shadow(0 5px 7px rgba(15, 23, 42, 0.18));
+}
+.gift-num-tag {
+ font-size: 12px;
+ font-weight: 800;
+ color: #6d28d9;
+ background: #f3e8ff;
+ padding: 2px 9px;
+ border-radius: 999px;
+}
+.gift-reveal-name {
+ font-size: 13px;
+ font-weight: 800;
+ color: #166534;
+ text-align: center;
+ line-height: 1.25;
+ animation: slideAnswerPop 0.32s ease both;
+}
+#wheelOverlay.is-caller-expanded .gift-stage {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ max-height: none!important;
+ height: 100%!important;
+ overflow: hidden!important;
+ padding: 12px 16px!important;
+}
+#wheelOverlay.is-caller-expanded .gift-grid {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ height: 100%!important;
+ grid-template-columns: repeat(var(--gift-cols, 7), minmax(0, 1fr))!important;
+ grid-auto-rows: minmax(0, 1fr)!important;
+ gap: clamp(6px, 0.9vh, 12px)!important;
+}
+#wheelOverlay.is-caller-expanded .gift-box-btn {
+ min-height: 0!important;
+ height: 100%!important;
+ padding: 6px 4px!important;
+ border-radius: 14px!important;
+}
+#wheelOverlay.is-caller-expanded .gift-svg {
+ width: clamp(38px, 6.2vh, 72px)!important;
+ height: clamp(38px, 6.2vh, 72px)!important;
+}
+#wheelOverlay.is-caller-expanded .gift-num-tag {
+ font-size: clamp(10.5px, 1.3vh, 13px)!important;
+}
+#wheelOverlay.is-caller-expanded .gift-reveal-name {
+ font-size: clamp(11px, 1.45vh, 15px)!important;
+}
+
+/* --- CHẾ ĐỘ 5: 🧸 GẮP THÚ CHIBI · HÌNH CON THÚ TRỰC TIẾP RẢI RÁC NGẪU NHIÊN (KHÔNG KHUNG THẺ) · DÒ 5–15 LẦN --- */
+.claw-machine {
+ width: 100%;
+ border-radius: 24px;
+ overflow: hidden;
+ border: 4px solid #f472b6;
+ background: linear-gradient(180deg, #fce7f3 0%, #fbcfe8 100%);
+ box-shadow: 0 12px 28px rgba(219, 39, 119, 0.22);
+ display: flex;
+ flex-direction: column;
+}
+.claw-marquee {
+ flex: 0 0 auto;
+ background: linear-gradient(90deg, #ec4899 0%, #f59e0b 50%, #8b5cf6 100%);
+ color: #ffffff;
+ text-align: center;
+ padding: 8px 14px;
+ font-size: 15px;
+ font-weight: 800;
+ letter-spacing: 0.7px;
+ text-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+ border-bottom: 3px solid #fde047;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 12px;
+ flex-wrap: wrap;
+}
+.claw-status-tag {
+ padding: 2px 11px;
+ border-radius: 999px;
+ background: rgba(255, 255, 255, 0.24);
+ font-size: 13px;
+ font-weight: 800;
+}
+.claw-window {
+ position: relative;
+ height: 350px;
+ margin: 10px 12px 12px;
+ border-radius: 18px;
+ border: 3px solid #93c5fd;
+ background:
+  linear-gradient(135deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.08) 36%, transparent 37%),
+  linear-gradient(180deg, #dbeafe 0%, #eff6ff 52%, #fef3c7 82%, #fde68a 100%);
+ overflow: hidden;
+ box-shadow: inset 0 6px 20px rgba(37, 99, 235, 0.12);
+}
+#wheelOverlay.is-caller-expanded .claw-machine {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ height: 100%!important;
+}
+#wheelOverlay.is-caller-expanded .claw-window {
+ flex: 1 1 0!important;
+ min-height: 0!important;
+ height: auto!important;
+}
+.claw-rail {
+ position: absolute;
+ top: 12px;
+ left: 12px;
+ right: 12px;
+ height: 10px;
+ border-radius: 99px;
+ background: linear-gradient(180deg, #e2e8f0, #64748b);
+ z-index: 6;
+}
+.claw-rig {
+ position: absolute;
+ top: 14px;
+ left: 52%;
+ transform: translateX(-50%);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ z-index: 35;
+ transition: left 0.40s cubic-bezier(0.38, 0.04, 0.28, 1);
+ pointer-events: none;
+}
+.claw-carriage {
+ width: 46px;
+ height: 19px;
+ border-radius: 8px;
+ background: linear-gradient(180deg, #fb7185, #e11d48);
+ border: 2px solid #ffffff;
+ box-shadow: 0 3px 6px rgba(15, 23, 42, 0.24);
+}
+.claw-cable {
+ width: 4.5px;
+ height: 28px;
+ background: repeating-linear-gradient(180deg, #475569 0 4px, #94a3b8 4px 8px);
+ transition: height 0.68s cubic-bezier(0.32, 0.05, 0.25, 1);
+}
+.claw-head {
+ position: relative;
+ width: 72px;
+ height: 52px;
+ margin-top: -2px;
+}
+.claw-head svg {
+ display: block;
+ width: 72px;
+ height: 52px;
+ overflow: visible;
+}
+.claw-arm-l, .claw-arm-r {
+ transform-box: fill-box;
+ transition: transform 0.26s ease;
+}
+.claw-arm-l { transform-origin: 100% 10%; }
+.claw-arm-r { transform-origin: 0% 10%; }
+.claw-rig.is-open .claw-arm-l { transform: rotate(24deg); }
+.claw-rig.is-open .claw-arm-r { transform: rotate(-24deg); }
+.claw-rig.is-closed .claw-arm-l { transform: rotate(-7deg); }
+.claw-rig.is-closed .claw-arm-r { transform: rotate(7deg); }
+.claw-held-toy {
+ position: absolute;
+ left: 50%;
+ top: 20px;
+ transform: translateX(-50%);
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ gap: 1px;
+ transition: opacity 0.28s ease, transform 0.38s ease;
+}
+.claw-held-toy.is-dropping {
+ transform: translate(-50%, 190px) scale(0.92);
+ opacity: 0;
+}
+.claw-held-svg {
+ width: 74px;
+ height: 60px;
+ filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.28));
+}
+.claw-chute {
+ position: absolute;
+ left: 10px;
+ bottom: 8px;
+ width: 88px;
+ height: 108px;
+ border-radius: 16px 16px 10px 10px;
+ background: linear-gradient(180deg, #dbeafe, #93c5fd);
+ border: 2.5px dashed #2563eb;
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ text-align: center;
+ font-size: 11.5px;
+ font-weight: 800;
+ color: #1e3a8a;
+ z-index: 28;
+ padding: 5px;
+}
+
+/* Hố thú bông rộng: các con thú nằm rải rác tự do, KHÔNG khung thẻ */
+.claw-pit-pile {
+ position: absolute;
+ left: 104px;
+ right: 12px;
+ bottom: 2px;
+ height: 62%;
+ z-index: 8;
+}
+.claw-plush-pile {
+ position: absolute;
+ width: auto;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ box-shadow: none;
+ display: inline-flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+ gap: 0;
+ cursor: pointer;
+ transform: translate(-50%, 0) rotate(var(--plush-rot, 0deg));
+ transition: transform 0.16s ease, opacity 0.22s ease, filter 0.16s ease;
+}
+.claw-plush-pile:hover:not(.is-picked) {
+ z-index: 26!important;
+ filter: drop-shadow(0 0 10px rgba(254, 240, 138, 0.95));
+ transform: translate(-50%, -10px) scale(1.18) rotate(0deg);
+}
+.claw-plush-pile.is-picked {
+ opacity: 0;
+ pointer-events: none;
+}
+.claw-plush-svg {
+ width: 64px;
+ height: 52px;
+ display: block;
+ transform: scaleX(var(--plush-flip, 1));
+ filter: drop-shadow(0 5px 6px rgba(15, 23, 42, 0.24));
+}
+.claw-plush-svg svg {
+ width: 100%;
+ height: 100%;
+ display: block;
+ overflow: visible;
+}
+.claw-plush-name {
+ margin-top: -4px;
+ font-size: 10.5px;
+ font-weight: 800;
+ color: #ffffff;
+ padding: 1px 7px;
+ border-radius: 999px;
+ max-width: 92px;
+ overflow: hidden;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+ border: 1.5px solid rgba(255, 255, 255, 0.92);
+ box-shadow: 0 2px 5px rgba(15, 23, 42, 0.22);
+}
+#wheelOverlay.is-caller-expanded .claw-plush-svg {
+ width: clamp(60px, 5.4vw, 84px);
+ height: clamp(48px, 4.4vw, 68px);
+}
+#wheelOverlay.is-caller-expanded .claw-plush-name {
+ font-size: clamp(10.5px, 0.92vw, 13px);
+ max-width: 108px;
+}
+
+@media (max-width: 820px) {
+ .wheel-layout {
+  grid-template-columns: 1fr!important;
+ }
+ .caller-mode-tab {
+  flex: 1 1 44%;
+  font-size: 12.5px;
+  padding: 7px 8px;
+ }
+ .balloon-float { width: 66px; height: 84px; }
+ .claw-chute { width: 66px; height: 88px; font-size: 10px; }
+ .claw-pit-pile { left: 80px; }
+ .claw-plush-pile { width: 72px; }
+ .claw-plush-svg { width: 44px; height: 36px; }
+}
+
 </style>
 </head>
 <body>
@@ -8017,9 +9049,16 @@ html.force-desktop-view .view-mode-btn {
   <div class="modal-box wheel-modal-box">
     <div class="slidehead" style="margin-bottom:10px;border-bottom:2px solid #dce6ff;padding-bottom:10px">
       <div>
-        <h2 style="margin:0;font-size:22px;color:#1b338c">🎡 Vòng quay gọi tên học sinh</h2>
+        <h2 style="margin:0;font-size:22px;color:#1b338c" id="callerModalTitle">🎡 Gọi tên học sinh vui nhộn</h2>
       </div>
       <button type="button" class="btn soft" id="wheelClose">✕ Đóng</button>
+    </div>
+    <div class="caller-mode-tabs" id="callerModeTabs" role="tablist" aria-label="Chọn kiểu gọi học sinh">
+      <button type="button" class="caller-mode-tab active" data-cmode="wheel">🎡 Vòng quay</button>
+      <button type="button" class="caller-mode-tab" data-cmode="race">🐾 Đua thú</button>
+      <button type="button" class="caller-mode-tab" data-cmode="balloon">🎈 Bắn bóng bay</button>
+      <button type="button" class="caller-mode-tab" data-cmode="gift">🎁 Chọn hộp quà</button>
+      <button type="button" class="caller-mode-tab" data-cmode="claw">🧸 Gắp thú</button>
     </div>
     <div class="wheel-group-bar" id="wheelGroupBar" hidden>
       <div class="wgb-label">🙋 Học sinh làm bài hiện tại (<span id="wheelGroupCount">0</span>):</div>
@@ -8028,17 +9067,23 @@ html.force-desktop-view .view-mode-btn {
     </div>
     <div class="wheel-layout">
       <div class="wheel-stage">
-        <div class="wheel-pointer" aria-hidden="true">▼</div>
-        <div class="wheel-svg-wrap" id="wheelSvgWrap"></div>
+        <div class="caller-stage-box" id="callerPaneWheel">
+          <div class="wheel-pointer" aria-hidden="true">▼</div>
+          <div class="wheel-svg-wrap" id="wheelSvgWrap"></div>
+        </div>
+        <div class="caller-stage-box" id="callerPaneRace" hidden></div>
+        <div class="caller-stage-box" id="callerPaneBalloon" hidden></div>
+        <div class="caller-stage-box" id="callerPaneGift" hidden></div>
+        <div class="caller-stage-box" id="callerPaneClaw" hidden></div>
         <div class="wheel-winner" id="wheelWinner" hidden>
           <span class="ww-tag">🎉 MỜI BẠN LÊN BẢNG</span>
           <b id="wheelWinnerName"></b>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px">
-            <button type="button" class="btn primary" id="btnAddAndSpinMore">➕ Thêm &amp; Quay gọi thêm bạn</button>
+            <button type="button" class="btn primary" id="btnAddAndSpinMore">➕ Thêm &amp; Gọi thêm bạn</button>
             <button type="button" class="btn teal" id="btnAssignCaller">✅ Xong · Về màn chiếu</button>
           </div>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <div class="caller-bottom-actions" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px">
           <button type="button" class="btn gamebtn wheel-spin-btn" id="btnWheelSpin">🎡 QUAY CHỌN 1 BẠN!</button>
           <button type="button" class="btn light" id="btnWheelQuick2" title="Chọn nhanh 2 bạn cùng làm 1 bài">⚡ Gọi nhanh 2 bạn</button>
           <button type="button" class="btn light" id="btnWheelQuick3" title="Chọn nhanh 3 bạn cùng làm 1 bài">⚡ Gọi nhanh 3 bạn</button>
@@ -8521,6 +9566,434 @@ function loadStore(){
  }catch(e){return emptyProgress();}
 }
 function saveStore(skipCloud=false){if(currentUser&&currentUser.isTrial){updateWrongBookBadges();return;}try{localStorage.setItem(getUserStoreKey(),JSON.stringify(progress))}catch(e){alert('Trình duyệt không cho phép lưu dữ liệu. Hãy bật quyền lưu trang web hoặc tải dữ liệu sao lưu nếu cần.')}updateWrongBookBadges();if(!skipCloud&&currentUser&&!currentUser.isTrial){syncProgressToCloud().catch(()=>{});}}
+
+// ===== V48: GIỌNG ĐỌC RESPONSIVEVOICE + MICROSOFT EDGE NEURAL (CHỈ ÁP DỤNG CHO LỚP 1 & LỚP 2) =====
+const RV_API_KEY='6D6QBj74';
+const RV_VI_VOICE='Vietnamese Female';
+let _rvInitialized=false;
+let _activeSpeakBtn=null;
+let _ttsSessionId=0;
+let _ttsTimer=null;
+let _ttsWatchdog=null;
+let _edgeVoicesReady=false;
+let _edgeUtterRefs=[];
+
+function initResponsiveVoiceOnce(){
+ if(_rvInitialized)return true;
+ try{
+  if(window.responsiveVoice&&typeof window.responsiveVoice.init==='function'){
+   window.responsiveVoice.init({apiKey:RV_API_KEY});
+   _rvInitialized=true;
+   return true;
+  }
+ }catch(e){}
+ return false;
+}
+
+function shouldShowSpeakForGrade(grade){
+ const g=Number(grade);
+ return g===1||g===2;
+}
+
+function getGradeSpeechRate(grade){
+ return Number(grade)===1?0.85:0.92;
+}
+
+function loadSpeechVoicesNow(){
+ if(!('speechSynthesis' in window))return [];
+ try{
+  const v=window.speechSynthesis.getVoices()||[];
+  if(v.length)_edgeVoicesReady=true;
+  return v;
+ }catch(e){return [];}
+}
+
+if('speechSynthesis' in window){
+ loadSpeechVoicesNow();
+ try{
+  window.speechSynthesis.addEventListener('voiceschanged',()=>{loadSpeechVoicesNow();});
+ }catch(e){
+  window.speechSynthesis.onvoiceschanged=()=>{loadSpeechVoicesNow();};
+ }
+}
+
+function getVoicesReadyAsync(maxWaitMs=320){
+ const cur=loadSpeechVoicesNow();
+ if(cur.length||!('speechSynthesis' in window))return Promise.resolve(cur);
+ return new Promise(resolve=>{
+  let done=false;
+  const finish=()=>{
+   if(done)return;
+   done=true;
+   resolve(loadSpeechVoicesNow());
+  };
+  const onChg=()=>{if(loadSpeechVoicesNow().length)finish();};
+  try{window.speechSynthesis.addEventListener('voiceschanged',onChg,{once:true});}catch(e){}
+  setTimeout(finish,maxWaitMs);
+ });
+}
+
+// Nhận diện giọng Microsoft Edge Neural (HoaiMy Online Natural) khi mở bằng Microsoft Edge
+function findEdgeNeuralVietnameseVoice(voices){
+ const list=(voices&&voices.length)?voices:loadSpeechVoicesNow();
+ const viList=list.filter(v=>/^vi\b|vietnam/i.test(String(v.lang||'')+' '+String(v.name||'')));
+ if(!viList.length)return null;
+ const hoaiMy=viList.find(v=>/hoai\s*my/i.test(v.name||'')&&/online|natural|neural/i.test(v.name||''));
+ if(hoaiMy)return hoaiMy;
+ const msFemaleNat=viList.find(v=>/microsoft/i.test(v.name||'')&&/online|natural|neural/i.test(v.name||'')&&!/nam\s*minh|\ban\b|male/i.test(v.name||''));
+ if(msFemaleNat)return msFemaleNat;
+ const anyFemaleNat=viList.find(v=>/natural|neural/i.test(v.name||'')&&!/nam\s*minh|\bmale\b/i.test(v.name||''));
+ if(anyFemaleNat)return anyFemaleNat;
+ return null;
+}
+
+// Giọng Tiếng Việt dự phòng tốt nhất trên thiết bị khi mất mạng (Linh trên iOS / Google Tiếng Việt trên Chrome/Android)
+function findFallbackDeviceVietnameseVoice(voices){
+ const list=(voices&&voices.length)?voices:loadSpeechVoicesNow();
+ const viList=list.filter(v=>/^vi\b|vietnam/i.test(String(v.lang||'')+' '+String(v.name||'')));
+ if(!viList.length)return null;
+ return viList.find(v=>/linh/i.test(v.name||'')&&/enhanced|premium/i.test(v.name||''))
+  ||viList.find(v=>/linh/i.test(v.name||''))
+  ||viList.find(v=>/google/i.test(v.name||''))
+  ||viList.find(v=>!/\b(nam|male|an)\b/i.test(v.name||''))
+  ||viList[0];
+}
+
+// Chuẩn hóa đề Toán Lớp 1–2 sang văn bản tiếng Việt tự nhiên, dễ nghe
+function formatMathTextForSpeech(raw){
+ let s=String(raw||'');
+ s=s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu,' ');
+ s=s.replace(/(?:^|\r?\n)\s*([a-dA-D])\)\s*/g,(m,ch)=>`. Ý ${ch.toLowerCase()}, `);
+ s=s.replace(/\r?\n+/g,'. ');
+ s=s.replace(/\b(\d{1,3})\s(\d{3})(?=\b)/g,'$1$2');
+ s=s.replace(/\b(\d{1,3})\s(\d{3})(?=\b)/g,'$1$2');
+ s=s.replace(/dấu\s*\?/gi,'dấu hỏi chấm');
+ s=s.replace(/ô\s*dấu\s*\?/gi,'ô dấu hỏi chấm');
+ s=s.replace(/([+,])\s*(?:…|\.{3,})\s*([+,])/g,'$1 vân vân $2');
+ s=s.replace(/=\s*(\?|…|\.{2,}|_{2,}|[□☐⬜]+)/g,' bằng mấy ');
+ const isComparePrompt=/điền\s*dấu|so\s*sánh/i.test(s);
+ const blankWord=isComparePrompt?' chỗ trống ':' ô trống ';
+ s=s.replace(/[□☐⬜❓]+/g,blankWord);
+ s=s.replace(/_{2,}/g,blankWord);
+ s=s.replace(/…|\.{3,}/g,blankWord);
+ s=s.replace(/\b(\d{1,2})\s*:\s*([0-5]\d)\b/g,(m,h,mn)=>`${h} giờ ${mn==='00'?'đúng':Number(mn)+' phút'}`);
+ s=s.replace(/(\d)\s*[×xX]\s*(\d)/g,'$1 nhân $2');
+ s=s.replace(/×/g,' nhân ');
+ s=s.replace(/(\d)\s*[:÷]\s*(\d)/g,'$1 chia $2');
+ s=s.replace(/÷/g,' chia ');
+ s=s.replace(/\+/g,' cộng ');
+ s=s.replace(/(\d)\s*[−–-]\s*(\d)/g,'$1 trừ $2');
+ s=s.replace(/[−]/g,' trừ ');
+ s=s.replace(/=/g,' bằng ');
+ s=s.replace(/</g,' bé hơn ');
+ s=s.replace(/>/g,' lớn hơn ');
+ s=s.replace(/\b1\/2\b/g,'một phần hai');
+ s=s.replace(/\b1\/3\b/g,'một phần ba');
+ s=s.replace(/\b1\/4\b/g,'một phần tư');
+ s=s.replace(/\b1\/5\b/g,'một phần năm');
+ s=s.replace(/(\d)\s*cm\b/gi,'$1 xăng ti mét');
+ s=s.replace(/(\d)\s*dm\b/gi,'$1 đề xi mét');
+ s=s.replace(/(\d)\s*mm\b/gi,'$1 mi li mét');
+ s=s.replace(/(\d)\s*km\b/gi,'$1 ki lô mét');
+ s=s.replace(/(\d)\s*kg\b/gi,'$1 ki lô gam');
+ s=s.replace(/(\d)\s*g\b/gi,'$1 gam');
+ s=s.replace(/(\d)\s*(?:l|ℓ)\b/g,'$1 lít');
+ s=s.replace(/(\d)\s*m\b/gi,'$1 mét');
+ s=s.replace(/^\s*\.\s*/,'');
+ s=s.replace(/\s*([.,?!;:])\s*/g,'$1 ');
+ s=s.replace(/\.\s*\./g,'.');
+ s=s.replace(/\s+/g,' ').trim();
+ return s;
+}
+
+function splitTextForSpeech(text,maxLen=140){
+ const clean=String(text||'').trim();
+ if(!clean)return [];
+ if(clean.length<=maxLen)return [clean];
+ const sentences=clean.split(/(?<=[.?!;:])\s+/);
+ const chunks=[];
+ let buf='';
+ const pushSubSplit=(longStr)=>{
+  const parts=longStr.split(/(?<=,)\s+/);
+  let cur='';
+  for(const p of parts){
+   if((cur+' '+p).trim().length<=maxLen){
+    cur=(cur?cur+' ':'')+p;
+   }else{
+    if(cur)chunks.push(cur);
+    if(p.length<=maxLen){
+     cur=p;
+    }else{
+     const words=p.split(/\s+/);
+     cur='';
+     for(const w of words){
+      if((cur+' '+w).trim().length<=maxLen){
+       cur=(cur?cur+' ':'')+w;
+      }else{
+       if(cur)chunks.push(cur);
+       cur=w;
+      }
+     }
+    }
+   }
+  }
+  if(cur)chunks.push(cur);
+ };
+ for(const sen of sentences){
+  if((buf+' '+sen).trim().length<=maxLen){
+   buf=(buf?buf+' ':'')+sen;
+  }else{
+   if(buf){chunks.push(buf);buf='';}
+   if(sen.length<=maxLen)buf=sen;
+   else pushSubSplit(sen);
+  }
+ }
+ if(buf)chunks.push(buf);
+ return chunks.filter(Boolean);
+}
+
+function stopQuestionSpeech(){
+ _ttsSessionId++;
+ if(_ttsTimer){clearTimeout(_ttsTimer);_ttsTimer=null;}
+ if(_ttsWatchdog){clearTimeout(_ttsWatchdog);_ttsWatchdog=null;}
+ _edgeUtterRefs=[];
+ try{
+  if(window.responsiveVoice&&typeof window.responsiveVoice.cancel==='function'){
+   window.responsiveVoice.cancel();
+  }
+ }catch(e){}
+ if('speechSynthesis' in window){
+  try{window.speechSynthesis.cancel();}catch(e){}
+ }
+ if(_activeSpeakBtn){
+  _activeSpeakBtn.classList.remove('is-speaking','is-loading');
+  _activeSpeakBtn=null;
+ }
+}
+
+function speakChunksWithVoice(chunks,voice,rate,btnEl,sessionId,onFailure){
+ if(sessionId!==_ttsSessionId||!('speechSynthesis' in window)){
+  if(sessionId===_ttsSessionId)stopQuestionSpeech();
+  return;
+ }
+ try{window.speechSynthesis.cancel();}catch(e){}
+ let idx=0;
+ const playNext=()=>{
+  if(sessionId!==_ttsSessionId)return;
+  if(idx>=chunks.length){stopQuestionSpeech();return;}
+  const seg=chunks[idx];
+  const u=new SpeechSynthesisUtterance(seg);
+  if(voice)u.voice=voice;
+  u.lang=(voice&&voice.lang)?voice.lang:'vi-VN';
+  u.rate=rate;
+  u.pitch=1.0;
+  u.volume=1;
+  _edgeUtterRefs.push(u);
+
+  let started=false;
+  let settled=false;
+  const estMs=Math.max(5500,Math.min(18000,seg.length*150+4500));
+  if(_ttsWatchdog)clearTimeout(_ttsWatchdog);
+  _ttsWatchdog=setTimeout(()=>{
+   if(settled||sessionId!==_ttsSessionId)return;
+   settled=true;
+   if(!started&&typeof onFailure==='function'){
+    try{window.speechSynthesis.cancel();}catch(e){}
+    onFailure();
+   }else{
+    idx++;
+    playNext();
+   }
+  },4500);
+
+  u.onstart=()=>{
+   if(sessionId!==_ttsSessionId)return;
+   started=true;
+   if(btnEl){btnEl.classList.remove('is-loading');btnEl.classList.add('is-speaking');}
+   if(_ttsWatchdog)clearTimeout(_ttsWatchdog);
+   _ttsWatchdog=setTimeout(()=>{
+    if(settled||sessionId!==_ttsSessionId)return;
+    settled=true;
+    idx++;
+    playNext();
+   },estMs);
+  };
+  u.onend=()=>{
+   if(_ttsWatchdog){clearTimeout(_ttsWatchdog);_ttsWatchdog=null;}
+   if(settled||sessionId!==_ttsSessionId)return;
+   settled=true;
+   idx++;
+   if(idx<chunks.length){
+    _ttsTimer=setTimeout(playNext,180);
+   }else{
+    stopQuestionSpeech();
+   }
+  };
+  u.onerror=(ev)=>{
+   if(_ttsWatchdog){clearTimeout(_ttsWatchdog);_ttsWatchdog=null;}
+   if(settled||sessionId!==_ttsSessionId)return;
+   settled=true;
+   if(ev&&ev.error==='canceled')return;
+   if(!started&&typeof onFailure==='function'){
+    onFailure();
+   }else{
+    stopQuestionSpeech();
+   }
+  };
+  try{
+   window.speechSynthesis.speak(u);
+  }catch(e){
+   if(typeof onFailure==='function')onFailure();
+   else stopQuestionSpeech();
+  }
+ };
+ _ttsTimer=setTimeout(playNext,55);
+}
+
+// Đọc bằng ResponsiveVoice SDK (giọng Vietnamese Female, hỗ trợ mượt Chrome, Safari, iPhone, iPad)
+function speakWithResponsiveVoice(spokenText,rate,btnEl,sessionId,onFailure){
+ if(sessionId!==_ttsSessionId)return;
+ if(!window.responsiveVoice||typeof window.responsiveVoice.speak!=='function'||navigator.onLine===false){
+  if(typeof onFailure==='function')onFailure();
+  else stopQuestionSpeech();
+  return;
+ }
+ initResponsiveVoiceOnce();
+ let started=false;
+ let settled=false;
+ const estMaxMs=Math.max(9000,Math.min(45000,spokenText.length*190+7000));
+
+ const failNow=()=>{
+  if(settled||sessionId!==_ttsSessionId)return;
+  settled=true;
+  if(_ttsWatchdog){clearTimeout(_ttsWatchdog);_ttsWatchdog=null;}
+  try{window.responsiveVoice.cancel();}catch(e){}
+  if(typeof onFailure==='function')onFailure();
+  else stopQuestionSpeech();
+ };
+
+ if(_ttsWatchdog)clearTimeout(_ttsWatchdog);
+ _ttsWatchdog=setTimeout(()=>{
+  if(!started)failNow();
+  else if(!settled&&sessionId===_ttsSessionId)stopQuestionSpeech();
+ },6000);
+
+ try{
+  window.responsiveVoice.cancel();
+  window.responsiveVoice.speak(spokenText,RV_VI_VOICE,{
+   rate:rate,
+   pitch:1,
+   volume:1,
+   onstart:()=>{
+    if(sessionId!==_ttsSessionId)return;
+    started=true;
+    if(btnEl){btnEl.classList.remove('is-loading');btnEl.classList.add('is-speaking');}
+    if(_ttsWatchdog)clearTimeout(_ttsWatchdog);
+    _ttsWatchdog=setTimeout(()=>{
+     if(!settled&&sessionId===_ttsSessionId)stopQuestionSpeech();
+    },estMaxMs);
+   },
+   onend:()=>{
+    if(_ttsWatchdog){clearTimeout(_ttsWatchdog);_ttsWatchdog=null;}
+    if(settled||sessionId!==_ttsSessionId)return;
+    settled=true;
+    stopQuestionSpeech();
+   },
+   onerror:()=>{
+    failNow();
+   }
+  });
+ }catch(e){
+  failNow();
+ }
+}
+
+// Hàm chính: Đọc đề Lớp 1 & Lớp 2
+// - Trên Microsoft Edge: ưu tiên giọng Microsoft HoaiMy Online (Natural) có sẵn (không tốn hạn mức)
+// - Trên Chrome / Safari / iPhone / iPad: phát bằng ResponsiveVoice (Vietnamese Female)
+// - Khi mất mạng: tự động lùi về giọng tiếng Việt trên thiết bị (Linh / Google Tiếng Việt)
+function speakQuestionVi(rawText,btnEl,grade=1){
+ if(!shouldShowSpeakForGrade(grade))return;
+ if(btnEl&&_activeSpeakBtn===btnEl){
+  stopQuestionSpeech();
+  return;
+ }
+ stopQuestionSpeech();
+
+ const spoken=formatMathTextForSpeech(rawText);
+ if(!spoken)return;
+ const chunks=splitTextForSpeech(spoken,140);
+ if(!chunks.length)return;
+
+ const sessionId=_ttsSessionId;
+ const rate=getGradeSpeechRate(grade);
+ if(btnEl){
+  _activeSpeakBtn=btnEl;
+  btnEl.classList.add('is-loading');
+ }
+
+ const runDeviceFallback=(voices)=>{
+  if(sessionId!==_ttsSessionId)return;
+  const fbVoice=findFallbackDeviceVietnameseVoice(voices);
+  if(fbVoice){
+   speakChunksWithVoice(chunks,fbVoice,Math.max(0.78,rate-0.03),btnEl,sessionId);
+  }else{
+   stopQuestionSpeech();
+  }
+ };
+
+ const runResponsiveThenFallback=(voices)=>{
+  if(sessionId!==_ttsSessionId)return;
+  speakWithResponsiveVoice(spoken,rate,btnEl,sessionId,()=>runDeviceFallback(voices));
+ };
+
+ // 1. Nếu máy đang mở bằng Microsoft Edge và có sẵn HoaiMy Online (Natural) -> đọc ngay
+ const quickVoices=loadSpeechVoicesNow();
+ const quickEdge=findEdgeNeuralVietnameseVoice(quickVoices);
+ if(quickEdge){
+  speakChunksWithVoice(chunks,quickEdge,rate,btnEl,sessionId,()=>runResponsiveThenFallback(quickVoices));
+  return;
+ }
+
+ // 2. Nếu ResponsiveVoice SDK đã sẵn sàng (Chrome, Safari, iPhone, iPad) -> gọi ngay trong sự kiện click (tránh iOS chặn phát)
+ if(window.responsiveVoice&&typeof window.responsiveVoice.speak==='function'&&navigator.onLine!==false){
+  runResponsiveThenFallback(quickVoices);
+  return;
+ }
+
+ // 3. Nếu offline hoặc SDK chưa kịp tải -> chờ danh sách giọng thiết bị rồi đọc
+ getVoicesReadyAsync(320).then(voices=>{
+  if(sessionId!==_ttsSessionId)return;
+  const edgeVoice=findEdgeNeuralVietnameseVoice(voices);
+  if(edgeVoice){
+   speakChunksWithVoice(chunks,edgeVoice,rate,btnEl,sessionId,()=>runResponsiveThenFallback(voices));
+  }else if(window.responsiveVoice&&typeof window.responsiveVoice.speak==='function'&&navigator.onLine!==false){
+   runResponsiveThenFallback(voices);
+  }else{
+   runDeviceFallback(voices);
+  }
+ });
+}
+
+function speakBtnHtml(grade,text,extraCls=''){
+ if(!shouldShowSpeakForGrade(grade))return '';
+ const clean=String(text||'').trim();
+ if(!clean)return '';
+ return `<button type="button" class="q-speak-btn ${extraCls}" data-speak-grade="${Number(grade)}" data-speak-text="${esc(clean)}" title="Bấm để nghe đọc đề chậm, rõ ràng (Lớp 1–2)" aria-label="Đọc đề bài"><svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true"><path d="M4.5 10.5H9.2L15.4 5.2C16.1 4.6 17.2 5.1 17.2 6V22C17.2 22.9 16.1 23.4 15.4 22.8L9.2 17.5H4.5C3.7 17.5 3 16.8 3 16V12C3 11.2 3.7 10.5 4.5 10.5Z" fill="currentColor"/><path d="M20.2 10.2C21.6 11.3 22.4 12.6 22.4 14C22.4 15.4 21.6 16.7 20.2 17.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><path d="M22.7 7.4C24.8 9.1 26 11.4 26 14C26 16.6 24.8 18.9 22.7 20.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>`;
+}
+function renderSpeakablePromptHtml(grade,promptText,useFmt=false,extraCls=''){
+ const body=useFmt?fmtPromptHtml(promptText):esc(promptText);
+ if(!shouldShowSpeakForGrade(grade))return body;
+ return `${speakBtnHtml(grade,promptText,extraCls)}<span class="qtext-body">${body}</span>`;
+}
+document.addEventListener('click',e=>{
+ const btn=e.target&&e.target.closest?e.target.closest('.q-speak-btn[data-speak-text]'):null;
+ if(!btn)return;
+ e.preventDefault();
+ e.stopPropagation();
+ speakQuestionVi(btn.getAttribute('data-speak-text')||'',btn,Number(btn.getAttribute('data-speak-grade')||1));
+});
+
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function rand(a,b){return Math.floor(Math.random()*(b-a+1))+a}function pick(a){return a[rand(0,a.length-1)]}function numfmt(n){return Number.isInteger(n)?String(n):String(Number(n.toFixed(2))).replace('.',',')}function gcd(a,b){while(b){[a,b]=[b,a%b]}return Math.abs(a)}
 function findLesson(id){for(let g=1;g<=5;g++)for(let b=1;b<=2;b++)for(let t of allTopics(g,b))for(let l of t.lessons)if(l.id===id)return l;return null}
@@ -8631,7 +10104,7 @@ function makeUniqueMatchPairs(l,diff,count=3){
  }
  return pairs;
 }
-function closeGameOverlay(){
+function closeGameOverlay(){stopQuestionSpeech();
  const ov=$('#gameOverlay');if(ov)ov.remove();
  document.body.style.overflow='';
 }
@@ -8798,7 +10271,8 @@ function renderMixedQuestion(turn,g){
  if(turn.type==='fill')ui=`<div class="game-fill"><input id="gameAnswer" value="${esc(turn.user||'')}" ${turn.locked?'disabled':''} placeholder="Nhập câu trả lời của em" autocomplete="off"><button class="btn gamebtn" id="gameSubmit" ${turn.locked?'disabled':''}>Kiểm tra ✨</button></div>`;
  else ui=`<div class="game-choices">${turn.options.map((x,i)=>`<button class="game-option" data-game-choice="${esc(x)}" ${turn.locked?'disabled':''}><span>${String.fromCharCode(65+i)}</span>${esc(x)}</button>`).join('')}</div>`;
  const feedback=turn.locked?`<div class="game-feedback ${turn.result?'is-right fx-pop-correct':'is-wrong fx-shake-wrong'}"><b>${turn.result?'🎉 Chính xác! +10 điểm':'💡 Chưa đúng, mình cùng xem lại nhé!'}</b><br>Đáp án đúng: <b>${esc(q.answer)}</b>.<br>${esc(q.explanation)}</div>`:'';
- return `<div class="game-question ${q.visual?'has-visual':''} ${turn.locked?'has-feedback':''}">${renderGameQuestionTopBar(turn,g)}<div class="game-q-inner"><div class="game-prompt ${isLong?'is-long':''}">${esc(q.prompt)}</div>${visual}${ui}${feedback}</div></div>`;
+ const gmG=Number(g?.lesson?.grade||1);
+ return `<div class="game-question ${q.visual?'has-visual':''} ${turn.locked?'has-feedback':''}">${renderGameQuestionTopBar(turn,g)}<div class="game-q-inner"><div class="game-prompt ${isLong?'is-long':''} ${shouldShowSpeakForGrade(gmG)?'qtext-with-speak':''}">${renderSpeakablePromptHtml(gmG,q.prompt,false,'q-speak-lg')}</div>${visual}${ui}${feedback}</div></div>`;
 }
 function renderMixedMatch(turn,g){
  const hasVisual=turn.pairs.some(q=>!!q.visual);
@@ -8928,7 +10402,7 @@ function syncTopAccountBar(page){
  if(cp)cp.hidden=!showBar||(currentUser.role==='student');
  if(lo)lo.hidden=!showBar;
 }
-function go(page,opts={}){
+function go(page,opts={}){stopQuestionSpeech();
  if(currentUser){
   if(page==='admin'&&currentUser.role!=='admin')page='home';
   if(page==='students'&&currentUser.role!=='teacher')page='home';
@@ -10045,7 +11519,9 @@ function renderQ(q,i,show=false,disabled=false){
  }
  const srcLine=q.source?`<div class="small muted" style="margin-top:6px">📘 ${esc(q.source)}</div>`:'';
  const fbHtml=show?`<div class="feedback ${q.correct?'good fx-pop-correct':'bad fx-shake-wrong'}"><b>${q.correct?'✅ Chính xác!':'💡 Đáp án đúng: '+esc(q.answer)}</b><br>${esc(q.explanation||'')}</div>`:'';
- return `<article class="qcard" data-q="${i}"><div class="qtop"><small>CÂU ${i+1}${modeTag}</small><span class="badge">${esc(skillLabel)}</span></div><div class="qtext">${esc(q.prompt)}</div>${vis?`<div class="qvisual">${vis}</div>`:''}${inputHtml}${srcLine}${fbHtml}</article>`;
+ const qGrade=Number(q.grade||practiceMeta?.grade||$('#practiceGrade')?.value||1);
+ const hasSpk=shouldShowSpeakForGrade(qGrade);
+ return `<article class="qcard" data-q="${i}"><div class="qtop"><small>CÂU ${i+1}${modeTag}</small><span class="badge">${esc(skillLabel)}</span></div><div class="qtext ${hasSpk?'qtext-with-speak':''}">${renderSpeakablePromptHtml(qGrade,q.prompt,false)}</div>${vis?`<div class="qvisual">${vis}</div>`:''}${inputHtml}${srcLine}${fbHtml}</article>`;
 }
 
 function renderPracticeQuestions(show=false,disabled=false){
@@ -10190,6 +11666,7 @@ function setupPractice(){
 }
 let slideModeCount=1,slideSource='lesson',slideIqMeta=null;
 function closeSlideView(){
+ stopQuestionSpeech();
  stopSlideTimer();
  $('#slideBack').classList.remove('show');
  document.body.style.overflow='';
@@ -10335,6 +11812,7 @@ function bindSlideCallerBtns(root){
  });
 }
 function renderSlide(scrollActive=true){
+ stopQuestionSpeech();
  if(!slideQuestions.length)return;
  if(slideSource==='iq'&&slideIqMeta){
   $('#slideTitle').textContent=`🧠 Toán IQ · Lớp ${slideIqMeta.grade} · ${slideIqMeta.catLabel}`;
@@ -10370,7 +11848,7 @@ function renderSlide(scrollActive=true){
   return `<div class="slideq ${!isSingle&&idx===slideIndex?'slide-active':''} ${judgeClass}" data-slide-idx="${idx}">
    ${headHtml}
    <div class="slide-qbody">
-    <div class="qtext">${esc(q.prompt)}</div>
+    <div class="qtext ${shouldShowSpeakForGrade(slideSource==='iq'?slideIqMeta?.grade:selectedLesson?.grade)?'qtext-with-speak':''}">${renderSpeakablePromptHtml(slideSource==='iq'?slideIqMeta?.grade:selectedLesson?.grade,q.prompt,false,isSingle?'q-speak-lg':'q-speak-sm')}</div>
     ${q.visual?`<div class="qvisual">${visualSvg(q.visual)}</div>`:''}
     <div class="slide-stu-box">
      <input type="text" class="slide-stu-input" data-slide-input="${idx}" value="${esc(q.slideUser||'')}" placeholder="✏️ Nhập đáp án của học sinh..." autocomplete="off">
@@ -10561,7 +12039,9 @@ function makeExamPractice(){
 function renderContestQuestion(q,i,reveal=false){
  const controls=q.options?`<div class="contest-options">${q.options.map((o,j)=>{const value=typeof o==='string'?o:o.value,label=typeof o==='string'?o:o.label;const chosen=normalize(q.user)===normalize(value);return `<button type="button" class="contest-option ${chosen?'selected':''} ${reveal&&normalize(value)===normalize(q.answer)?'correct-option':''} ${reveal&&chosen&&!q.correct?'wrong-option':''}" data-contest-choice="${i}" data-value="${esc(value)}" ${reveal?'disabled':''}><span>${String.fromCharCode(65+j)}</span>${esc(label)}</button>`}).join('')}</div>`:`<div class="contest-fill"><label for="contestAnswer${i}">Câu trả lời của em</label><input id="contestAnswer${i}" data-contest-input="${i}" value="${esc(q.user||'')}" placeholder="Nhập đáp án" ${reveal?'disabled':''} autocomplete="off"></div>`;
  const feedback=reveal?`<div class="feedback ${q.correct?'good fx-pop-correct':'bad fx-shake-wrong'}"><b>${q.correct?'Chính xác!':'Đáp án tham khảo: '+esc(q.answer)}</b><br>${esc(q.explanation)}</div>`:'';
- return `<article class="qcard contest-qcard"><div class="contest-q-head"><span class="contest-num">CÂU ${i+1}</span><span class="exam-tag">${esc(q.contestName)} · ${esc(q.level)}</span></div><p class="qtext">${esc(q.prompt)}</p>${q.visual?`<div class="qvisual">${visualSvg(q.visual)}</div>`:''}${controls}<div class="contest-attribution">${esc(q.sourceLabel)} · <a href="${q.sourceUrl}" target="_blank" rel="noopener noreferrer">Mở tài liệu nguồn ↗</a></div>${feedback}</article>`;
+ const cGrade=Number($('#examPracticeGrade')?.value||q.grade||1);
+ const hasSpk=shouldShowSpeakForGrade(cGrade);
+ return `<article class="qcard contest-qcard"><div class="contest-q-head"><span class="contest-num">CÂU ${i+1}</span><span class="exam-tag">${esc(q.contestName)} · ${esc(q.level)}</span></div><div class="qtext ${hasSpk?'qtext-with-speak':''}">${renderSpeakablePromptHtml(cGrade,q.prompt,false)}</div>${q.visual?`<div class="qvisual">${visualSvg(q.visual)}</div>`:''}${controls}<div class="contest-attribution">${esc(q.sourceLabel)} · <a href="${q.sourceUrl}" target="_blank" rel="noopener noreferrer">Mở tài liệu nguồn ↗</a></div>${feedback}</article>`;
 }
 function gradeExamPractice(){
  if(!examQuestions.length||examChecked)return;
@@ -12605,7 +14085,7 @@ function renderIQQuestions(){
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><small style="font-weight:800;color:#475569">CÂU ${i+1}</small><span class="iq-tag iq-tag-${q.iqType}">${esc(q.iqLabel)}</span></div>
     ${!iqChecked?`<button type="button" class="iq-hint-btn" data-iq-hint="${i}">${q.showHint?'🙈 Ẩn gợi ý':'💡 Gợi ý'}</button>`:''}
    </div>
-   <div class="qtext">${esc(q.prompt)}</div>
+   <div class="qtext ${shouldShowSpeakForGrade(q.grade||$('#iqGrade')?.value)?'qtext-with-speak':''}">${renderSpeakablePromptHtml(q.grade||$('#iqGrade')?.value,q.prompt,false)}</div>
    ${vis}
    ${inputHtml}
    ${hintHtml}
@@ -13011,23 +14491,362 @@ function addCallerToSlide(name){
  renderWheelGroupBar();
  updateSlideHeaderWidgetsOnly();
 }
+
+let callerMode='wheel';
+let callerBusy=false;
+let callerRaceRaf=null;
+let callerBalloonRaf=null;
+let callerTimeouts=[];
+let callerRaceLineup=[];
+let callerBalloonPool=[];
+let callerBalloonSecret=false;
+let callerGiftPool=[];
+let callerClawPool=[];
+
+const RACE_ANIMALS=[
+ {id:'rabbit',name:'Thỏ trắng',color:'#ec4899'},
+ {id:'turtle',name:'Rùa xanh',color:'#10b981'},
+ {id:'horse',name:'Ngựa nâu',color:'#d97706'},
+ {id:'snake',name:'Rắn cốm',color:'#16a34a'},
+ {id:'dog',name:'Cún vàng',color:'#f97316'},
+ {id:'chicken',name:'Gà trống',color:'#ef4444'},
+ {id:'bird',name:'Chim xanh',color:'#0ea5e9'},
+ {id:'monkey',name:'Khỉ nâu',color:'#b45309'},
+ {id:'elephant',name:'Voi xanh',color:'#6366f1'},
+ {id:'cat',name:'Mèo cam',color:'#f43f5e'},
+ {id:'panda',name:'Gấu trúc',color:'#334155'},
+ {id:'duck',name:'Vịt vàng',color:'#eab308'},
+ {id:'fox',name:'Cáo đỏ',color:'#ea580c'},
+ {id:'frog',name:'Ếch xanh',color:'#22c55e'},
+ {id:'lion',name:'Sư tử con',color:'#c2410c'},
+ {id:'bee',name:'Ong mật',color:'#ca8a04'},
+ {id:'pig',name:'Heo hồng',color:'#db2777'},
+ {id:'deer',name:'Hươu sao',color:'#a16207'}
+];
+
+function raceAnimalSvgHtml(id){
+ const E=(cx,cy)=>`<circle cx="${cx}" cy="${cy}" r="3" fill="#1e293b"/><circle cx="${cx+1}" cy="${cy-1}" r="1.15" fill="#ffffff"/><circle cx="${cx-0.8}" cy="${cy+0.9}" r="0.55" fill="#ffffff"/>`;
+ const C=(cx,cy)=>`<ellipse cx="${cx}" cy="${cy}" rx="3.4" ry="1.9" fill="#fb7185" opacity="0.62"/>`;
+ const shapes={
+  rabbit:`
+   <ellipse cx="13" cy="34" rx="5.5" ry="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+   <ellipse cx="29" cy="34" rx="15" ry="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+   <ellipse cx="22" cy="43" rx="6" ry="3.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+   <ellipse cx="40" cy="43" rx="6" ry="3.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+   <ellipse cx="41" cy="12" rx="4.5" ry="11" transform="rotate(-14 41 12)" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+   <ellipse cx="41" cy="12" rx="2.3" ry="7.5" transform="rotate(-14 41 12)" fill="#fbcfe8"/>
+   <ellipse cx="47" cy="13" rx="4.5" ry="10.5" transform="rotate(8 47 13)" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+   <ellipse cx="47" cy="13" rx="2.3" ry="7" transform="rotate(8 47 13)" fill="#fbcfe8"/>
+   <circle cx="46" cy="26" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+   ${E(50,24.5)}${C(48,29.5)}
+   <ellipse cx="56.5" cy="27.2" rx="2.3" ry="1.8" fill="#f472b6"/>
+   <path d="M51 30.5 Q53.5 32.5 55.5 30.5" fill="none" stroke="#9d174d" stroke-width="1.3" stroke-linecap="round"/>`,
+  turtle:`
+   <ellipse cx="20" cy="42" rx="5.5" ry="3.5" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>
+   <ellipse cx="38" cy="42" rx="5.5" ry="3.5" fill="#4ade80" stroke="#15803d" stroke-width="1.5"/>
+   <path d="M12 37 C12 20, 44 20, 44 37 Z" fill="#16a34a" stroke="#14532d" stroke-width="1.8"/>
+   <path d="M18 35 C20 24, 36 24, 38 35 Z" fill="#86efac" opacity="0.55"/>
+   <path d="M22 23 L26 35 M34 23 L30 35 M14 31 H42" stroke="#14532d" stroke-width="1.4" opacity="0.65"/>
+   <rect x="11" y="35.5" width="34" height="5" rx="2.5" fill="#fde047" stroke="#a16207" stroke-width="1.4"/>
+   <path d="M41 34 Q46 31 50 28" stroke="#4ade80" stroke-width="7" stroke-linecap="round"/>
+   <circle cx="52" cy="27" r="8.5" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>
+   ${E(55,25.5)}${C(53.5,29.5)}
+   <path d="M54 31.2 Q56.5 32.5 58.5 30.8" fill="none" stroke="#14532d" stroke-width="1.4" stroke-linecap="round"/>`,
+  horse:`
+   <path d="M14 29 Q4 26 6 38 Q11 36 16 33" fill="#78350f"/>
+   <rect x="19" y="36" width="5" height="12" rx="2.5" fill="#b45309" stroke="#78350f" stroke-width="1.3"/>
+   <rect x="35" y="36" width="5" height="12" rx="2.5" fill="#b45309" stroke="#78350f" stroke-width="1.3"/>
+   <ellipse cx="29" cy="32" rx="14" ry="9.5" fill="#d97706" stroke="#92400e" stroke-width="1.7"/>
+   <path d="M36 26 L44 13 L51 17 L44 31 Z" fill="#d97706" stroke="#92400e" stroke-width="1.6"/>
+   <path d="M36 23 Q34 15 41 11 Q39 18 42 20" fill="#78350f"/>
+   <polygon points="44,12 46,5 50,11" fill="#d97706" stroke="#92400e" stroke-width="1.4"/>
+   <ellipse cx="51" cy="19" rx="9" ry="6.8" fill="#d97706" stroke="#92400e" stroke-width="1.6"/>
+   <ellipse cx="57" cy="21" rx="4.5" ry="4.5" fill="#fde68a" stroke="#92400e" stroke-width="1.3"/>
+   ${E(51,17.5)}${C(50,21.5)}`,
+  snake:`
+   <path d="M8 38 Q14 28 21 37 T34 37 T47 32" fill="none" stroke="#15803d" stroke-width="12" stroke-linecap="round"/>
+   <path d="M8 38 Q14 28 21 37 T34 37 T47 32" fill="none" stroke="#4ade80" stroke-width="8.5" stroke-linecap="round"/>
+   <circle cx="15" cy="34" r="2.2" fill="#fde047"/><circle cx="27" cy="38" r="2.2" fill="#fde047"/><circle cx="39" cy="36" r="2.2" fill="#fde047"/>
+   <ellipse cx="51" cy="27" rx="9.5" ry="7.8" fill="#4ade80" stroke="#15803d" stroke-width="1.7"/>
+   <path d="M60 28 L64 26.5 M60 28 L64 30" stroke="#ef4444" stroke-width="1.7" stroke-linecap="round"/>
+   ${E(53.5,25)}${C(52,29.5)}`,
+  dog:`
+   <path d="M13 30 Q7 22 12 20" fill="none" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+   <ellipse cx="28" cy="35" rx="14.5" ry="9.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.7"/>
+   <rect x="18" y="40" width="5.5" height="8" rx="2.7" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/>
+   <rect x="35" y="40" width="5.5" height="8" rx="2.7" fill="#f59e0b" stroke="#b45309" stroke-width="1.3"/>
+   <circle cx="46" cy="26" r="11" fill="#fbbf24" stroke="#b45309" stroke-width="1.7"/>
+   <ellipse cx="38" cy="27" rx="4.5" ry="8.5" transform="rotate(14 38 27)" fill="#b45309"/>
+   <ellipse cx="53.5" cy="29.5" rx="5.5" ry="4.5" fill="#fef3c7"/>
+   <ellipse cx="56.5" cy="27.5" rx="2.8" ry="2.1" fill="#1e293b"/>
+   <path d="M53 31.5 Q55.5 34.5 57.5 31.5" fill="#fb7185"/>
+   ${E(49.5,23.5)}${C(47.5,28)}`,
+  chicken:`
+   <path d="M10 31 Q5 20 15 24 Q11 16 19 25" fill="#f97316" stroke="#b91c1c" stroke-width="1.3"/>
+   <ellipse cx="29" cy="34" rx="14" ry="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+   <path d="M23 33 Q30 28 36 35 Q29 40 23 33 Z" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.4"/>
+   <path d="M24 44 L24 48 M34 44 L34 48" stroke="#f59e0b" stroke-width="2.6" stroke-linecap="round"/>
+   <path d="M41 16 C41 10 47 10 47 15 C49 10 54 12 52 17" fill="#ef4444"/>
+   <circle cx="46" cy="25" r="9.5" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+   <polygon points="55,24 62,27 55,30" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
+   <ellipse cx="53" cy="32" rx="2.5" ry="3.4" fill="#ef4444"/>
+   ${E(49.5,23.5)}${C(47.5,27.5)}`,
+  bird:`
+   <polygon points="15,32 5,25 8,36" fill="#0284c7"/>
+   <ellipse cx="32" cy="31" rx="16" ry="12.5" fill="#38bdf8" stroke="#0369a1" stroke-width="1.8"/>
+   <ellipse cx="34" cy="36" rx="10" ry="6.5" fill="#e0f2fe"/>
+   <path d="M22 29 Q31 20 39 29 Q30 35 22 29 Z" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.5"/>
+   <path d="M40 18 Q44 12 48 18" fill="#0284c7"/>
+   <polygon points="47,26 57,29 47,32.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.3"/>
+   ${E(42.5,25.5)}${C(40.5,30)}`,
+  monkey:`
+   <path d="M14 35 Q4 34 6 23 Q9 18 13 22" fill="none" stroke="#92400e" stroke-width="3.2" stroke-linecap="round"/>
+   <ellipse cx="29" cy="35" rx="13" ry="10" fill="#b45309" stroke="#78350f" stroke-width="1.7"/>
+   <ellipse cx="30" cy="37" rx="8" ry="6" fill="#fde68a"/>
+   <circle cx="38" cy="23" r="4.8" fill="#b45309" stroke="#78350f" stroke-width="1.3"/>
+   <circle cx="38" cy="23" r="2.7" fill="#fde68a"/>
+   <circle cx="47" cy="24" r="10.8" fill="#b45309" stroke="#78350f" stroke-width="1.7"/>
+   <ellipse cx="50" cy="27" rx="8.2" ry="7.2" fill="#fde68a"/>
+   ${E(50.5,23.5)}${C(48,28.5)}
+   <path d="M49.5 30.5 Q53 33 56 30.2" fill="none" stroke="#78350f" stroke-width="1.5" stroke-linecap="round"/>`,
+  elephant:`
+   <path d="M12 31 Q8 33 9 37" stroke="#6366f1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+   <rect x="18" y="38" width="6.5" height="10" rx="3" fill="#818cf8" stroke="#4338ca" stroke-width="1.4"/>
+   <rect x="33" y="38" width="6.5" height="10" rx="3" fill="#818cf8" stroke="#4338ca" stroke-width="1.4"/>
+   <ellipse cx="29" cy="32" rx="15" ry="12" fill="#818cf8" stroke="#4338ca" stroke-width="1.7"/>
+   <circle cx="46" cy="25" r="10.5" fill="#818cf8" stroke="#4338ca" stroke-width="1.7"/>
+   <ellipse cx="38" cy="26" rx="7" ry="10" fill="#a5b4fc" stroke="#4338ca" stroke-width="1.5"/>
+   <ellipse cx="38.5" cy="27" rx="4" ry="6.2" fill="#fbcfe8" opacity="0.7"/>
+   <path d="M55 27 Q62 28 60 36 Q59 40 55 37" fill="none" stroke="#818cf8" stroke-width="5.5" stroke-linecap="round"/>
+   <path d="M55 27 Q62 28 60 36 Q59 40 55 37" fill="none" stroke="#4338ca" stroke-width="1.4" stroke-linecap="round"/>
+   ${E(49.5,23)}${C(48,27.5)}`,
+  cat:`
+   <path d="M13 33 Q6 24 12 18" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+   <ellipse cx="29" cy="35" rx="13.5" ry="9.5" fill="#fb923c" stroke="#c2410c" stroke-width="1.7"/>
+   <path d="M24 27 V32 M29 26 V32 M34 27 V32" stroke="#c2410c" stroke-width="2" stroke-linecap="round"/>
+   <polygon points="39,20 41,10 47,17" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>
+   <polygon points="48,17 54,10 55,20" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>
+   <circle cx="47" cy="26" r="10.5" fill="#fb923c" stroke="#c2410c" stroke-width="1.7"/>
+   <path d="M55 27 L61 25.5 M55 29 L61 30" stroke="#7c2d12" stroke-width="1.1"/>
+   ${E(50.5,24.5)}${C(48,29)}
+   <polygon points="54,27 56.5,27 55.2,29" fill="#fb7185"/>`,
+  panda:`
+   <circle cx="14" cy="35" r="4" fill="#1e293b"/>
+   <ellipse cx="29" cy="35" rx="14" ry="10.5" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+   <ellipse cx="21" cy="43" rx="5.5" ry="4" fill="#1e293b"/>
+   <ellipse cx="37" cy="43" rx="5.5" ry="4" fill="#1e293b"/>
+   <circle cx="40" cy="16" r="4.5" fill="#1e293b"/>
+   <circle cx="53" cy="16" r="4.5" fill="#1e293b"/>
+   <circle cx="47" cy="25" r="10.8" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+   <ellipse cx="51" cy="24.5" rx="4.5" ry="3.8" transform="rotate(-15 51 24.5)" fill="#1e293b"/>
+   <circle cx="51.6" cy="24" r="1.5" fill="#ffffff"/>
+   ${C(47.5,29.5)}
+   <ellipse cx="56" cy="27.5" rx="2.4" ry="1.8" fill="#1e293b"/>`,
+  duck:`
+   <ellipse cx="28" cy="34" rx="15" ry="10.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.7"/>
+   <path d="M21 33 Q29 27 36 34 Q28 39 21 33 Z" fill="#facc15" stroke="#ca8a04" stroke-width="1.4"/>
+   <circle cx="46" cy="23" r="9.5" fill="#fde047" stroke="#ca8a04" stroke-width="1.7"/>
+   <ellipse cx="57" cy="25.5" rx="6.2" ry="3.2" fill="#f97316" stroke="#c2410c" stroke-width="1.3"/>
+   <path d="M25 44 L25 48 M33 44 L33 48" stroke="#f97316" stroke-width="2.8" stroke-linecap="round"/>
+   ${E(49,21.5)}${C(47,26)}`,
+  fox:`
+   <path d="M16 34 Q4 26 9 19 Q16 20 20 30 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.5"/>
+   <circle cx="9.5" cy="20.5" r="3.5" fill="#ffffff"/>
+   <ellipse cx="30" cy="35" rx="13" ry="9.5" fill="#f97316" stroke="#9a3412" stroke-width="1.7"/>
+   <polygon points="39,19 41,8 47,16" fill="#f97316" stroke="#9a3412" stroke-width="1.5"/>
+   <polygon points="48,16 54,8 55,19" fill="#f97316" stroke="#9a3412" stroke-width="1.5"/>
+   <ellipse cx="48" cy="26" rx="11" ry="9.5" fill="#f97316" stroke="#9a3412" stroke-width="1.7"/>
+   <path d="M42 29 Q50 36 58 29 Q53 26 42 29 Z" fill="#ffffff"/>
+   <circle cx="58" cy="28" r="2.2" fill="#1e293b"/>
+   ${E(50.5,24)}${C(48,28.5)}`,
+  frog:`
+   <ellipse cx="22" cy="41" rx="7" ry="4" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+   <ellipse cx="40" cy="41" rx="6" ry="3.8" fill="#22c55e" stroke="#15803d" stroke-width="1.5"/>
+   <ellipse cx="34" cy="32" rx="16.5" ry="12" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+   <ellipse cx="36" cy="36" rx="11" ry="7" fill="#dcfce7"/>
+   <circle cx="42" cy="18" r="5.5" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>
+   <circle cx="50" cy="19" r="5.5" fill="#4ade80" stroke="#15803d" stroke-width="1.6"/>
+   ${E(43,18)}${E(51,19)}${C(45,28)}
+   <path d="M44 31 Q50 35 55 30" fill="none" stroke="#14532d" stroke-width="1.6" stroke-linecap="round"/>`,
+  lion:`
+   <path d="M13 33 Q6 29 8 22" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+   <circle cx="8" cy="21" r="3.2" fill="#92400e"/>
+   <ellipse cx="28" cy="35" rx="13.5" ry="9.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.7"/>
+   <circle cx="46" cy="25" r="14" fill="#d97706" stroke="#92400e" stroke-width="1.6" stroke-dasharray="5 2"/>
+   <circle cx="47" cy="25" r="9.8" fill="#fde68a" stroke="#b45309" stroke-width="1.5"/>
+   ${E(50,23.5)}${C(48,28)}
+   <polygon points="52.5,26.5 55.5,26.5 54,28.5" fill="#92400e"/>`,
+  bee:`
+   <ellipse cx="28" cy="16" rx="7" ry="10" transform="rotate(-18 28 16)" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6" opacity="0.9"/>
+   <ellipse cx="36" cy="16" rx="6.5" ry="9.5" transform="rotate(14 36 16)" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.6" opacity="0.9"/>
+   <polygon points="15,32 7,32 15,28" fill="#1e293b"/>
+   <ellipse cx="33" cy="31" rx="17" ry="11.5" fill="#facc15" stroke="#a16207" stroke-width="1.8"/>
+   <path d="M25 20.5 V41.5 M33 19.5 V42.5" stroke="#1e293b" stroke-width="4.5"/>
+   <path d="M47 21 Q51 14 54 16 M44 21 Q46 13 49 14" fill="none" stroke="#1e293b" stroke-width="1.6" stroke-linecap="round"/>
+   ${E(44.5,28)}${C(43,33)}`,
+  pig:`
+   <path d="M12 31 Q7 28 10 25 Q13 24 12 28" fill="none" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/>
+   <ellipse cx="29" cy="34" rx="15" ry="11" fill="#fbcfe8" stroke="#db2777" stroke-width="1.7"/>
+   <rect x="19" y="42" width="5" height="6" rx="2.5" fill="#f472b6"/>
+   <rect x="36" y="42" width="5" height="6" rx="2.5" fill="#f472b6"/>
+   <polygon points="40,18 42,10 47,16" fill="#f472b6" stroke="#db2777" stroke-width="1.3"/>
+   <circle cx="47" cy="27" r="10.8" fill="#fbcfe8" stroke="#db2777" stroke-width="1.7"/>
+   <ellipse cx="56" cy="29.5" rx="5" ry="3.8" fill="#f472b6" stroke="#be185d" stroke-width="1.3"/>
+   <circle cx="54.8" cy="29.5" r="1.1" fill="#831843"/><circle cx="57.6" cy="29.5" r="1.1" fill="#831843"/>
+   ${E(49.5,24.5)}${C(47,29)}`,
+  deer:`
+   <rect x="18" y="38" width="4.5" height="10" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1.3"/>
+   <rect x="33" y="38" width="4.5" height="10" rx="2" fill="#eab308" stroke="#a16207" stroke-width="1.3"/>
+   <ellipse cx="27" cy="33" rx="13" ry="9" fill="#fde047" stroke="#ca8a04" stroke-width="1.7"/>
+   <circle cx="23" cy="31" r="2.6" fill="#b45309"/><circle cx="31" cy="34" r="2.2" fill="#b45309"/>
+   <path d="M36 30 L44 13 L50 15 L42 33 Z" fill="#fde047" stroke="#ca8a04" stroke-width="1.6"/>
+   <circle cx="42" cy="22" r="2" fill="#b45309"/>
+   <line x1="45" y1="11" x2="44" y2="5" stroke="#a16207" stroke-width="2"/><circle cx="44" cy="5" r="2" fill="#92400e"/>
+   <line x1="49" y1="11" x2="50" y2="5" stroke="#a16207" stroke-width="2"/><circle cx="50" cy="5" r="2" fill="#92400e"/>
+   <ellipse cx="50" cy="15" rx="8.5" ry="6.2" fill="#fde047" stroke="#ca8a04" stroke-width="1.6"/>
+   ${E(52,13.8)}${C(51,17.2)}`
+ };
+ return `<svg viewBox="0 0 66 52" aria-hidden="true">${shapes[id]||shapes.rabbit}</svg>`;
+}
+
+const BALLOON_COLORS=[
+ {body:'#fb7185',hi:'#ffe4e6',rim:'#e11d48'},
+ {body:'#38bdf8',hi:'#e0f2fe',rim:'#0284c7'},
+ {body:'#4ade80',hi:'#dcfce7',rim:'#16a34a'},
+ {body:'#fbbf24',hi:'#fef3c7',rim:'#d97706'},
+ {body:'#a78bfa',hi:'#ede9fe',rim:'#7c3aed'},
+ {body:'#fb923c',hi:'#ffedd5',rim:'#ea580c'},
+ {body:'#f472b6',hi:'#fce7f3',rim:'#db2777'},
+ {body:'#2dd4bf',hi:'#ccfbf1',rim:'#0d9488'}
+];
+const GIFT_THEMES_V2=[
+ {box:'#fb7185',dark:'#e11d48',lid:'#fda4af',rib:'#fef08a',bow:'#facc15',dot:'#ffe4e6'},
+ {box:'#38bdf8',dark:'#0284c7',lid:'#7dd3fc',rib:'#fde047',bow:'#f59e0b',dot:'#e0f2fe'},
+ {box:'#34d399',dark:'#059669',lid:'#6ee7b7',rib:'#fff1f2',bow:'#fb7185',dot:'#d1fae5'},
+ {box:'#a78bfa',dark:'#7c3aed',lid:'#c4b5fd',rib:'#fef08a',bow:'#facc15',dot:'#ede9fe'},
+ {box:'#fb923c',dark:'#ea580c',lid:'#fdba74',rib:'#e0f2fe',bow:'#38bdf8',dot:'#ffedd5'},
+ {box:'#f472b6',dark:'#db2777',lid:'#f9a8d4',rib:'#dcfce7',bow:'#22c55e',dot:'#fce7f3'},
+ {box:'#facc15',dark:'#ca8a04',lid:'#fde047',rib:'#ffe4e6',bow:'#ef4444',dot:'#fef9c3'}
+];
+
+function setCallerExpanded(expand){
+ const ov=$('#wheelOverlay');
+ if(!ov)return;
+ ov.classList.toggle('is-caller-expanded',!!expand);
+ const closeBtn=$('#wheelClose');
+ if(closeBtn)closeBtn.textContent=expand?'⤡ Thu nhỏ / Dừng':'✕ Đóng';
+}
+function stopBalloonDrift(){
+ if(callerBalloonRaf){cancelAnimationFrame(callerBalloonRaf);callerBalloonRaf=null;}
+}
+function clearCallerAnimations(){
+ if(callerRaceRaf){cancelAnimationFrame(callerRaceRaf);callerRaceRaf=null;}
+ stopBalloonDrift();
+ callerTimeouts.forEach(t=>clearTimeout(t));
+ callerTimeouts=[];
+ callerBusy=false;
+ wheelSpinning=false;
+ callerBalloonPool.forEach(b=>{if(b)b.frozen=false;});
+ setCallerExpanded(false);
+ const btn=$('#btnWheelSpin');
+ if(btn)btn.disabled=false;
+}
+function callerDelay(fn,ms){
+ const id=setTimeout(fn,ms);
+ callerTimeouts.push(id);
+ return id;
+}
+function shortCallerName(fullName, maxLen=14){
+ const s=String(fullName||'').trim();
+ if(s.length<=maxLen)return s;
+ const parts=s.split(/\s+/);
+ return parts.length>=2?parts.slice(-2).join(' '):s.slice(0,maxLen-1)+'…';
+}
+function playBalloonPopFx(){
+ playTone(520,0.04,'triangle',0.14,0);
+ playTone(180,0.09,'sawtooth',0.12,0.03);
+}
+function playGiftOpenFx(){
+ playTone(660,0.07,'sine',0.11,0);
+ playTone(880,0.09,'sine',0.11,0.07);
+ playTone(1174,0.16,'triangle',0.13,0.14);
+}
+function playClawMoveFx(step=0){
+ playTone(320+(step%4)*45,0.04,'square',0.045,0);
+}
+function announceCallerWinner(winnerName){
+ if(!winnerName)return;
+ wheelLastWinner=winnerName;
+ if($('#wheelNoRepeat')?.checked)wheelCalled.add(winnerName);
+ addCallerToSlide(winnerName);
+ $('#wheelWinnerName').textContent=winnerName;
+ $('#wheelWinner').hidden=false;
+ playWheelWinFanfare();
+ burstConfetti();
+ const _wSrcCnt=getWheelStudentSource().length;
+ $('#wheelCalledNote').innerHTML=(_wSrcCnt>0?`Đã đồng bộ ${_wSrcCnt} học sinh từ danh sách lớp.<br>`:'')+`Đã gọi ${wheelCalled.size} bạn trong tiết này.`;
+}
+
+function updateCallerModeUI(){
+ const titles={
+  wheel:'🎡 Vòng quay gọi tên học sinh',
+  race:'🐾 Đua thú gọi tên học sinh',
+  balloon:'🎈 Bắn bóng bay gọi tên học sinh',
+  gift:'🎁 Chọn hộp quà gọi tên học sinh',
+  claw:'🧸 Máy gắp thú gọi tên học sinh'
+ };
+ const btnLabels={
+  wheel:'🎡 QUAY CHỌN 1 BẠN!',
+  race:'🏁 BẮT ĐẦU ĐUA THÚ!',
+  balloon:'🎯 BẮN BÓNG NGẪU NHIÊN!',
+  gift:'✨ MỞ QUÀ NGẪU NHIÊN!',
+  claw:'🕹️ GẮP THÚ NGẪU NHIÊN!'
+ };
+ const tEl=$('#callerModalTitle');
+ if(tEl)tEl.textContent=titles[callerMode]||titles.wheel;
+ const sBtn=$('#btnWheelSpin');
+ if(sBtn)sBtn.textContent=btnLabels[callerMode]||btnLabels.wheel;
+ $$('#callerModeTabs .caller-mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.cmode===callerMode));
+ $('#callerPaneWheel').hidden=(callerMode!=='wheel');
+ $('#callerPaneRace').hidden=(callerMode!=='race');
+ $('#callerPaneBalloon').hidden=(callerMode!=='balloon');
+ $('#callerPaneGift').hidden=(callerMode!=='gift');
+ $('#callerPaneClaw').hidden=(callerMode!=='claw');
+}
+
+function setCallerMode(mode){
+ clearCallerAnimations();
+ callerMode=mode||'wheel';
+ $('#wheelWinner').hidden=true;
+ updateCallerModeUI();
+ renderActiveCallerMode(true);
+}
+
+function renderActiveCallerMode(reshuffle=false){
+ wheelNames=getActiveWheelNames();
+ $('#wheelCount').textContent=wheelNames.length;
+ const srcCount=getWheelStudentSource().length;
+ $('#wheelCalledNote').innerHTML=(srcCount>0?`Đã đồng bộ ${srcCount} học sinh từ danh sách lớp.<br>`:'')+(wheelCalled.size?`Đã gọi ${wheelCalled.size} bạn trong tiết này.`:'Chưa gọi bạn nào trong tiết này.');
+ if(callerMode!=='balloon')stopBalloonDrift();
+ if(callerMode==='wheel')drawWheelSvg(wheelNames);
+ else if(callerMode==='race')renderRaceStage(reshuffle);
+ else if(callerMode==='balloon')renderBalloonStage(reshuffle);
+ else if(callerMode==='gift')renderGiftStage(reshuffle);
+ else if(callerMode==='claw')renderClawStage(reshuffle);
+}
+
+/* --- CHẾ ĐỘ 1: 🎡 VÒNG QUAY --- */
 function drawWheelSvg(names){
  const wrap=$('#wheelSvgWrap');if(!wrap)return;
  $('#wheelCount').textContent=names.length;
- const calledCnt=wheelCalled.size;
- const srcCount=getWheelStudentSource().length;
- if(!names.length){
-  $('#wheelCalledNote').textContent=srcCount===0?'Chưa có học sinh nào được cấp tài khoản trong danh sách lớp. Thầy/cô có thể cấp ở tab Học sinh hoặc gõ nhanh tên vào ô trên.':'Không có tên trong danh sách quay.';
-  wrap.innerHTML='<div class="empty">Chưa có danh sách tên.<br>Hãy cấp tài khoản học sinh ở tab <b>Học sinh</b> hoặc nhập tên vào ô bên phải!</div>';
-  return;
- }
- $('#wheelCalledNote').innerHTML=(srcCount>0?`Đã đồng bộ ${srcCount} học sinh từ danh sách lớp.<br>`:'')+(calledCnt?`Đã gọi ${calledCnt} bạn trong tiết này.`:'Chưa có học sinh nào được gọi.');
- const n=names.length, cx=170, cy=170, r=156;
+ const cx=170,cy=170,r=156;
  let slices='';
- if(n===1){
-  slices=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WHEEL_COLORS[0]}" stroke="#fff" stroke-width="3"/><text x="${cx}" y="${cy+6}" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">${esc(names[0].slice(0,18))}</text>`;
+ if(!names.length){
+  slices=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e2e8f0"/><text x="${cx}" y="${cy}" text-anchor="middle" fill="#475569" font-size="16" font-weight="800">Chưa có tên</text>`;
+ }else if(names.length===1){
+  slices=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${WHEEL_COLORS[0]}"/><text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="800">${esc(names[0])}</text>`;
  }else{
-  const step=360/n;
+  const n=names.length, step=360/n;
   for(let i=0;i<n;i++){
    const a0=(i*step-90)*Math.PI/180, a1=((i+1)*step-90)*Math.PI/180;
    const x0=cx+r*Math.cos(a0), y0=cy+r*Math.sin(a0);
@@ -13048,8 +14867,743 @@ function drawWheelSvg(names){
   <text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="16">⭐</text>
  </svg>`;
 }
+
+/* --- CHẾ ĐỘ 2: 🐾 ĐUA THÚ (HÌNH SVG CHIBI · 1/2 SĨ SỐ · TỰ PHÓNG TO TOÀN MÀN HÌNH) --- */
+function getHalfClassCount(){
+ const totalClass=parseWheelTextarea().length||wheelNames.length;
+ if(wheelNames.length<=1)return wheelNames.length;
+ const half=Math.max(2,Math.ceil(totalClass/2));
+ return Math.min(wheelNames.length,half);
+}
+function renderRaceStage(reshuffle=true){
+ const pane=$('#callerPaneRace');if(!pane)return;
+ if(!wheelNames.length){
+  pane.innerHTML='<div class="empty">🐾 Chưa có tên học sinh để đua thú. Hãy chọn lớp hoặc nhập danh sách bên phải!</div>';
+  return;
+ }
+ const targetCount=getHalfClassCount();
+ if(reshuffle||callerRaceLineup.length!==targetCount||callerRaceLineup.some(r=>!wheelNames.includes(r.name))){
+  const picked=shuffleArray(wheelNames).slice(0,targetCount);
+  const animals=shuffleArray(RACE_ANIMALS);
+  callerRaceLineup=picked.map((name,i)=>({
+   name,
+   animal:animals[i%animals.length]
+  }));
+ }
+ const totalClass=parseWheelTextarea().length||wheelNames.length;
+ const denseCls=callerRaceLineup.length>14?'is-dense':'';
+ pane.innerHTML=`
+  <div class="caller-subbar">
+   <span>🐾 Nạp <b>${callerRaceLineup.length}/${totalClass}</b> học sinh (1/2 sĩ số lớp) · Tự phóng to toàn màn hình khi đua!</span>
+   <div class="caller-subbar-btns">
+    <button type="button" class="caller-mini-pill" id="btnRaceShuffle">🔄 Đổi đội &amp; thú đua</button>
+   </div>
+  </div>
+  <div class="race-arena ${denseCls}">
+   <div class="race-banner">
+    <span>🚦 XUẤT PHÁT (${callerRaceLineup.length} vận động viên)</span>
+    <span class="race-live-leader" id="raceLiveLeader" hidden>🥇 Đang dẫn đầu: …</span>
+    <span>🏁 VẠCH ĐÍCH</span>
+   </div>
+   <div class="race-lanes-scroll">
+    <div class="race-lanes" id="raceLanesWrap" style="--lane-count:${callerRaceLineup.length}">
+     <div class="race-finish-line" aria-hidden="true"></div>
+     ${callerRaceLineup.map((r,i)=>`
+      <div class="race-lane" data-rlane="${i}">
+       <span class="race-lane-num">${i+1}</span>
+       <div class="race-track-bar">
+        <div class="race-runner" data-rrunner="${i}" style="left:0%">
+         <span class="race-runner-tag" style="background:${r.animal.color}">${esc(shortCallerName(r.name,14))}</span>
+         <span class="race-animal-svg-wrap" title="${esc(r.animal.name)}"><span class="race-dust">💨</span>${raceAnimalSvgHtml(r.animal.id)}</span>
+        </div>
+       </div>
+      </div>
+     `).join('')}
+    </div>
+   </div>
+  </div>`;
+ const shBtn=$('#btnRaceShuffle');
+ if(shBtn)shBtn.onclick=()=>{if(callerBusy)return;playSoftClick();renderRaceStage(true);};
+}
+
+function runAnimalRace(){
+ if(callerBusy)return;
+ wheelNames=getActiveWheelNames();
+ if(!wheelNames.length){showToast('Chưa có tên học sinh để đua thú!','err');return;}
+ const targetCount=getHalfClassCount();
+ if(callerRaceLineup.length!==targetCount||callerRaceLineup.some(r=>!wheelNames.includes(r.name)))renderRaceStage(true);
+ else renderRaceStage(false);
+ callerBusy=true;
+ $('#wheelWinner').hidden=true;
+ $('#btnWheelSpin').disabled=true;
+ setCallerExpanded(true);
+
+ const n=callerRaceLineup.length;
+ const winIdx=rand(0,n-1);
+ const duration=5200;
+ const runnerEls=callerRaceLineup.map((_,i)=>$(`#raceLanesWrap [data-rrunner="${i}"]`));
+ const laneEls=callerRaceLineup.map((_,i)=>$(`#raceLanesWrap [data-rlane="${i}"]`));
+ const leaderEl=$('#raceLiveLeader');
+ if(leaderEl){leaderEl.hidden=false;leaderEl.textContent='🚦 Chuẩn bị… Chạy!';}
+ runnerEls.forEach(el=>el&&el.classList.add('is-running'));
+
+ const finishPct=83;
+ const profiles=callerRaceLineup.map((_,i)=>({
+  isWin:i===winIdx,
+  target:i===winIdx?finishPct:(finishPct-7-Math.random()*26),
+  phase1:Math.random()*Math.PI*2,
+  burstAt:0.22+Math.random()*0.48,
+  amp:3.2+Math.random()*6.2
+ }));
+ const startTs=performance.now();
+ let lastTickStep=-1;
+
+ const frame=(now)=>{
+  if(!callerBusy)return;
+  const t=Math.min(1,(now-startTs)/duration);
+  const tickStep=Math.floor(t*18);
+  if(tickStep>lastTickStep&&t<0.97){
+   lastTickStep=tickStep;
+   playWheelTick(tickStep);
+  }
+  const baseEase=t<0.5?(2*t*t):(1-Math.pow(-2*t+2,2)/2);
+  let leadIdx=0, leadPct=-1;
+  profiles.forEach((pf,i)=>{
+   let pct=baseEase*pf.target;
+   const midWave=Math.sin(t*Math.PI)*Math.sin(t*12+pf.phase1)*pf.amp;
+   const burst=Math.exp(-Math.pow((t-pf.burstAt)/0.15,2))*(pf.isWin?7.5:5.5);
+   pct=pct+midWave+burst*(1-t*0.32);
+   if(pf.isWin&&t>0.74){
+    const sprint=(t-0.74)/0.26;
+    pct=Math.max(pct,finishPct*(0.68+0.32*sprint));
+   }
+   if(!pf.isWin)pct=Math.min(pct,finishPct-5.2);
+   pct=Math.max(0,Math.min(finishPct,pct));
+   if(pct>leadPct){leadPct=pct;leadIdx=i;}
+   const el=runnerEls[i];
+   if(el)el.style.left=`${pct.toFixed(1)}%`;
+  });
+  if(leaderEl&&callerRaceLineup[leadIdx]){
+   leaderEl.textContent=`🥇 Đang dẫn đầu: ${shortCallerName(callerRaceLineup[leadIdx].name,16)} (${callerRaceLineup[leadIdx].animal.name})`;
+  }
+  if(t<1){
+   callerRaceRaf=requestAnimationFrame(frame);
+  }else{
+   callerRaceRaf=null;
+   runnerEls.forEach((el,i)=>{
+    if(!el)return;
+    el.classList.remove('is-running');
+    if(i===winIdx){
+     el.style.left=`${finishPct}%`;
+     el.classList.add('is-win');
+     el.insertAdjacentHTML('beforeend','<span class="race-crown">👑</span>');
+    }
+   });
+   if(laneEls[winIdx])laneEls[winIdx].classList.add('is-winner');
+   if(leaderEl){
+    leaderEl.textContent=`🏆 VỀ NHẤT: ${callerRaceLineup[winIdx].name} (${callerRaceLineup[winIdx].animal.name})!`;
+   }
+   playWheelWinFanfare();
+   burstConfetti();
+   callerDelay(()=>{
+    setCallerExpanded(false);
+    callerBusy=false;
+    $('#btnWheelSpin').disabled=false;
+    announceCallerWinner(callerRaceLineup[winIdx].name);
+   },1750);
+  }
+ };
+ callerRaceRaf=requestAnimationFrame(frame);
+}
+
+/* --- CHẾ ĐỘ 3: 🎈 BẮN BÓNG BAY (100% SĨ SỐ LỚP · BAY TỰ DO · DÒ 5–15 LẦN, MỖI BÓNG SÁNG 1S) --- */
+function balloonCrosshairSvgHtml(){
+ return `<svg viewBox="0 0 80 80" width="78" height="78" aria-hidden="true">
+  <circle cx="40" cy="40" r="28" fill="rgba(239,68,68,0.10)" stroke="#ef4444" stroke-width="3.5"/>
+  <circle cx="40" cy="40" r="15" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-dasharray="5 4"/>
+  <line x1="40" y1="4" x2="40" y2="23" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="40" y1="57" x2="40" y2="76" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="4" y1="40" x2="23" y2="40" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+  <line x1="57" y1="40" x2="76" y2="40" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="40" cy="40" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>
+ </svg>`;
+}
+function balloonSvgHtml(col, labelText){
+ const fs=labelText.length>11?10.5:labelText.length>8?12:13.5;
+ return `<svg class="balloon-svg" viewBox="0 0 96 122" aria-hidden="true">
+  <path d="M48 88 Q43 99 51 108 T46 120" fill="none" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>
+  <polygon points="48,81 42,89 54,89" fill="${col.rim}"/>
+  <ellipse cx="48" cy="45" rx="38" ry="42" fill="${col.body}" stroke="${col.rim}" stroke-width="2.4"/>
+  <ellipse cx="32" cy="27" rx="10" ry="16" fill="${col.hi}" opacity="0.7" transform="rotate(-22 32 27)"/>
+  <circle cx="26" cy="45" r="3.6" fill="${col.hi}" opacity="0.65"/>
+  <text x="48" y="50" text-anchor="middle" fill="#ffffff" font-size="${fs}" font-weight="800" style="text-shadow:0 1.5px 3px rgba(0,0,0,.42)">${esc(labelText)}</text>
+ </svg>`;
+}
+function startBalloonDriftLoop(){
+ stopBalloonDrift();
+ let lastTs=performance.now();
+ const step=(now)=>{
+  const sky=$('#balloonSky');
+  if(!sky||callerMode!=='balloon'||!$('#wheelOverlay')?.classList.contains('show')){
+   callerBalloonRaf=null;
+   return;
+  }
+  const dt=Math.min(0.05,(now-lastTs)/1000);
+  lastTs=now;
+  callerBalloonPool.forEach((b,i)=>{
+   if(b.popped||b.frozen)return;
+   b.x+=b.vx*dt;
+   b.y+=b.vy*dt+Math.sin(now/650+b.phase)*0.04;
+   if(b.x<7){b.x=7;b.vx=Math.abs(b.vx);}
+   if(b.x>93){b.x=93;b.vx=-Math.abs(b.vx);}
+   if(b.y<16){b.y=16;b.vy=Math.abs(b.vy);}
+   if(b.y>85){b.y=85;b.vy=-Math.abs(b.vy);}
+   const el=$(`#balloonSky [data-bidx="${i}"]`);
+   if(el){
+    el.style.left=`${b.x.toFixed(2)}%`;
+    el.style.top=`${b.y.toFixed(2)}%`;
+   }
+  });
+  callerBalloonRaf=requestAnimationFrame(step);
+ };
+ callerBalloonRaf=requestAnimationFrame(step);
+}
+function renderBalloonStage(reshuffle=true){
+ const pane=$('#callerPaneBalloon');if(!pane)return;
+ stopBalloonDrift();
+ if(!wheelNames.length){
+  pane.innerHTML='<div class="empty">🎈 Chưa có tên học sinh để thả bóng bay. Hãy chọn lớp hoặc nhập danh sách bên phải!</div>';
+  return;
+ }
+ // Đưa HẾT 100% danh sách học sinh vào trò chơi bóng bay
+ if(reshuffle||callerBalloonPool.length!==wheelNames.length||callerBalloonPool.some(b=>!wheelNames.includes(b.name))){
+  const picked=shuffleArray(wheelNames);
+  const cols=Math.ceil(Math.sqrt(picked.length*1.55));
+  const rows=Math.ceil(picked.length/cols);
+  callerBalloonPool=picked.map((name,i)=>{
+   const c=i%cols, r=Math.floor(i/cols);
+   const baseX=8+((c+0.5)/cols)*84;
+   const baseY=18+((r+0.5)/rows)*64;
+   const angle=Math.random()*Math.PI*2;
+   const speed=5.2+Math.random()*6.8;
+   return {
+    name,
+    color:BALLOON_COLORS[i%BALLOON_COLORS.length],
+    popped:false,
+    frozen:false,
+    x:Math.max(7,Math.min(93,baseX+(Math.random()-0.5)*10)),
+    y:Math.max(16,Math.min(84,baseY+(Math.random()-0.5)*9)),
+    vx:Math.cos(angle)*speed,
+    vy:Math.sin(angle)*speed,
+    phase:Math.random()*Math.PI*2
+   };
+  });
+ }
+ const n=callerBalloonPool.length;
+ const sizeCls=n>32?'is-very-many':n>20?'is-many':'';
+ pane.innerHTML=`
+  <div class="caller-subbar">
+   <span>🎈 Đã nạp đủ <b>${n}</b> bóng bay (100% danh sách lớp) · Bóng bay ngẫu nhiên · Hồng tâm dò 5–15 lần rồi mới bắn!</span>
+   <div class="caller-subbar-btns">
+    <button type="button" class="caller-mini-pill ${callerBalloonSecret?'is-on':''}" id="btnBalloonSecret">${callerBalloonSecret?'🙈 Đang ẩn tên bí mật':'👀 Đang hiện tên'}</button>
+    <button type="button" class="caller-mini-pill" id="btnBalloonShuffle">🔄 Thả lại bóng mới</button>
+   </div>
+  </div>
+  <div class="balloon-sky ${sizeCls}" id="balloonSky">
+   <div class="balloon-status-pill" id="balloonStatusPill" hidden>🎯 Hồng tâm đang dò tìm…</div>
+   ${callerBalloonPool.map((b,i)=>{
+    const lbl=callerBalloonSecret?`Số ${i+1}`:shortCallerName(b.name,12);
+    if(b.popped){
+     return `<div class="balloon-float is-popped" data-bidx="${i}" style="left:${b.x.toFixed(1)}%;top:${b.y.toFixed(1)}%"><div class="balloon-pop-burst"><span class="bp-boom">💥</span><b>${esc(shortCallerName(b.name,14))}</b></div></div>`;
+    }
+    return `<button type="button" class="balloon-float" data-bidx="${i}" style="left:${b.x.toFixed(1)}%;top:${b.y.toFixed(1)}%" title="Bấm để ngắm bắn">${balloonSvgHtml(b.color,lbl)}</button>`;
+   }).join('')}
+   <div class="balloon-crosshair" id="balloonCrosshair" hidden>${balloonCrosshairSvgHtml()}</div>
+  </div>`;
+ const secBtn=$('#btnBalloonSecret');
+ if(secBtn)secBtn.onclick=()=>{if(callerBusy)return;callerBalloonSecret=!callerBalloonSecret;playSoftClick();renderBalloonStage(false);};
+ const shBtn=$('#btnBalloonShuffle');
+ if(shBtn)shBtn.onclick=()=>{if(callerBusy)return;playSoftClick();renderBalloonStage(true);};
+ pane.querySelectorAll('button[data-bidx]').forEach(btn=>btn.onclick=()=>{
+  if(callerBusy)return;
+  runBalloonShot(Number(btn.dataset.bidx));
+ });
+ startBalloonDriftLoop();
+}
+function runBalloonShot(preferredTargetIdx=null){
+ if(callerBusy)return;
+ wheelNames=getActiveWheelNames();
+ if(!wheelNames.length){showToast('Chưa có tên học sinh để bắn bóng bay!','err');return;}
+ let avail=callerBalloonPool.map((b,i)=>b.popped?-1:i).filter(i=>i>=0);
+ if(!avail.length){
+  renderBalloonStage(true);
+  avail=callerBalloonPool.map((_,i)=>i);
+ }
+ if(!avail.length)return;
+ const finalIdx=(preferredTargetIdx!==null&&avail.includes(preferredTargetIdx))
+  ?preferredTargetIdx
+  :avail[rand(0,avail.length-1)];
+
+ // Random từ 5 đến 15 lần dò tìm sau đó mới chọn bắn
+ const searchCount=rand(5,15);
+ const route=[];
+ let lastPick=-1;
+ for(let k=0;k<searchCount;k++){
+  const poolStep=avail.filter(idx=>idx!==lastPick&&!(k===searchCount-1&&idx===finalIdx));
+  const pick=poolStep.length?poolStep[rand(0,poolStep.length-1)]:avail[rand(0,avail.length-1)];
+  route.push(pick);
+  lastPick=pick;
+ }
+ route.push(finalIdx); // Đích bắn cuối cùng sau khi dò đủ 5–15 lần
+
+ callerBusy=true;
+ $('#wheelWinner').hidden=true;
+ $('#btnWheelSpin').disabled=true;
+ setCallerExpanded(true);
+
+ const cross=$('#balloonCrosshair');
+ const statusEl=$('#balloonStatusPill');
+ if(cross){cross.hidden=false;cross.style.left='50%';cross.style.top='50%';cross.classList.remove('is-locked','is-fire');}
+ if(statusEl){statusEl.hidden=false;statusEl.textContent=`🎯 Hồng tâm đang dò tìm (${searchCount} lần)…`;}
+
+ let stepIdx=0;
+ let prevGlowingIdx=-1;
+
+ const visitNext=()=>{
+  if(!callerBusy)return;
+  if(prevGlowingIdx>=0&&callerBalloonPool[prevGlowingIdx]){
+   callerBalloonPool[prevGlowingIdx].frozen=false;
+   const prevEl=$(`#balloonSky [data-bidx="${prevGlowingIdx}"]`);
+   if(prevEl)prevEl.classList.remove('is-aim-glow');
+  }
+  const curIdx=route[stepIdx];
+  const item=callerBalloonPool[curIdx];
+  const el=$(`#balloonSky [data-bidx="${curIdx}"]`);
+  if(!item||!el)return;
+  item.frozen=true;
+  prevGlowingIdx=curIdx;
+  if(cross){
+   cross.style.left=`${item.x.toFixed(2)}%`;
+   cross.style.top=`${item.y.toFixed(2)}%`;
+   cross.classList.add('is-locked');
+  }
+  el.classList.add('is-aim-glow');
+  playWheelTick(stepIdx);
+  const isLast=(stepIdx===route.length-1);
+  if(statusEl){
+   statusEl.textContent=isLast
+    ?'🔥 Đã khóa mục tiêu — CHUẨN BỊ BẮN!'
+    :`🎯 Đang dò tìm bóng ${stepIdx+1}/${searchCount}…`;
+  }
+  // Đưa tới quả bóng nào thì bóng đó sáng lên đúng 1 giây (1000ms)
+  callerDelay(()=>{
+   if(!callerBusy)return;
+   if(!isLast){
+    stepIdx++;
+    visitNext();
+   }else{
+    if(cross)cross.classList.add('is-fire');
+    playBalloonPopFx();
+    item.popped=true;
+    item.frozen=false;
+    el.classList.remove('is-aim-glow');
+    el.classList.add('is-popped');
+    el.innerHTML=`<div class="balloon-pop-burst"><span class="bp-boom">💥</span><b>${esc(shortCallerName(item.name,15))}</b></div>`;
+    if(statusEl)statusEl.textContent=`🎉 TRÚNG ĐÍCH: ${item.name}!`;
+    playWheelWinFanfare();
+    burstConfetti();
+    callerDelay(()=>{
+     if(cross){cross.hidden=true;cross.classList.remove('is-locked','is-fire');}
+     if(statusEl)statusEl.hidden=true;
+     setCallerExpanded(false);
+     callerBusy=false;
+     $('#btnWheelSpin').disabled=false;
+     renderBalloonStage(false);
+     announceCallerWinner(item.name);
+    },1450);
+   }
+  },1000);
+ };
+ callerDelay(visitNext,220);
+}
+
+/* --- CHẾ ĐỘ 4: 🎁 CHỌN HỘP QUÀ 3D (ĐỦ 100% HS · DÒ 5–15 LẦN, SÁNG NỀN 0.5S · TỰ PHÓNG TO) --- */
+function giftSvgHtml(th, opened=false){
+ if(opened){
+  return `<svg class="gift-svg" viewBox="0 0 92 92" aria-hidden="true">
+   <ellipse cx="46" cy="83" rx="28" ry="5" fill="rgba(15,23,42,0.14)"/>
+   <g transform="translate(8,-8) rotate(-22 26 30)">
+    <rect x="13" y="20" width="60" height="15" rx="5" fill="${th.lid}" stroke="${th.dark}" stroke-width="2"/>
+    <rect x="37" y="20" width="12" height="15" fill="${th.rib}"/>
+   </g>
+   <path d="M26 34 L18 18 M46 30 L46 10 M66 34 L74 18" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+   <polygon points="46,12 49,19 56,19 50,23 52,30 46,26 40,30 42,23 36,19 43,19" fill="#fde047" stroke="#ea580c" stroke-width="1.3"/>
+   <rect x="18" y="40" width="56" height="41" rx="9" fill="${th.box}" stroke="${th.dark}" stroke-width="2.2"/>
+   <rect x="18" y="40" width="56" height="8" rx="4" fill="${th.dark}" opacity="0.22"/>
+   <circle cx="28" cy="57" r="3" fill="${th.dot}" opacity="0.75"/>
+   <circle cx="64" cy="54" r="3" fill="${th.dot}" opacity="0.75"/>
+   <circle cx="30" cy="71" r="2.8" fill="${th.dot}" opacity="0.75"/>
+   <circle cx="62" cy="70" r="2.8" fill="${th.dot}" opacity="0.75"/>
+   <rect x="40" y="40" width="12" height="41" fill="${th.rib}"/>
+  </svg>`;
+ }
+ return `<svg class="gift-svg" viewBox="0 0 92 92" aria-hidden="true">
+  <ellipse cx="46" cy="84" rx="28" ry="5" fill="rgba(15,23,42,0.14)"/>
+  <path d="M46 28 C33 9, 15 14, 22 27 C27 34, 39 31, 46 28 Z" fill="${th.bow}" stroke="${th.dark}" stroke-width="1.6"/>
+  <path d="M46 28 C59 9, 77 14, 70 27 C65 34, 53 31, 46 28 Z" fill="${th.bow}" stroke="${th.dark}" stroke-width="1.6"/>
+  <path d="M44 27 C36 17, 25 19, 28 26" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <path d="M48 27 C56 17, 67 19, 64 26" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="46" cy="27" r="6" fill="${th.rib}" stroke="${th.dark}" stroke-width="1.6"/>
+  <rect x="18" y="40" width="56" height="42" rx="9" fill="${th.box}" stroke="${th.dark}" stroke-width="2.2"/>
+  <rect x="19" y="41" width="54" height="7" fill="${th.dark}" opacity="0.22"/>
+  <circle cx="28" cy="56" r="3.2" fill="${th.dot}" opacity="0.78"/>
+  <circle cx="64" cy="55" r="3.2" fill="${th.dot}" opacity="0.78"/>
+  <circle cx="29" cy="72" r="3" fill="${th.dot}" opacity="0.78"/>
+  <circle cx="63" cy="72" r="3" fill="${th.dot}" opacity="0.78"/>
+  <rect x="13" y="26" width="66" height="16" rx="6" fill="${th.lid}" stroke="${th.dark}" stroke-width="2.2"/>
+  <rect x="17" y="29" width="22" height="4" rx="2" fill="#ffffff" opacity="0.55"/>
+  <rect x="40" y="26" width="12" height="56" fill="${th.rib}" stroke="${th.dark}" stroke-width="1.2" stroke-opacity="0.35"/>
+  <rect x="18" y="56" width="56" height="9" fill="${th.rib}" opacity="0.92"/>
+  <path d="M77 14 L79 19 L84 21 L79 23 L77 28 L75 23 L70 21 L75 19 Z" fill="#fde047" stroke="#f59e0b" stroke-width="0.9"/>
+ </svg>`;
+}
+function renderGiftStage(reshuffle=true){
+ const pane=$('#callerPaneGift');if(!pane)return;
+ if(!wheelNames.length){
+  pane.innerHTML='<div class="empty">🎁 Chưa có tên học sinh để đặt vào hộp quà. Hãy chọn lớp hoặc nhập danh sách bên phải!</div>';
+  return;
+ }
+ if(reshuffle||callerGiftPool.length!==wheelNames.length||callerGiftPool.some(g=>!wheelNames.includes(g.name))){
+  const picked=shuffleArray(wheelNames);
+  callerGiftPool=picked.map((name,i)=>({
+   name,
+   theme:GIFT_THEMES_V2[i%GIFT_THEMES_V2.length],
+   opened:false
+  }));
+ }
+ const n=callerGiftPool.length;
+ const cols=n<=8?4:n<=15?5:n<=24?6:n<=35?7:n<=48?8:9;
+ pane.innerHTML=`
+  <div class="caller-subbar">
+   <span>🎁 Đã nạp đủ <b>${n}</b> hộp quà (100% học sinh) · Dò tìm 5–15 lần (mỗi hộp sáng 0.5s) rồi mới mở quà!</span>
+   <div class="caller-subbar-btns">
+    <button type="button" class="caller-mini-pill" id="btnGiftShuffle">🔄 Trộn lại toàn bộ hộp quà</button>
+   </div>
+  </div>
+  <div class="gift-stage">
+   <div class="gift-status-bar" id="giftStatusBar" hidden>✨ Đang dò tìm hộp quà may mắn…</div>
+   <div class="gift-grid" id="giftGrid" style="--gift-cols:${cols}">
+    ${callerGiftPool.map((g,i)=>`
+     <button type="button" class="gift-box-btn ${g.opened?'is-opened':''}" data-gidx="${i}" ${g.opened?'disabled':''}>
+      ${giftSvgHtml(g.theme,g.opened)}
+      ${g.opened
+       ?`<span class="gift-reveal-name">${esc(shortCallerName(g.name,14))}</span>`
+       :`<span class="gift-num-tag">Quà #${i+1}</span>`}
+     </button>
+    `).join('')}
+   </div>
+  </div>`;
+ const shBtn=$('#btnGiftShuffle');
+ if(shBtn)shBtn.onclick=()=>{if(callerBusy)return;playSoftClick();renderGiftStage(true);};
+ pane.querySelectorAll('[data-gidx]').forEach(btn=>btn.onclick=()=>{
+  if(callerBusy)return;
+  openGiftAt(Number(btn.dataset.gidx));
+ });
+}
+function openGiftAt(idx){
+ const item=callerGiftPool[idx];
+ if(!item||item.opened)return;
+ playGiftOpenFx();
+ item.opened=true;
+ renderGiftStage(false);
+ announceCallerWinner(item.name);
+}
+function runGiftRandom(){
+ if(callerBusy)return;
+ wheelNames=getActiveWheelNames();
+ if(!wheelNames.length){showToast('Chưa có tên học sinh để mở hộp quà!','err');return;}
+ let avail=callerGiftPool.map((g,i)=>g.opened?-1:i).filter(i=>i>=0);
+ if(!avail.length){
+  renderGiftStage(true);
+  avail=callerGiftPool.map((_,i)=>i);
+ }
+ if(avail.length===1){openGiftAt(avail[0]);return;}
+
+ // Random từ 5 đến 15 lần dò tìm sau đó mới chọn mở hộp quà
+ const searchCount=rand(5,15);
+ const winIdx=avail[rand(0,avail.length-1)];
+ const seq=[];
+ let lastPick=-1;
+ for(let s=0;s<searchCount;s++){
+  const candidates=avail.filter(idx=>idx!==lastPick&&!(s===searchCount-1&&idx===winIdx));
+  const pick=candidates.length?candidates[rand(0,candidates.length-1)]:avail[rand(0,avail.length-1)];
+  seq.push(pick);
+  lastPick=pick;
+ }
+ seq.push(winIdx);
+
+ callerBusy=true;
+ $('#wheelWinner').hidden=true;
+ $('#btnWheelSpin').disabled=true;
+ setCallerExpanded(true);
+
+ const statusBar=$('#giftStatusBar');
+ if(statusBar){statusBar.hidden=false;statusBar.textContent=`✨ Đang dò tìm hộp quà (${searchCount} lần)…`;}
+
+ let stepIdx=0;
+ const highlightNext=()=>{
+  if(!callerBusy)return;
+  $$('#giftGrid .gift-box-btn').forEach(b=>b.classList.remove('is-highlight'));
+  const curIdx=seq[stepIdx];
+  const curBtn=$(`#giftGrid [data-gidx="${curIdx}"]`);
+  if(curBtn)curBtn.classList.add('is-highlight');
+  playWheelTick(stepIdx);
+  const isLast=(stepIdx===seq.length-1);
+  if(statusBar){
+   statusBar.textContent=isLast
+    ?`🎉 ĐÃ CHỌN HỘP QUÀ #${curIdx+1} — ĐANG MỞ QUÀ!`
+    :`🎁 Đang dò tìm hộp quà #${curIdx+1} (${stepIdx+1}/${searchCount})…`;
+  }
+  // Mỗi hộp quà sáng nền đúng 0.5 giây (500ms)
+  callerDelay(()=>{
+   if(!callerBusy)return;
+   if(!isLast){
+    stepIdx++;
+    highlightNext();
+   }else{
+    const item=callerGiftPool[winIdx];
+    item.opened=true;
+    playGiftOpenFx();
+    if(curBtn){
+     curBtn.classList.remove('is-highlight');
+     curBtn.classList.add('is-opened');
+     curBtn.disabled=true;
+     curBtn.innerHTML=`${giftSvgHtml(item.theme,true)}<span class="gift-reveal-name">${esc(shortCallerName(item.name,14))}</span>`;
+    }
+    if(statusBar)statusBar.textContent=`🎉 CHÚC MỪNG: ${item.name}!`;
+    playWheelWinFanfare();
+    burstConfetti();
+    callerDelay(()=>{
+     if(statusBar)statusBar.hidden=true;
+     setCallerExpanded(false);
+     callerBusy=false;
+     $('#btnWheelSpin').disabled=false;
+     renderGiftStage(false);
+     announceCallerWinner(item.name);
+    },1450);
+   }
+  },500);
+ };
+ callerDelay(highlightNext,220);
+}
+
+/* --- CHẾ ĐỘ 5: 🧸 GẮP THÚ (ĐỦ 100% HS · HÌNH CON THÚ RẢI RÁC NGẪU NHIÊN KHÔNG KHUNG THẺ · DÒ 5–15 LẦN) --- */
+function renderClawStage(reshuffle=true){
+ const pane=$('#callerPaneClaw');if(!pane)return;
+ if(!wheelNames.length){
+  pane.innerHTML='<div class="empty">🧸 Chưa có tên học sinh trong máy gắp thú. Hãy chọn lớp hoặc nhập danh sách bên phải!</div>';
+  return;
+ }
+ if(reshuffle||callerClawPool.length!==wheelNames.length||callerClawPool.some(c=>!wheelNames.includes(c.name))){
+  const picked=shuffleArray(wheelNames);
+  const animals=shuffleArray(RACE_ANIMALS);
+  const total=picked.length;
+  callerClawPool=picked.map((name,i)=>{
+   // Rải rác tự do khắp không gian hố thú, chồng lên nhau tự nhiên như máy gắp thú thật
+   const band=i%4;
+   const slotX=5+((i+0.5)/Math.max(1,total))*90;
+   const leftPct=Math.max(5,Math.min(95,slotX+(Math.random()-0.5)*28));
+   const bottomPct=Math.max(1,Math.min(62,band*15+Math.random()*18));
+   const rot=Math.round((Math.random()-0.5)*36);
+   const flip=Math.random()<0.42?-1:1;
+   const ani=animals[i%animals.length];
+   return {
+    name,
+    animal:ani,
+    leftPct,
+    bottomPct,
+    rot,
+    flip,
+    z:5+band*4+rand(0,3),
+    picked:false
+   };
+  });
+ }
+ pane.innerHTML=`
+  <div class="caller-subbar">
+   <span>🧸 Đã nạp đủ <b>${callerClawPool.length}</b> con thú (100% học sinh) rải rác tự do · Càng gắp dò 5–15 lượt rồi mới gắp!</span>
+   <div class="caller-subbar-btns">
+    <button type="button" class="caller-mini-pill" id="btnClawShuffle">🔄 Rải lại đàn thú bông</button>
+   </div>
+  </div>
+  <div class="claw-machine">
+   <div class="claw-marquee">
+    <span>⭐ MÁY GẮP THÚ VUI VẺ ⭐</span>
+    <span class="claw-status-tag" id="clawStatusTag" hidden>🕹️ Đang dò tìm thú bông…</span>
+   </div>
+   <div class="claw-window" id="clawWindow">
+    <div class="claw-rail"></div>
+    <div class="claw-rig is-open" id="clawRig" style="left:52%">
+     <div class="claw-carriage"></div>
+     <div class="claw-cable" id="clawCable" style="height:28px"></div>
+     <div class="claw-head">
+      <svg viewBox="0 0 66 48" aria-hidden="true">
+       <circle cx="33" cy="8" r="7.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+       <path class="claw-arm-l" d="M28 11 L12 24 L20 42" fill="none" stroke="#475569" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+       <path class="claw-arm-r" d="M38 11 L54 24 L46 42" fill="none" stroke="#475569" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="claw-held-toy" id="clawHeldToy" hidden></div>
+     </div>
+    </div>
+    <div class="claw-chute"><span style="font-size:24px">🎁</span><span>Ô NHẬN<br>QUÀ</span></div>
+    <div class="claw-pit-pile" id="clawPit">
+     ${callerClawPool.map((c,i)=>`
+      <button type="button" class="claw-plush-pile ${c.picked?'is-picked':''}" data-cidx="${i}" ${c.picked?'disabled':''}
+       style="left:${c.leftPct.toFixed(1)}%;bottom:${c.bottomPct.toFixed(1)}%;z-index:${c.z};--plush-rot:${c.rot}deg;--plush-flip:${c.flip}"
+       title="Gắp ${esc(c.name)} (${esc(c.animal.name)})">
+       <span class="claw-plush-svg">${raceAnimalSvgHtml(c.animal.id)}</span>
+       <span class="claw-plush-name" style="background:${c.animal.color}">${esc(shortCallerName(c.name,10))}</span>
+      </button>
+     `).join('')}
+    </div>
+   </div>
+  </div>`;
+ const shBtn=$('#btnClawShuffle');
+ if(shBtn)shBtn.onclick=()=>{if(callerBusy)return;playSoftClick();renderClawStage(true);};
+ pane.querySelectorAll('[data-cidx]').forEach(btn=>btn.onclick=()=>{
+  if(callerBusy)return;
+  runClawGrab(Number(btn.dataset.cidx));
+ });
+}
+function runClawGrab(forcedIdx=null){
+ if(callerBusy)return;
+ wheelNames=getActiveWheelNames();
+ if(!wheelNames.length){showToast('Chưa có tên học sinh trong máy gắp thú!','err');return;}
+ let avail=callerClawPool.map((c,i)=>c.picked?-1:i).filter(i=>i>=0);
+ if(!avail.length){
+  renderClawStage(true);
+  avail=callerClawPool.map((_,i)=>i);
+ }
+ const targetIdx=(forcedIdx!==null&&avail.includes(forcedIdx))
+  ?forcedIdx
+  :avail[rand(0,avail.length-1)];
+ const targetItem=callerClawPool[targetIdx];
+ if(!targetItem)return;
+
+ callerBusy=true;
+ $('#wheelWinner').hidden=true;
+ $('#btnWheelSpin').disabled=true;
+ setCallerExpanded(true);
+
+ callerDelay(()=>{
+  if(!callerBusy)return;
+  const winEl=$('#clawWindow'), rig=$('#clawRig'), cable=$('#clawCable'), held=$('#clawHeldToy');
+  const statusTag=$('#clawStatusTag');
+  const plushBtn=$(`#clawPit [data-cidx="${targetIdx}"]`);
+  if(!winEl||!rig||!cable||!plushBtn){
+   setCallerExpanded(false);
+   callerBusy=false;
+   $('#btnWheelSpin').disabled=false;
+   announceCallerWinner(targetItem.name);
+   return;
+  }
+  const winRect=winEl.getBoundingClientRect();
+  const pRect=plushBtn.getBoundingClientRect();
+  const minX=124;
+  const maxX=Math.max(minX+80,winRect.width-40);
+  const targetX=Math.max(minX,Math.min(maxX,pRect.left-winRect.left+pRect.width/2));
+  const chuteX=54;
+  const dropHeight=Math.max(96,(pRect.top-winRect.top)-42);
+
+  rig.classList.remove('is-closed');
+  rig.classList.add('is-open');
+  if(held){held.hidden=true;held.classList.remove('is-dropping');held.innerHTML='';}
+  if(statusTag){statusTag.hidden=false;statusTag.textContent='🕹️ Càng gắp đang dò tìm mục tiêu…';}
+
+  // Random từ 5 đến 15 lần dò tìm qua lại sau đó mới chốt gắp
+  const sweeps=rand(5,15);
+  const waypoints=[];
+  for(let s=0;s<sweeps;s++){
+   const goRight=(s%2===0);
+   const frac=goRight?(0.56+Math.random()*0.40):(0.04+Math.random()*0.40);
+   waypoints.push(minX+(maxX-minX)*frac);
+  }
+  waypoints.push(targetX);
+
+  let elapsed=0;
+  const moveStepMs=430;
+  waypoints.forEach((wx,idx)=>{
+   callerDelay(()=>{
+    if(!callerBusy)return;
+    rig.style.left=`${wx.toFixed(1)}px`;
+    playClawMoveFx(idx);
+    if(statusTag){
+     statusTag.textContent=idx<sweeps
+      ?`🕹️ Đang dò tìm thú bông (${idx+1}/${sweeps})…`
+      :'🎯 Đã chốt mục tiêu — Hạ càng gắp!';
+    }
+   },elapsed);
+   elapsed+=moveStepMs;
+  });
+
+  callerDelay(()=>{
+   if(!callerBusy)return;
+   playClawMoveFx(3);
+   cable.style.height=`${dropHeight.toFixed(0)}px`;
+  },elapsed+120);
+
+  callerDelay(()=>{
+   if(!callerBusy)return;
+   rig.classList.remove('is-open');
+   rig.classList.add('is-closed');
+   playTone(640,0.09,'triangle',0.11,0);
+   plushBtn.classList.add('is-picked');
+   targetItem.picked=true;
+   if(held){
+    held.innerHTML=`<div class="claw-held-svg">${raceAnimalSvgHtml(targetItem.animal.id)}</div><span style="background:#fef08a;border:1.5px solid #f59e0b;color:#7c2d12;font-size:12px;font-weight:800;padding:2px 8px;border-radius:999px;white-space:nowrap">${esc(shortCallerName(targetItem.name,13))}</span>`;
+    held.hidden=false;
+   }
+   if(statusTag)statusTag.textContent=`✨ Đã gắp trúng ${targetItem.animal.name}!`;
+  },elapsed+840);
+
+  callerDelay(()=>{
+   if(!callerBusy)return;
+   playClawMoveFx(1);
+   cable.style.height='28px';
+  },elapsed+1180);
+
+  callerDelay(()=>{
+   if(!callerBusy)return;
+   playClawMoveFx(2);
+   rig.style.left=`${chuteX}px`;
+  },elapsed+1920);
+
+  callerDelay(()=>{
+   if(!callerBusy)return;
+   rig.classList.remove('is-closed');
+   rig.classList.add('is-open');
+   if(held)held.classList.add('is-dropping');
+   playGiftOpenFx();
+   playWheelWinFanfare();
+   burstConfetti();
+   if(statusTag)statusTag.textContent=`🎉 CHÚC MỪNG: ${targetItem.name}!`;
+  },elapsed+2560);
+
+  callerDelay(()=>{
+   if(held){held.hidden=true;held.classList.remove('is-dropping');}
+   if(statusTag)statusTag.hidden=true;
+   setCallerExpanded(false);
+   callerBusy=false;
+   $('#btnWheelSpin').disabled=false;
+   announceCallerWinner(targetItem.name);
+  },elapsed+3680);
+ },180);
+}
+
 async function openWheelModal(){
  if(currentUser?.role==='student')return;
+ stopQuestionSpeech();
+ clearCallerAnimations();
  const ov=$('#wheelOverlay');
  const sb=$('#slideBack');
  if(ov){
@@ -13061,11 +15615,11 @@ async function openWheelModal(){
  const assignBtn=$('#btnAssignCaller');
  if(assignBtn){
   const slideShowing=!!(sb&&sb.classList.contains('show'));
-  assignBtn.textContent=slideShowing?'✅ Xong · Về màn chiếu':'✅ Xong · Đóng vòng quay';
+  assignBtn.textContent=slideShowing?'✅ Xong · Về màn chiếu':'✅ Xong · Đóng';
  }
  $('#wheelWinner').hidden=true;
+ updateCallerModeUI();
  renderWheelGroupBar();
- // Luôn tải danh sách học sinh mới nhất của GV/Admin để có ngay các tài khoản vừa cấp
  if(currentUser?.role==='teacher'){
   await loadTeacherStudents(true,true);
  }else if(currentUser?.role==='admin'){
@@ -13085,7 +15639,6 @@ async function openWheelModal(){
  opts+='<option value="__CUSTOM__">✏️ Tự nhập / Chỉnh danh sách ngoài</option>';
  sel.innerHTML=opts;
 
- // Tự động ưu tiên chọn lớp thật của GV (KHÔNG bao giờ mắc kẹt ở __CUSTOM__ khi GV đã có học sinh)
  if(wheelSelectedClass&&wheelSelectedClass!=='__CUSTOM__'&&[...sel.options].some(o=>o.value===wheelSelectedClass)){
   sel.value=wheelSelectedClass;
  }else if(classes.length){
@@ -13110,14 +15663,18 @@ function applyWheelClassSelection(){
  }else if(srcList.length===0&&!$('#wheelNamesInput').value.trim()){
   $('#wheelNamesInput').value='';
  }
- wheelNames=getActiveWheelNames();
- drawWheelSvg(wheelNames);
+ renderActiveCallerMode(true);
 }
 function spinWheelNow(){
- if(wheelSpinning)return;
+ if(callerMode==='race'){runAnimalRace();return;}
+ if(callerMode==='balloon'){runBalloonShot(null);return;}
+ if(callerMode==='gift'){runGiftRandom();return;}
+ if(callerMode==='claw'){runClawGrab(null);return;}
+ if(wheelSpinning||callerBusy)return;
  wheelNames=getActiveWheelNames();
  if(!wheelNames.length){showToast('Chưa có tên học sinh để quay! Hãy cấp tài khoản lớp hoặc nhập tên vào ô danh sách.','err');return;}
  wheelSpinning=true;
+ callerBusy=true;
  $('#wheelWinner').hidden=true;
  $('#btnWheelSpin').disabled=true;
  drawWheelSvg(wheelNames);
@@ -13137,23 +15694,17 @@ function spinWheelNow(){
   requestAnimationFrame(()=>{svgEl.style.transform=`rotate(${wheelAngle}deg)`;});
  }
  const ticks=[70,150,240,340,450,580,730,900,1100,1320,1580,1880,2220,2600,3050,3420];
- ticks.forEach((ms,idx)=>setTimeout(()=>{if(wheelSpinning)playWheelTick(idx);},ms));
+ ticks.forEach((ms,idx)=>callerDelay(()=>{if(wheelSpinning)playWheelTick(idx);},ms));
 
- setTimeout(()=>{
+ callerDelay(()=>{
   wheelSpinning=false;
+  callerBusy=false;
   $('#btnWheelSpin').disabled=false;
-  wheelLastWinner=wheelNames[winIdx];
-  if($('#wheelNoRepeat').checked)wheelCalled.add(wheelLastWinner);
-  addCallerToSlide(wheelLastWinner);
-  $('#wheelWinnerName').textContent=wheelLastWinner;
-  $('#wheelWinner').hidden=false;
-  playWheelWinFanfare();
-  burstConfetti();
-  const _wSrcCnt=getWheelStudentSource().length;$('#wheelCalledNote').innerHTML=(_wSrcCnt>0?`Đã đồng bộ ${_wSrcCnt} học sinh từ danh sách lớp.<br>`:'')+`Đã gọi ${wheelCalled.size} bạn trong tiết này.`;
+  announceCallerWinner(wheelNames[winIdx]);
  },3700);
 }
 function quickPickMultipleCallers(count){
- if(wheelSpinning)return;
+ if(wheelSpinning||callerBusy)return;
  const pool=getActiveWheelNames();
  if(!pool.length){showToast('Chưa có danh sách tên học sinh!','err');return;}
  const picked=shuffleArray(pool).slice(0,Math.min(count,pool.length));
@@ -13163,9 +15714,9 @@ function quickPickMultipleCallers(count){
  });
  playWheelWinFanfare();
  burstConfetti();
- drawWheelSvg(getActiveWheelNames());
  $('#wheelWinnerName').textContent=picked.join(' · ');
  $('#wheelWinner').hidden=false;
+ renderActiveCallerMode(true);
  showToast(`Đã gọi nhanh ${picked.length} học sinh làm cùng bài!`);
 }
 function setupSlideExtras(){
@@ -13191,11 +15742,22 @@ function setupSlideExtras(){
    $('#wheelOverlay').classList.remove('show');
   }
  });
- $('#wheelClose').onclick=()=>$('#wheelOverlay').classList.remove('show');
- $('#wheelOverlay').addEventListener('click',e=>{if(e.target===$('#wheelOverlay'))$('#wheelOverlay').classList.remove('show');});
+ const closeWheel=()=>{
+ const ov=$('#wheelOverlay');
+ if(ov&&ov.classList.contains('is-caller-expanded')){
+  clearCallerAnimations();
+  renderActiveCallerMode(false);
+  return;
+ }
+ clearCallerAnimations();
+ ov.classList.remove('show');
+};
+ $('#wheelClose').onclick=closeWheel;
+ $('#wheelOverlay').addEventListener('click',e=>{if(e.target===$('#wheelOverlay'))closeWheel();});
+ $$('#callerModeTabs .caller-mode-tab').forEach(b=>b.onclick=()=>{playSoftClick();setCallerMode(b.dataset.cmode);});
  $('#wheelClassSelect').onchange=applyWheelClassSelection;
- $('#btnWheelApply').onclick=()=>{wheelNames=getActiveWheelNames();drawWheelSvg(wheelNames);showToast(`Đã cập nhật ${wheelNames.length} bạn vào vòng quay!`);};
- $('#btnWheelResetCalled').onclick=()=>{wheelCalled.clear();wheelNames=getActiveWheelNames();drawWheelSvg(wheelNames);showToast('Đã đặt lại danh sách, có thể gọi lại tất cả học sinh!');};
+ $('#btnWheelApply').onclick=()=>{renderActiveCallerMode(true);showToast(`Đã cập nhật ${wheelNames.length} bạn vào trò chơi gọi tên!`);};
+ $('#btnWheelResetCalled').onclick=()=>{wheelCalled.clear();renderActiveCallerMode(true);showToast('Đã đặt lại danh sách, có thể gọi lại tất cả học sinh!');};
  $('#btnWheelClearGroup').onclick=()=>{slideCallers=[];renderWheelGroupBar();updateSlideHeaderWidgetsOnly();showToast('Đã xóa danh sách học sinh trên màn chiếu.');};
  $('#btnWheelSpin').onclick=spinWheelNow;
  $('#btnAddAndSpinMore').onclick=spinWheelNow;
@@ -13884,7 +16446,8 @@ function renderStudentHwQuestions(){
   const topLabel=isMatrix?(secType==='essay'?`BÀI ${localNum}${q.isIQ?' [TOÁN IQ]':''}`:`CÂU ${localNum}${q.isIQ?' [TOÁN IQ]':''}`):`CÂU ${i+1}/${qs.length}`;
   const ptBadge=Number(q.points)>0?`<span class="badge">${numfmt(q.points)} điểm</span>`:'<span class="badge">Bài tập giao</span>';
   const srcRow=q.source?`<div class="mt-q-src-row"><span class="mt-src-pill">📖 ${esc(q.source)}</span>${q.strandLabel?`<span class="mt-strand-pill">${esc(q.strandLabel)}</span>`:''}</div>`:'';
-  return `<article class="qcard" data-hw-card="${i}"><div class="qtop"><small>${topLabel}</small>${ptBadge}</div>${srcRow}<div class="qtext">${fmtPromptHtml(q.prompt)}</div>${vis}${ui}${fb}</article>`;
+  const hwG=Number(a?.grade||q.grade||1);
+  return `<article class="qcard" data-hw-card="${i}"><div class="qtop"><small>${topLabel}</small>${ptBadge}</div>${srcRow}<div class="qtext ${shouldShowSpeakForGrade(hwG)?'qtext-with-speak':''}">${renderSpeakablePromptHtml(hwG,q.prompt,true)}</div>${vis}${ui}${fb}</article>`;
  };
 
  if(isMatrix){
@@ -14033,9 +16596,10 @@ function setupHomeworkModule(){
   assignedPageFilter=b.dataset.asgFlt||'all';
   renderAssignedPage();
  });
- $('#hwDoClose').onclick=()=>$('#hwDoOverlay').classList.remove('show');
- $('#hwDoCancel').onclick=()=>$('#hwDoOverlay').classList.remove('show');
- $('#hwDoOverlay').addEventListener('click',e=>{if(e.target===$('#hwDoOverlay'))$('#hwDoOverlay').classList.remove('show');});
+ const closeHwDo=()=>{stopQuestionSpeech();$('#hwDoOverlay').classList.remove('show');};
+ $('#hwDoClose').onclick=closeHwDo;
+ $('#hwDoCancel').onclick=closeHwDo;
+ $('#hwDoOverlay').addEventListener('click',e=>{if(e.target===$('#hwDoOverlay'))closeHwDo();});
  $('#hwDoSubmit').onclick=submitStudentHomework;
  $('#hrClose').onclick=()=>$('#hwReviewOverlay').classList.remove('show');
  $('#hrCancel').onclick=()=>$('#hwReviewOverlay').classList.remove('show');
@@ -15655,7 +18219,7 @@ function renderWrongBook(){
     </div>
     <small class="muted">Lần trước điền: <b>${item.lastUser?esc(item.lastUser):'(trống)'}</b></small>
    </div>
-   <div class="qtext" style="margin:6px 0">${esc(item.prompt)}</div>
+   <div class="qtext ${shouldShowSpeakForGrade(item.grade)?'qtext-with-speak':''}" style="margin:6px 0">${renderSpeakablePromptHtml(item.grade,item.prompt,false)}</div>
    ${vis}
    ${retryUi}
    <div class="wb-fb" data-wb-fb="${esc(item.id)}"></div>
@@ -15731,7 +18295,7 @@ function renderWrongDrillStep(){
    <button type="button" class="btn soft top-mini-btn" id="wbdExit">✕ Thoát chế độ tập trung</button>
   </div>
   <div class="small muted" style="margin-bottom:6px">${esc(item.sourceLabel)}</div>
-  <div class="qtext" style="font-size:clamp(19px,1.7vw,25px)">${esc(item.prompt)}</div>
+  <div class="qtext ${shouldShowSpeakForGrade(item.grade)?'qtext-with-speak':''}" style="font-size:clamp(19px,1.7vw,25px)">${renderSpeakablePromptHtml(item.grade,item.prompt,false)}</div>
   ${vis}${ui}
   <div id="wbdFb"></div>
  </div>`;
@@ -16534,6 +19098,16 @@ function setupV17Features(){
 
 init();
 })();
+</script>
+<script src="https://cdn.responsivevoice.org/sdk/latest/responsivevoice.js"></script>
+<script>
+try {
+  if (window.responsiveVoice && typeof window.responsiveVoice.init === 'function') {
+    window.responsiveVoice.init({
+      "apiKey": "6D6QBj74"
+    });
+  }
+} catch (e) {}
 </script>
 </body>
 </html>
