@@ -6878,6 +6878,129 @@ html.force-desktop-view .view-mode-btn {
  }
 }
 
+
+/* ===== CẬP NHẬT V42: ADMIN CHỦ ĐỘNG BẬT/TẮT KHÓA DÙNG THỬ ===== */
+.trial-policy-panel {
+ margin-bottom: 16px!important;
+ border: 2px solid #86efac!important;
+ background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 58%, #eff6ff 100%)!important;
+}
+.trial-policy-panel.is-locked {
+ border-color: #fda4af!important;
+ background: linear-gradient(135deg, #ffffff 0%, #fff1f2 58%, #fff7ed 100%)!important;
+}
+.tp-row {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 16px;
+ flex-wrap: wrap;
+}
+.tp-info {
+ flex: 1 1 360px;
+ min-width: 0;
+}
+.tp-head {
+ display: flex;
+ align-items: center;
+ gap: 10px;
+ flex-wrap: wrap;
+}
+.tp-pill {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ padding: 4px 12px;
+ border-radius: 999px;
+ font-size: 12.5px;
+ font-weight: 800;
+ background: #dcfce7;
+ color: #15803d;
+ border: 1.5px solid #86efac;
+ white-space: nowrap;
+}
+.trial-policy-panel.is-locked .tp-pill {
+ background: #fee2e2;
+ color: #b91c1c;
+ border-color: #fda4af;
+}
+.tp-switch-wrap {
+ position: relative;
+ display: inline-flex;
+ align-items: center;
+ gap: 11px;
+ padding: 10px 16px;
+ border-radius: 15px;
+ background: #ffffff;
+ border: 2px solid #cbd8ff;
+ cursor: pointer;
+ user-select: none;
+ font-size: 14.5px;
+ font-weight: 800;
+ color: #1b348c;
+ box-shadow: 0 4px 12px rgba(34, 66, 158, 0.08);
+ transition: border-color .15s, background-color .15s;
+}
+.tp-switch-wrap:hover {
+ border-color: #608cff;
+ background: #f8fbff;
+}
+.trial-policy-panel.is-locked .tp-switch-wrap {
+ border-color: #fda4af;
+ color: #9f1239;
+}
+.tp-switch-wrap input {
+ position: absolute;
+ opacity: 0;
+ width: 1px;
+ height: 1px;
+ pointer-events: none;
+}
+.tp-slider {
+ position: relative;
+ width: 50px;
+ height: 27px;
+ border-radius: 999px;
+ background: #cbd5e1;
+ transition: background .2s ease;
+ flex: 0 0 50px;
+}
+.tp-slider::after {
+ content: "";
+ position: absolute;
+ left: 3px;
+ top: 3px;
+ width: 21px;
+ height: 21px;
+ border-radius: 50%;
+ background: #ffffff;
+ box-shadow: 0 2px 5px rgba(15, 23, 42, .25);
+ transition: transform .2s ease;
+}
+.tp-switch-wrap input:checked + .tp-slider {
+ background: #dc2626;
+}
+.tp-switch-wrap input:checked + .tp-slider::after {
+ transform: translateX(23px);
+}
+.trial-top-pill.is-unlimited {
+ width: auto!important;
+ min-width: 0!important;
+ max-width: none!important;
+ flex: 0 0 auto!important;
+ background: linear-gradient(90deg, #dcfce7, #e0f2fe)!important;
+ border-color: #34d399!important;
+ color: #065f46!important;
+}
+@media (max-width: 780px) {
+ .tp-switch-wrap {
+  width: 100%;
+  justify-content: space-between;
+  padding: 9px 12px;
+  font-size: 13.5px;
+ }
+}
+
 </style>
 </head>
 <body>
@@ -6899,7 +7022,7 @@ html.force-desktop-view .view-mode-btn {
   </nav></div>
 </aside>
 <main class="main">
-  <header class="top"><div class="top-left"><button type="button" class="btn light back-nav-btn" id="btnBackPage" title="Quay lại trang trước (Alt + ←)" hidden>← Quay lại</button><div class="crumb" id="crumb">Trang chủ / Tổng quan</div></div><div class="topright"><button type="button" class="btn light top-mini-btn view-mode-btn" id="btnViewModeToggle" title="Chuyển giữa Giao diện di động và Giao diện Máy tính" hidden>🖥️ Giao diện Máy tính</button><button type="button" class="btn light top-mini-btn" id="btnGlobalSound" title="Bật / Tắt âm thanh hiệu ứng">🔊</button><span class="visit-counter-pill" id="visitCounterPill" title="Tổng số lượt truy cập ứng dụng Toán Ơi !"><span class="vc-lbl">Lượt truy cập:</span> <b id="visitCounterVal">…</b></span><span class="trial-top-pill" id="trialTopPill" hidden>⏳ Dùng thử: <b id="trialTopTimer">10:00</b> <button type="button" id="btnTrialToLogin">🔑 Đăng nhập</button></span><span class="user-chip" id="userChip" hidden><span class="user-role-tag" id="userRoleTag">USER</span><span id="userNameText">Chưa đăng nhập</span></span><button type="button" class="btn light top-mini-btn" id="btnChangePass" hidden>🔑 Đổi MK</button><button type="button" class="btn redbtn top-mini-btn" id="btnLogout" hidden>🚪 Đăng xuất</button><select id="globalGrade" aria-label="Lớp đang chọn" tabindex="-1"><option value="1">Lớp 1</option><option value="2">Lớp 2</option><option value="3">Lớp 3</option><option value="4">Lớp 4</option><option value="5">Lớp 5</option></select></div></header>
+  <header class="top"><div class="top-left"><button type="button" class="btn light back-nav-btn" id="btnBackPage" title="Quay lại trang trước (Alt + ←)" hidden>← Quay lại</button><div class="crumb" id="crumb">Trang chủ / Tổng quan</div></div><div class="topright"><button type="button" class="btn light top-mini-btn view-mode-btn" id="btnViewModeToggle" title="Chuyển giữa Giao diện di động và Giao diện Máy tính" hidden>🖥️ Giao diện Máy tính</button><button type="button" class="btn light top-mini-btn" id="btnGlobalSound" title="Bật / Tắt âm thanh hiệu ứng">🔊</button><span class="visit-counter-pill" id="visitCounterPill" title="Tổng số lượt truy cập ứng dụng Toán Ơi !"><span class="vc-lbl">Lượt truy cập:</span> <b id="visitCounterVal">…</b></span><span class="trial-top-pill" id="trialTopPill" hidden><span id="trialTopLabel">⏳ Dùng thử:</span> <b id="trialTopTimer">10:00</b> <button type="button" id="btnTrialToLogin">🔑 Đăng nhập</button></span><span class="user-chip" id="userChip" hidden><span class="user-role-tag" id="userRoleTag">USER</span><span id="userNameText">Chưa đăng nhập</span></span><button type="button" class="btn light top-mini-btn" id="btnChangePass" hidden>🔑 Đổi MK</button><button type="button" class="btn redbtn top-mini-btn" id="btnLogout" hidden>🚪 Đăng xuất</button><select id="globalGrade" aria-label="Lớp đang chọn" tabindex="-1"><option value="1">Lớp 1</option><option value="2">Lớp 2</option><option value="3">Lớp 3</option><option value="4">Lớp 4</option><option value="5">Lớp 5</option></select></div></header>
   <section class="page active" id="page-home">
     <div class="hero"><div><div class="kicker">Ứng dụng học Toán Tiểu học lớp 1–5</div><h1>Toán Ơi ! – Học chắc từng bài, luyện tập thông minh</h1><p>345 bài học được sắp xếp khoa học theo lớp, tập và chủ đề; tự động sinh câu hỏi theo từng kỹ năng, kết hợp hình minh họa trực quan, trò chơi tương tác, trình chiếu toàn màn hình và phiếu bài tập in A4.</p></div><div class="hero-stamp"><b>345</b><span>BÀI HỌC ĐƯỢC LẬP DANH MỤC</span></div></div>
     <div class="stats"><div class="stat"><div class="si">📚</div><div><strong id="statLessons">345</strong><small>Bài học trong hệ thống</small></div></div><div class="stat"><div class="si">✅</div><div><strong id="statDone">0</strong><small>Bài đã luyện tập</small></div></div><div class="stat"><div class="si">🎯</div><div><strong id="statAccuracy">—</strong><small>Độ chính xác chung</small></div></div><div class="stat"><div class="si">⭐</div><div><strong id="statMastered">0</strong><small>Bài đạt mức vững</small></div></div></div>
@@ -7702,6 +7825,23 @@ html.force-desktop-view .view-mode-btn {
       <div class="stat"><div class="si">👨‍🎓</div><div><strong id="aStatStudents">0</strong><small>Tổng học sinh toàn hệ thống</small></div></div>
       <div class="stat"><div class="si">✅</div><div><strong id="aStatActiveStudents">0</strong><small>Học sinh đã có bài luyện</small></div></div>
       <div class="stat"><div class="si">☁️</div><div><strong id="aStatMode">Local</strong><small>Chế độ đồng bộ dữ liệu</small></div></div>
+    </div>
+
+        <div class="panel trial-policy-panel" id="adminTrialPolicyBox">
+      <div class="tp-row">
+        <div class="tp-info">
+          <div class="tp-head">
+            <h3>🎛️ Quản lý chế độ Dùng thử (Khách trải nghiệm)</h3>
+            <span class="tp-pill" id="adminTrialStatusPill">🔓 Đang MỞ tự do (Không giới hạn)</span>
+          </div>
+          <p class="sub" id="adminTrialStatusDesc" style="margin:5px 0 0">Chưa bật khóa: Khách dùng thử được <b>trải nghiệm không giới hạn thời gian, tạo đề, thi đấu trường</b> và mở đầy đủ bài học.</p>
+        </div>
+        <label class="tp-switch-wrap" for="chkAdminTrialLock">
+          <input type="checkbox" id="chkAdminTrialLock">
+          <span class="tp-slider" aria-hidden="true"></span>
+          <span class="tp-switch-txt">🔒 Chủ động khóa dùng thử</span>
+        </label>
+      </div>
     </div>
 
     <div class="subtabs" id="adminSubtabs">
@@ -8521,14 +8661,14 @@ function startMixedGame(l,reviewItems=null){
  const baseDiff=l.grade<=2?'easy':'medium';
  let turns=[];
  if(reviewItems&&reviewItems.length){
-  const list=currentUser?.isTrial?reviewItems.slice(0,trialLeft):reviewItems;
+  const list=(currentUser?.isTrial&&isTrialLockActive())?reviewItems.slice(0,trialLeft):reviewItems;
   turns=list.map((item)=>{
    const q=item.question;
    if(item.type==='match')return {type:'match',pairs:[q],rightOrder:[0],matched:[],leftSelected:null,matchMessage:'Chọn câu hỏi bên trái rồi nối với kết quả phù hợp bên phải.',locked:false};
    if(item.type==='choice')return {type:'choice',question:q,options:q.options||gameOptions(q),locked:false,result:null};
    return {type:'fill',question:q,locked:false,result:null};
   });
- }else if(currentUser?.isTrial){
+ }else if(currentUser?.isTrial&&isTrialLockActive()){
   // Chế độ dùng thử: giới hạn tối đa 10 câu (ý trả lời) ở mỗi bài học
   let budget=trialLeft;
   const spec=[];
@@ -10760,7 +10900,8 @@ async function applyUserSession(user, isFreshLogin=false){
   nameEl.textContent=user.fullName+(user.school?` · ${user.school}`:'');
  }else if(user.isTrial){
   tag.textContent='DÙNG THỬ';tag.className='user-role-tag role-student';
-  nameEl.textContent='Khách trải nghiệm (10 phút)';
+  nameEl.textContent=isTrialLockActive()?'Khách trải nghiệm (10 phút)':'Khách trải nghiệm (Không giới hạn)';
+  syncActiveGuestTrialBar();
  }else{
   tag.textContent='HỌC SINH';tag.className='user-role-tag role-student';
   nameEl.textContent=user.fullName+(user.className?` · Lớp ${user.className}`:` · Khối ${user.grade}`);
@@ -11164,7 +11305,11 @@ async function loadAdminDashboard(silent=false,force=false){
  if(!currentUser||currentUser.role!=='admin')return;
  if(!force&&silent&&adminTeachersCache.length&&Date.now()-_lastAdminFetch<CLOUD_CACHE_TTL){renderAdminDashboard();return;}
  try{
-  const [gvObj,stuRoot]=await Promise.all([dbGet('teachers'),dbGet('students')]);
+  const [gvObj,stuRoot,cfgObj]=await Promise.all([dbGet('teachers'),dbGet('students'),dbGet('settings')]);
+  if(cfgObj&&typeof cfgObj==='object'&&typeof cfgObj.trialLockEnabled==='boolean'){
+   saveLocalTrialPolicy(cfgObj.trialLockEnabled);
+  }
+  renderAdminTrialPolicyUI();
   _lastAdminFetch=Date.now();
   adminTeachersCache=gvObj&&typeof gvObj==='object'?Object.values(gvObj):[];
   adminTeachersCache.sort((a,b)=>(a.fullName||'').localeCompare(b.fullName||'','vi'));
@@ -13497,6 +13642,9 @@ function startLiveSyncTimers(){
   if(currentUser.role==='student'&&!currentUser.isTrial){
    loadStudentHomeworks(true,true);
   }
+  if(currentUser.isTrial){
+   syncTrialPolicyFromCloud().catch(()=>{});
+  }
   if((currentPageId==='home'||(currentPageId==='practice'&&$('#ptab-arena')?.classList.contains('active')))&&!arenaRunning){
    loadClassLeaderboard(true,true);
   }
@@ -15608,7 +15756,7 @@ function renderWrongDrillStep(){
  if($('#wbdInput')){$('#wbdInput').focus();$('#wbdInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();handleAns(e.target.value);}});}
 }
 
-// --- D. CHẾ ĐỘ "TRẢI NGHIỆM THỬ NHANH" 10 PHÚT · GIỚI HẠN DÙNG THỬ & KHÓA IP 120 PHÚT ---
+// --- D. CHẾ ĐỘ "TRẢI NGHIỆM THỬ NHANH" · ADMIN CHỦ ĐỘNG BẬT/TẮT KHÓA DÙNG THỬ ---
 let guestTrialInterval=null, trialLockUiInterval=null;
 const TRIAL_DURATION_MS=10*60*1000;
 const TRIAL_LOCK_MS=120*60*1000;
@@ -15618,8 +15766,129 @@ const TRIAL_MAX_GAME_PER_LESSON=10;
 const TRIAL_MAX_ARENA_PER_MODE=2;
 const TRIAL_EXPIRED_MSG='⏳ Phiên trải nghiệm thử 10 phút đã kết thúc. Vui lòng đăng nhập tài khoản để tiếp tục sử dụng đầy đủ chức năng hoặc quay lại sau 120 phút !';
 const TRIAL_LS_KEY='toanoi_trial_guard_v33';
+const TRIAL_POLICY_LS_KEY='toanoi_trial_policy_v42';
 let _cachedVisitorIp='', _cachedVisitorIpKey='';
 let _trialStateCache={ip:'',ipKey:'',activeUntil:0,lockUntil:0,genUsed:0,slideUsed:0,gameByLesson:{},arenaByMode:{}};
+let _trialPolicyCache={lockEnabled:false,updatedAt:''};
+try{
+ const savedPol=JSON.parse(localStorage.getItem(TRIAL_POLICY_LS_KEY)||'null');
+ if(savedPol&&typeof savedPol==='object'&&typeof savedPol.lockEnabled==='boolean'){
+  _trialPolicyCache.lockEnabled=savedPol.lockEnabled;
+  _trialPolicyCache.updatedAt=String(savedPol.updatedAt||'');
+ }
+}catch(e){}
+
+function isTrialLockActive(){
+ return !!_trialPolicyCache.lockEnabled;
+}
+
+function saveLocalTrialPolicy(lockEnabled){
+ _trialPolicyCache={lockEnabled:!!lockEnabled,updatedAt:new Date().toISOString()};
+ try{localStorage.setItem(TRIAL_POLICY_LS_KEY,JSON.stringify(_trialPolicyCache));}catch(e){}
+}
+
+function renderAdminTrialPolicyUI(){
+ const box=$('#adminTrialPolicyBox'), chk=$('#chkAdminTrialLock'), pill=$('#adminTrialStatusPill'), desc=$('#adminTrialStatusDesc');
+ const locked=isTrialLockActive();
+ if(chk)chk.checked=locked;
+ if(box)box.classList.toggle('is-locked',locked);
+ if(pill){
+  pill.textContent=locked?'🔒 Đang KHÓA dùng thử (Chế độ v41)':'🔓 Đang MỞ tự do (Không giới hạn)';
+ }
+ if(desc){
+  desc.innerHTML=locked
+   ?'Đang bật khóa dùng thử (hoạt động như <b>v41</b>): giới hạn 10 phút, khóa IP 120 phút, tối đa 3 lượt tạo đề, 10 câu trình chiếu, 10 câu trò chơi/bài, 2 lượt/chế độ đấu trường và mở 3 bài đầu mỗi tập.'
+   :'Chưa bật khóa: Khách dùng thử được <b>trải nghiệm không giới hạn thời gian, tạo đề, thi đấu trường</b> và mở đầy đủ bài học, trình chiếu, trò chơi.';
+ }
+}
+
+function startActiveTrialCountdown(){
+ stopGuestTrialTimer();
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive())return;
+ const updateTick=()=>{
+  if(!currentUser||!currentUser.isTrial||!isTrialLockActive()){stopGuestTrialTimer();return;}
+  const remSec=Math.max(0,Math.ceil((currentUser.trialExpiresAt-Date.now())/1000));
+  const el=$('#trialTopTimer');
+  if(el)el.textContent=formatSec(remSec);
+  if(remSec<=0){
+   stopGuestTrialTimer();
+   playTimerAlarm();
+   const lockUntil=Date.now()+TRIAL_LOCK_MS;
+   saveTrialStateBoth({
+    ip:_cachedVisitorIp||_trialStateCache.ip||'',
+    ipKey:_cachedVisitorIpKey||_trialStateCache.ipKey||getDeviceFallbackKey(),
+    activeUntil:0,
+    lockUntil,
+    genUsed:TRIAL_MAX_GEN,
+    slideUsed:TRIAL_MAX_SLIDES,
+    gameByLesson:currentUser.trialGameByLesson||{},
+    arenaByMode:currentUser.trialArenaByMode||{}
+   });
+   exitTrialToLogin(TRIAL_EXPIRED_MSG);
+  }
+ };
+ updateTick();
+ guestTrialInterval=setInterval(updateTick,1000);
+}
+
+function syncActiveGuestTrialBar(){
+ const pill=$('#trialTopPill'), lbl=$('#trialTopLabel'), tm=$('#trialTopTimer'), nameEl=$('#userNameText');
+ if(!currentUser||!currentUser.isTrial){
+  if(pill)pill.classList.remove('is-unlimited');
+  if(tm)tm.hidden=false;
+  return;
+ }
+ const locked=isTrialLockActive();
+ if(pill)pill.classList.toggle('is-unlimited',!locked);
+ if(lbl)lbl.textContent=locked?'⏳ Dùng thử:':'✨ Trải nghiệm tự do';
+ if(tm)tm.hidden=!locked;
+ if(nameEl)nameEl.textContent=locked?'Khách trải nghiệm (10 phút)':'Khách trải nghiệm (Không giới hạn)';
+ if(!locked){
+  stopGuestTrialTimer();
+ }else{
+  if(!currentUser.trialExpiresAt||currentUser.trialExpiresAt<=Date.now()){
+   currentUser.trialExpiresAt=Date.now()+TRIAL_DURATION_MS;
+   persistActiveTrialCounters();
+  }
+  if(!guestTrialInterval)startActiveTrialCountdown();
+ }
+}
+
+async function syncTrialPolicyFromCloud(){
+ const prev=isTrialLockActive();
+ try{
+  const cfg=await dbGet('settings');
+  if(cfg&&typeof cfg==='object'&&typeof cfg.trialLockEnabled==='boolean'){
+   saveLocalTrialPolicy(cfg.trialLockEnabled);
+  }
+ }catch(e){}
+ const cur=isTrialLockActive();
+ renderAdminTrialPolicyUI();
+ if(currentUser&&currentUser.isTrial){
+  syncActiveGuestTrialBar();
+  if(prev!==cur){
+   if(currentPageId==='course')renderCourse(Number($('#topicNav .selected')?.dataset.topic||0));
+   showToast(cur
+    ?'🔒 Quản trị viên vừa bật chế độ giới hạn dùng thử (10 phút).'
+    :'🔓 Quản trị viên vừa mở trải nghiệm tự do không giới hạn!','ok');
+  }
+ }
+ return cur;
+}
+
+async function setAdminTrialLock(lockEnabled){
+ const next=!!lockEnabled;
+ saveLocalTrialPolicy(next);
+ renderAdminTrialPolicyUI();
+ try{
+  await dbPatch('settings',{trialLockEnabled:next,updatedAt:new Date().toISOString()});
+  showToast(next
+   ?'🔒 Đã BẬT khóa dùng thử (giới hạn 10 phút, tạo đề, đấu trường như v41).'
+   :'🔓 Đã TẮT khóa dùng thử (khách trải nghiệm không giới hạn thời gian, tạo đề & đấu trường).','ok');
+ }catch(e){
+  showToast('Đã lưu cục bộ nhưng chưa đồng bộ Cloud: '+e.message,'err');
+ }
+}
 
 function normalizeCountMap(obj){
  const out={};
@@ -15808,6 +16077,13 @@ function buildTrialLockedMessage(remMin){
 function renderTrialLoginLockUI(stInput=null){
  const btn=$('#btnStartGuestTrial'), notice=$('#trialLockNotice');
  if(!btn||!notice)return false;
+ if(!isTrialLockActive()){
+  btn.disabled=false;
+  btn.classList.remove('is-locked');
+  notice.hidden=true;
+  notice.textContent='';
+  return false;
+ }
  const now=Date.now();
  const st=computeEffectiveTrialState(stInput||mergeTrialStates(readLocalTrialState(),_trialStateCache,now),now);
  if(st.lockUntil>now){
@@ -15837,20 +16113,25 @@ async function refreshTrialLockOnLogin(){
   renderTrialLoginLockUI();
  },15000);
  try{
+  const lockOn=await syncTrialPolicyFromCloud();
+  if(!lockOn){
+   renderTrialLoginLockUI();
+   return;
+  }
   const synced=await syncTrialStateWithCloud();
   renderTrialLoginLockUI(synced);
  }catch(e){}
 }
 
 function isLessonLockedForTrial(l){
- if(!currentUser||!currentUser.isTrial||!l)return false;
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive()||!l)return false;
  const bookLessons=allLessons(l.grade,l.book);
  const pos=bookLessons.findIndex(x=>x.id===l.id);
  return pos>=3; // Mở sẵn 3 bài đầu tiên của mỗi Tập (30 bài mẫu từ Lớp 1 đến Lớp 5)
 }
 
 function persistActiveTrialCounters(){
- if(!currentUser||!currentUser.isTrial)return;
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive())return;
  saveTrialStateBoth({
   ip:_cachedVisitorIp||_trialStateCache.ip||'',
   ipKey:_cachedVisitorIpKey||_trialStateCache.ipKey||getDeviceFallbackKey(),
@@ -15864,7 +16145,7 @@ function persistActiveTrialCounters(){
 }
 
 function consumeTrialGenQuota(kindLabel='tạo đề'){
- if(!currentUser||!currentUser.isTrial)return true;
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive())return true;
  const curUsed=Math.max(Number(currentUser.trialGenUsed)||0, Number(_trialStateCache.genUsed)||0);
  if(curUsed>=TRIAL_MAX_GEN){
   playWrongFx();
@@ -15882,7 +16163,7 @@ function consumeTrialGenQuota(kindLabel='tạo đề'){
 }
 
 function consumeTrialSlideQuota(wantCount=1){
- if(!currentUser||!currentUser.isTrial)return wantCount;
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive())return wantCount;
  const curUsed=Math.max(Number(currentUser.trialSlideUsed)||0, Number(_trialStateCache.slideUsed)||0);
  const left=TRIAL_MAX_SLIDES-curUsed;
  if(left<=0){
@@ -15900,14 +16181,14 @@ function consumeTrialSlideQuota(wantCount=1){
 }
 
 function getTrialLessonGameLeft(lessonId){
- if(!currentUser||!currentUser.isTrial)return Infinity;
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive())return Infinity;
  const map=mergeCountMaps(currentUser.trialGameByLesson,_trialStateCache.gameByLesson);
  const used=Number(map[lessonId])||0;
  return Math.max(0,TRIAL_MAX_GAME_PER_LESSON-used);
 }
 
 function recordTrialLessonGameAnswer(lessonId,delta=1){
- if(!currentUser||!currentUser.isTrial||!lessonId)return;
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive()||!lessonId)return;
  const map=mergeCountMaps(currentUser.trialGameByLesson,_trialStateCache.gameByLesson);
  map[lessonId]=Math.min(TRIAL_MAX_GAME_PER_LESSON,(Number(map[lessonId])||0)+delta);
  currentUser.trialGameByLesson=map;
@@ -15915,7 +16196,7 @@ function recordTrialLessonGameAnswer(lessonId,delta=1){
 }
 
 function consumeTrialArenaModeQuota(mode){
- if(!currentUser||!currentUser.isTrial)return true;
+ if(!currentUser||!currentUser.isTrial||!isTrialLockActive())return true;
  const m=String(mode||'addsub20');
  const map=mergeCountMaps(currentUser.trialArenaByMode,_trialStateCache.arenaByMode);
  const curUsed=Number(map[m])||0;
@@ -15957,6 +16238,32 @@ async function startGuestTrial(){
  const btn=$('#btnStartGuestTrial');
  if(btn){btn.disabled=true;}
  stopGuestTrialTimer();
+ const lockOn=await syncTrialPolicyFromCloud();
+ if(!lockOn){
+  if(btn){btn.disabled=false;}
+  const guestUser={
+   role:'guest',
+   username:'guest_trial',
+   fullName:'Khách trải nghiệm',
+   grade:3,
+   className:'Dùng thử',
+   isTrial:true,
+   guestSessionId:'g'+Date.now().toString(36)+rand(10,99),
+   guestDisplayName:'',
+   guestBoardKey:'',
+   trialExpiresAt:0,
+   trialGenUsed:0,
+   trialSlideUsed:0,
+   trialGameByLesson:{},
+   trialArenaByMode:{}
+  };
+  $('#loginErr').hidden=true;
+  stopTrialLoginUiWatcher();
+  applyUserSession(guestUser, true);
+  syncActiveGuestTrialBar();
+  showToast('✨ Chào mừng bạn trải nghiệm tự do (không giới hạn thời gian, tạo đề & đấu trường)!','ok');
+  return;
+ }
  let st=await syncTrialStateWithCloud();
  const now=Date.now();
  if(st.lockUntil>now){
@@ -16000,30 +16307,8 @@ async function startGuestTrial(){
  $('#loginErr').hidden=true;
  stopTrialLoginUiWatcher();
  applyUserSession(guestUser, true);
- const updateTick=()=>{
-  if(!currentUser||!currentUser.isTrial){stopGuestTrialTimer();return;}
-  const remSec=Math.max(0,Math.ceil((currentUser.trialExpiresAt-Date.now())/1000));
-  const el=$('#trialTopTimer');
-  if(el)el.textContent=formatSec(remSec);
-  if(remSec<=0){
-   stopGuestTrialTimer();
-   playTimerAlarm();
-   const lockUntil=Date.now()+TRIAL_LOCK_MS;
-   saveTrialStateBoth({
-    ip:_cachedVisitorIp||_trialStateCache.ip||'',
-    ipKey:_cachedVisitorIpKey||_trialStateCache.ipKey||getDeviceFallbackKey(),
-    activeUntil:0,
-    lockUntil,
-    genUsed:TRIAL_MAX_GEN,
-    slideUsed:TRIAL_MAX_SLIDES,
-    gameByLesson:currentUser.trialGameByLesson||{},
-    arenaByMode:currentUser.trialArenaByMode||{}
-   });
-   exitTrialToLogin(TRIAL_EXPIRED_MSG);
-  }
- };
- updateTick();
- guestTrialInterval=setInterval(updateTick,1000);
+ syncActiveGuestTrialBar();
+ startActiveTrialCountdown();
  const leftGen=Math.max(0,TRIAL_MAX_GEN-genUsed);
  showToast(`✨ Bắt đầu trải nghiệm thử 10 phút (còn ${leftGen}/${TRIAL_MAX_GEN} lượt tạo đề)!`);
 }
@@ -16238,6 +16523,8 @@ function setupV17Features(){
  };
 
  if($('#btnStartGuestTrial'))$('#btnStartGuestTrial').onclick=startGuestTrial;
+ if($('#chkAdminTrialLock'))$('#chkAdminTrialLock').onchange=()=>setAdminTrialLock($('#chkAdminTrialLock').checked);
+ renderAdminTrialPolicyUI();
  if($('#btnTrialToLogin'))$('#btnTrialToLogin').onclick=()=>exitTrialToLogin();
  if($('#btnCopyClassZalo'))$('#btnCopyClassZalo').onclick=copyClassWeeklyZaloReport;
 
