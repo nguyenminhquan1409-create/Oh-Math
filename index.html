@@ -6625,8 +6625,256 @@ html.force-desktop-view .view-mode-btn {
   padding: 7px 10px!important;
   min-height: 38px!important;
  }
+ /* Sửa lỗi tab Chương trình trên điện thoại: khóa .course-picker không bị top:94px đẩy xuống che chữ "Chủ đề" */
+ .course-layout {
+  display: flex!important;
+  flex-direction: column!important;
+  gap: 11px!important;
+ }
+ .course-picker {
+  position: static!important;
+  top: auto!important;
+  left: auto!important;
+  transform: none!important;
+  width: 100%!important;
+  margin: 0!important;
+  padding: 11px!important;
+  z-index: auto!important;
+ }
+ .course-picker-list {
+  display: flex!important;
+  flex-direction: row!important;
+  overflow-x: auto!important;
+  gap: 8px!important;
+  padding: 2px 2px 6px!important;
+  -webkit-overflow-scrolling: touch;
+ }
+ .course-grade-card {
+  flex: 0 0 124px!important;
+  padding: 8px!important;
+ }
+ .course-main {
+  width: 100%!important;
+  position: static!important;
+ }
+ .course {
+  display: flex!important;
+  flex-direction: column!important;
+  gap: 11px!important;
+ }
+ .course > .panel {
+  width: 100%!important;
+ }
+ #topicNav {
+  display: flex!important;
+  flex-direction: row!important;
+  align-items: stretch!important;
+  gap: 8px!important;
+  max-height: none!important;
+  overflow-x: auto!important;
+  overflow-y: hidden!important;
+  padding: 4px 2px 6px!important;
+  -webkit-overflow-scrolling: touch;
+ }
  #topicNav button {
-  min-width: 165px!important;
+  flex: 0 0 auto!important;
+  min-width: 170px!important;
+  max-width: 245px!important;
+  width: auto!important;
+  white-space: normal!important;
+  word-break: break-word!important;
+  padding: 10px 12px!important;
+  font-size: 13.5px!important;
+  line-height: 1.38!important;
+  text-align: left!important;
+ }
+ #topicNav button b {
+  font-size: 14px!important;
+ }
+}
+
+
+/* ===== CẬP NHẬT V41: ĐẤU TRƯỜNG 60S — NHÃN A-B-C-D CẠNH TRÁI & 4 MÀU NỀN NHẸ NHÀNG ĐỔI THEO THANH THỜI GIAN ===== */
+.arena-timebar span {
+ transition: width 0.25s linear, background 0.7s ease;
+}
+.arena-timebar span[data-tphase="fresh"] {
+ background: linear-gradient(90deg, #10b981, #38bdf8)!important;
+}
+.arena-timebar span[data-tphase="mid"] {
+ background: linear-gradient(90deg, #3b82f6, #f59e0b)!important;
+}
+.arena-timebar span[data-tphase="rush"] {
+ background: linear-gradient(90deg, #f97316, #ef4444)!important;
+}
+
+.arena-opt {
+ position: relative!important;
+ justify-content: center!important;
+ padding: 10px 44px 10px 54px!important;
+ color: #162a66!important;
+ transition: transform .12s ease, background-color .75s ease, border-color .75s ease, box-shadow .2s ease!important;
+}
+.arena-opt:hover {
+ transform: translateY(-2px);
+ filter: brightness(0.97);
+ box-shadow: 0 6px 16px rgba(30, 58, 138, 0.12);
+}
+.arena-opt:active {
+ transform: scale(0.98);
+}
+.arena-opt .ak {
+ position: absolute!important;
+ left: 11px!important;
+ top: 50%!important;
+ transform: translateY(-50%)!important;
+ width: 34px!important;
+ height: 34px!important;
+ padding: 0!important;
+ display: inline-flex!important;
+ align-items: center!important;
+ justify-content: center!important;
+ border-radius: 10px!important;
+ font-size: 16px!important;
+ font-weight: 800!important;
+ line-height: 1!important;
+ box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.75);
+ transition: background-color .75s ease, color .75s ease!important;
+}
+.arena-opt-val {
+ display: inline-block;
+ line-height: 1.15;
+}
+
+/* Giai đoạn 1 (60s -> 36s): 4 tông pastel tươi mát dịu mắt */
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-0,
+.arena-opt.aopt-0 {
+ background-color: #eef7ff!important;
+ border-color: #93c5fd!important;
+}
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-0 .ak,
+.arena-opt.aopt-0 .ak {
+ background-color: #dbeafe!important;
+ color: #1d4ed8!important;
+}
+
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-1,
+.arena-opt.aopt-1 {
+ background-color: #edfdf5!important;
+ border-color: #86efac!important;
+}
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-1 .ak,
+.arena-opt.aopt-1 .ak {
+ background-color: #d1fae5!important;
+ color: #047857!important;
+}
+
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-2,
+.arena-opt.aopt-2 {
+ background-color: #f5f3ff!important;
+ border-color: #c4b5fd!important;
+}
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-2 .ak,
+.arena-opt.aopt-2 .ak {
+ background-color: #ede9fe!important;
+ color: #6d28d9!important;
+}
+
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-3,
+.arena-opt.aopt-3 {
+ background-color: #fffbeb!important;
+ border-color: #fcd34d!important;
+}
+.arena-choices[data-tphase="fresh"] .arena-opt.aopt-3 .ak,
+.arena-opt.aopt-3 .ak {
+ background-color: #fef3c7!important;
+ color: #b45309!important;
+}
+
+/* Giai đoạn 2 (35s -> 16s): chuyển nhẹ sang 4 sắc pastel ấm hơn theo thanh thời gian */
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-0 {
+ background-color: #e6f6fe!important;
+ border-color: #7dd3fc!important;
+}
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-0 .ak {
+ background-color: #bae6fd!important;
+ color: #0369a1!important;
+}
+
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-1 {
+ background-color: #f3fce8!important;
+ border-color: #a3e635!important;
+}
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-1 .ak {
+ background-color: #dcfce7!important;
+ color: #3f6212!important;
+}
+
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-2 {
+ background-color: #fff5eb!important;
+ border-color: #fdba74!important;
+}
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-2 .ak {
+ background-color: #ffedd5!important;
+ color: #c2410c!important;
+}
+
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-3 {
+ background-color: #fdf4ff!important;
+ border-color: #e9b4f8!important;
+}
+.arena-choices[data-tphase="mid"] .arena-opt.aopt-3 .ak {
+ background-color: #fae8ff!important;
+ color: #9333ea!important;
+}
+
+/* Giai đoạn 3 (15s -> 0s): nước rút với 4 tông pastel ấm dịu, rõ ràng mà không chói */
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-0 {
+ background-color: #fff1f2!important;
+ border-color: #fda4af!important;
+}
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-0 .ak {
+ background-color: #ffe4e6!important;
+ color: #be123c!important;
+}
+
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-1 {
+ background-color: #fff4e8!important;
+ border-color: #fb923c!important;
+}
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-1 .ak {
+ background-color: #ffedd5!important;
+ color: #c2410c!important;
+}
+
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-2 {
+ background-color: #fefce8!important;
+ border-color: #facc15!important;
+}
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-2 .ak {
+ background-color: #fef08a!important;
+ color: #a16207!important;
+}
+
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-3 {
+ background-color: #faf5ff!important;
+ border-color: #d8b4fe!important;
+}
+.arena-choices[data-tphase="rush"] .arena-opt.aopt-3 .ak {
+ background-color: #f3e8ff!important;
+ color: #7e22ce!important;
+}
+
+@media (max-width: 780px) {
+ .arena-opt {
+  padding: 9px 14px 9px 44px!important;
+ }
+ .arena-opt .ak {
+  left: 8px!important;
+  width: 28px!important;
+  height: 28px!important;
+  font-size: 13.5px!important;
+  border-radius: 8px!important;
  }
 }
 
@@ -6651,7 +6899,7 @@ html.force-desktop-view .view-mode-btn {
   </nav></div>
 </aside>
 <main class="main">
-  <header class="top"><div class="top-left"><button type="button" class="btn light back-nav-btn" id="btnBackPage" title="Quay lại trang trước (Alt + ←)" hidden>← Quay lại</button><div class="crumb" id="crumb">Trang chủ / Tổng quan</div></div><div class="topright"><button type="button" class="btn light top-mini-btn view-mode-btn" id="btnViewModeToggle" title="Chuyển giữa chế độ Di động gọn nét và Giao diện như máy tính" hidden>🖥️ Như máy tính</button><button type="button" class="btn light top-mini-btn" id="btnGlobalSound" title="Bật / Tắt âm thanh hiệu ứng">🔊</button><span class="visit-counter-pill" id="visitCounterPill" title="Tổng số lượt truy cập ứng dụng Toán Ơi !"><span class="vc-lbl">Lượt truy cập:</span> <b id="visitCounterVal">…</b></span><span class="trial-top-pill" id="trialTopPill" hidden>⏳ Dùng thử: <b id="trialTopTimer">10:00</b> <button type="button" id="btnTrialToLogin">🔑 Đăng nhập</button></span><span class="user-chip" id="userChip" hidden><span class="user-role-tag" id="userRoleTag">USER</span><span id="userNameText">Chưa đăng nhập</span></span><button type="button" class="btn light top-mini-btn" id="btnChangePass" hidden>🔑 Đổi MK</button><button type="button" class="btn redbtn top-mini-btn" id="btnLogout" hidden>🚪 Đăng xuất</button><select id="globalGrade" aria-label="Lớp đang chọn" tabindex="-1"><option value="1">Lớp 1</option><option value="2">Lớp 2</option><option value="3">Lớp 3</option><option value="4">Lớp 4</option><option value="5">Lớp 5</option></select></div></header>
+  <header class="top"><div class="top-left"><button type="button" class="btn light back-nav-btn" id="btnBackPage" title="Quay lại trang trước (Alt + ←)" hidden>← Quay lại</button><div class="crumb" id="crumb">Trang chủ / Tổng quan</div></div><div class="topright"><button type="button" class="btn light top-mini-btn view-mode-btn" id="btnViewModeToggle" title="Chuyển giữa Giao diện di động và Giao diện Máy tính" hidden>🖥️ Giao diện Máy tính</button><button type="button" class="btn light top-mini-btn" id="btnGlobalSound" title="Bật / Tắt âm thanh hiệu ứng">🔊</button><span class="visit-counter-pill" id="visitCounterPill" title="Tổng số lượt truy cập ứng dụng Toán Ơi !"><span class="vc-lbl">Lượt truy cập:</span> <b id="visitCounterVal">…</b></span><span class="trial-top-pill" id="trialTopPill" hidden>⏳ Dùng thử: <b id="trialTopTimer">10:00</b> <button type="button" id="btnTrialToLogin">🔑 Đăng nhập</button></span><span class="user-chip" id="userChip" hidden><span class="user-role-tag" id="userRoleTag">USER</span><span id="userNameText">Chưa đăng nhập</span></span><button type="button" class="btn light top-mini-btn" id="btnChangePass" hidden>🔑 Đổi MK</button><button type="button" class="btn redbtn top-mini-btn" id="btnLogout" hidden>🚪 Đăng xuất</button><select id="globalGrade" aria-label="Lớp đang chọn" tabindex="-1"><option value="1">Lớp 1</option><option value="2">Lớp 2</option><option value="3">Lớp 3</option><option value="4">Lớp 4</option><option value="5">Lớp 5</option></select></div></header>
   <section class="page active" id="page-home">
     <div class="hero"><div><div class="kicker">Ứng dụng học Toán Tiểu học lớp 1–5</div><h1>Toán Ơi ! – Học chắc từng bài, luyện tập thông minh</h1><p>345 bài học được sắp xếp khoa học theo lớp, tập và chủ đề; tự động sinh câu hỏi theo từng kỹ năng, kết hợp hình minh họa trực quan, trò chơi tương tác, trình chiếu toàn màn hình và phiếu bài tập in A4.</p></div><div class="hero-stamp"><b>345</b><span>BÀI HỌC ĐƯỢC LẬP DANH MỤC</span></div></div>
     <div class="stats"><div class="stat"><div class="si">📚</div><div><strong id="statLessons">345</strong><small>Bài học trong hệ thống</small></div></div><div class="stat"><div class="si">✅</div><div><strong id="statDone">0</strong><small>Bài đã luyện tập</small></div></div><div class="stat"><div class="si">🎯</div><div><strong id="statAccuracy">—</strong><small>Độ chính xác chung</small></div></div><div class="stat"><div class="si">⭐</div><div><strong id="statMastered">0</strong><small>Bài đạt mức vững</small></div></div></div>
@@ -6850,7 +7098,7 @@ html.force-desktop-view .view-mode-btn {
             <div class="field" style="margin:10px 0">
               <label>Kiểu trả lời</label>
               <div class="optrow" id="arenaInputMode">
-                <button type="button" class="opt active" data-ainput="choice">⚡ Chọn nhanh 4 đáp án (phím 1–4)</button>
+                <button type="button" class="opt active" data-ainput="choice">⚡ Chọn nhanh 4 đáp án (phím A–D)</button>
                 <button type="button" class="opt" data-ainput="type">⌨️ Gõ số bằng bàn phím (Enter)</button>
               </div>
             </div>
@@ -7800,7 +8048,7 @@ html.force-desktop-view .view-mode-btn {
       </form>
       <button type="button" class="btn trial-quick-btn" id="btnStartGuestTrial"><span class="trial-btn-main">✨ Trải nghiệm</span></button>
       <div class="trial-lock-notice" id="trialLockNotice" hidden></div>
-      <button type="button" class="btn soft auth-viewmode-btn view-mode-btn" id="btnAuthViewMode" hidden>🖥️ Chuyển giao diện như máy tính</button><div class="auth-foot"><b>Design by Nguyễn Minh Quân - 0937.707.001</b></div>
+      <button type="button" class="btn soft auth-viewmode-btn view-mode-btn" id="btnAuthViewMode" hidden>🖥️ Xem giao diện đầy đủ như máy tính</button><div class="auth-foot"><b>Design by Nguyễn Minh Quân - 0937.707.001</b></div>
     </div>
   </div>
 </div>
@@ -14323,14 +14571,14 @@ function applyMobileViewMode(mode, notify=false){
  const topBtn=$('#btnViewModeToggle');
  const authBtn=$('#btnAuthViewMode');
  if(topBtn){
-  topBtn.textContent=isDesktop?'📱 Bản di động':'🖥️ Như máy tính';
-  topBtn.title=isDesktop?'Quay về giao diện di động gọn nét':'Mở rộng hiển thị đầy đủ như trên máy tính';
+  topBtn.textContent=isDesktop?'📱 Giao diện di động':'🖥️ Giao diện Máy tính';
+  topBtn.title=isDesktop?'Chuyển về Giao diện di động':'Chuyển sang Giao diện Máy tính';
  }
  if(authBtn){
-  authBtn.textContent=isDesktop?'📱 Quay về giao diện di động gọn nét':'🖥️ Xem giao diện đầy đủ như máy tính';
+  authBtn.textContent=isDesktop?'📱 Quay lại giao diện di động':'🖥️ Xem giao diện đầy đủ như máy tính';
  }
  if(notify){
-  showToast(isDesktop?'Đã chuyển sang giao diện như máy tính (có thể xoay ngang hoặc phóng to/thu nhỏ 2 ngón).':'Đã chuyển sang giao diện di động gọn nét, vừa khít màn hình.','ok');
+  showToast(isDesktop?'Đã chuyển sang giao diện như máy tính (có thể xoay ngang hoặc phóng to/thu nhỏ 2 ngón).':'Đã chuyển sang giao diện di động, vừa khít màn hình.','ok');
  }
 }
 function initMobileViewMode(){
@@ -14492,7 +14740,13 @@ function updateArenaHud(){
  if(sEl)sEl.textContent=String(arenaScore);
  if(stEl)stEl.textContent=`🔥 x${arenaStreak}`;
  if(cEl)cEl.textContent=`${arenaRight}/${arenaTotal}`;
- if(bar)bar.style.width=`${Math.max(0,Math.round(arenaTimeLeft/60*100))}%`;
+ const tPhase=arenaTimeLeft>35?'fresh':(arenaTimeLeft>15?'mid':'rush');
+ if(bar){
+  bar.style.width=`${Math.max(0,Math.round(arenaTimeLeft/60*100))}%`;
+  bar.dataset.tphase=tPhase;
+ }
+ const chBox=$('#arenaChoices');
+ if(chBox)chBox.dataset.tphase=tPhase;
  const cTag=$('#arenaComboTag');
  if(cTag){
   if(arenaStreak>=10){cTag.textContent=`🔥 SIÊU CHUỖI x${arenaStreak} · +30 điểm/câu!`;cTag.classList.add('is-hot');}
@@ -14507,7 +14761,9 @@ function nextArenaQuestion(){
  $('#arenaExpr').textContent=arenaCurQ.text;
  if(arenaInputType==='choice'){
   const box=$('#arenaChoices');
-  box.innerHTML=arenaCurQ.options.map((val,i)=>`<button type="button" class="arena-opt" data-aopt="${val}"><span class="ak">${i+1}</span>${val}</button>`).join('');
+  const letters=['A','B','C','D'];
+  box.dataset.tphase=arenaTimeLeft>35?'fresh':(arenaTimeLeft>15?'mid':'rush');
+  box.innerHTML=arenaCurQ.options.map((val,i)=>`<button type="button" class="arena-opt aopt-${i}" data-aopt="${val}"><span class="ak">${letters[i]||i+1}</span><span class="arena-opt-val">${val}</span></button>`).join('');
   box.querySelectorAll('[data-aopt]').forEach(b=>b.onclick=()=>submitArenaAnswer(Number(b.dataset.aopt)));
  }else{
   const inp=$('#arenaTypeInput');
@@ -15919,7 +16175,9 @@ function setupV17Features(){
  document.addEventListener('keydown',e=>{
   if(!arenaRunning||arenaInputType!=='choice')return;
   if($('#slideBack')?.classList.contains('show')||$('#gameOverlay'))return;
-  const idx=['1','2','3','4'].indexOf(e.key);
+  const kUp=String(e.key||'').toUpperCase();
+  let idx=['A','B','C','D'].indexOf(kUp);
+  if(idx===-1)idx=['1','2','3','4'].indexOf(e.key);
   if(idx!==-1&&arenaCurQ&&arenaCurQ.options[idx]!==undefined){
    e.preventDefault();
    submitArenaAnswer(arenaCurQ.options[idx]);
