@@ -8362,12 +8362,8 @@ html.force-desktop-view .view-mode-btn {
 
 /* ===== CẬP NHẬT V51: Ô THÔNG BÁO BẢN TIẾNG ANH KẾ BÊN VÒNG QUAY & QUẢNG CÁO TRANG CHỦ GIỚI THIỆU ===== */
 @keyframes nepPulse {
- 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.72); }
- 60% { transform: scale(1.18); box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
-}
-@keyframes nepGlow {
- 0%, 100% { box-shadow: 0 4px 14px rgba(251, 191, 36, 0.42), 0 0 0 0 rgba(254, 240, 138, 0.55); }
- 50% { box-shadow: 0 6px 20px rgba(251, 146, 60, 0.62), 0 0 0 4px rgba(254, 240, 138, 0.35); }
+ 0%, 100% { opacity: 1; }
+ 50% { opacity: 0.42; }
 }
 
 /* 2. Ô thông báo nổi bật đặt ngay kế bên vòng xoay gọi tên */
@@ -8389,7 +8385,8 @@ html.force-desktop-view .view-mode-btn {
  font-size: clamp(12px, 0.92vw, 14px)!important;
  font-weight: 800!important;
  line-height: 1.15!important;
- animation: nepGlow 2.4s ease-in-out infinite;
+ box-shadow: 0 4px 12px rgba(251, 191, 36, 0.42), 0 0 0 2px rgba(254, 240, 138, 0.45)!important;
+ animation: none!important;
  transition: transform .16s ease, filter .16s ease!important;
 }
 #nav a.nav-en-promo:hover {
@@ -8706,6 +8703,85 @@ html.force-desktop-view .view-mode-btn {
 }
 @media print {
  #btnNavEnPromo, .hero-en-linkbar, .about-en-promo-card { display: none!important; }
+}
+
+
+/* ===== CẬP NHẬT V52: SỬA TRIỆT ĐỂ LỖI NHÒE/KÉO VỆT THANH TAB TRÊN ĐIỆN THOẠI (iOS SAFARI / ZALO) ===== */
+/* 1. Bỏ lồng overflow:hidden + overflow-x:auto bên trong header sticky (nguyên nhân gây lỗi dựng lớp GPU trên iOS WebKit) */
+.nav-wrap {
+ overflow: visible!important;
+}
+#nav {
+ -webkit-transform: none!important;
+ transform: none!important;
+ will-change: auto!important;
+}
+#nav button,
+#nav a.nav-en-promo {
+ position: relative;
+ z-index: 1;
+ will-change: auto!important;
+}
+
+/* 2. Trên thiết bị di động/cảm ứng (kể cả khi bật Giao diện Máy tính): tắt animation trong thanh tab & tắt sticky để iOS Safari render chữ sắc nét 100% */
+html.is-mobile-device .side,
+html.force-desktop-view .side {
+ position: relative!important;
+ top: auto!important;
+}
+html.is-mobile-device #nav a.nav-en-promo,
+html.is-mobile-device #nav .nep-dot,
+html.force-desktop-view #nav a.nav-en-promo,
+html.force-desktop-view #nav .nep-dot {
+ animation: none!important;
+ will-change: auto!important;
+}
+html.is-mobile-device #nav .nep-dot,
+html.force-desktop-view #nav .nep-dot {
+ box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.30);
+}
+@media (hover: none), (pointer: coarse) {
+ #nav a.nav-en-promo,
+ #nav .nep-dot {
+  animation: none!important;
+  will-change: auto!important;
+ }
+}
+
+/* 3. Căn gọn vừa khít 1 hàng khi mở Giao diện Máy tính trên điện thoại (viewport 1280px) để không phải cuộn ngang thanh tab */
+html.force-desktop-view .side {
+ gap: 10px!important;
+ padding: 8px 14px!important;
+}
+html.force-desktop-view .brandlogo {
+ width: 52px!important;
+ height: 52px!important;
+ flex-basis: 52px!important;
+}
+html.force-desktop-view .brandcopy b { font-size: 18px!important; }
+html.force-desktop-view .brandcopy small { font-size: 10px!important; }
+html.force-desktop-view #nav {
+ gap: 5px!important;
+ overflow-x: visible!important;
+ overflow-y: visible!important;
+}
+html.force-desktop-view #nav button {
+ font-size: 12.2px!important;
+ padding: 8px 9px!important;
+ gap: 5px!important;
+ min-height: 38px!important;
+}
+html.force-desktop-view #nav button#btnNavWheel {
+ width: 38px!important;
+ height: 38px!important;
+ min-height: 38px!important;
+ flex-basis: 38px!important;
+}
+html.force-desktop-view #nav a.nav-en-promo {
+ font-size: 12px!important;
+ padding: 6px 10px!important;
+ min-height: 38px!important;
+ gap: 5px!important;
 }
 
 </style>
@@ -18495,7 +18571,7 @@ function applyMobileViewMode(mode, notify=false){
  const isDesktop=(mode==='desktop');
  if(vp){
   if(isDesktop){
-   vp.setAttribute('content','width=1120, minimum-scale=0.25, maximum-scale=3, user-scalable=yes');
+   vp.setAttribute('content','width=1280, minimum-scale=0.25, maximum-scale=3, user-scalable=yes');
   }else{
    vp.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
   }
