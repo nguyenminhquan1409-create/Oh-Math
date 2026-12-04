@@ -18145,7 +18145,6 @@ function pickBalancedShortLessons(qty,pool,calcPool,geomPool,probPool,scopeInfo)
  }
  return picked;
 }
-
 function pickCustomEssaySlotType(lesson, gradeNum, subIdx){
  const k = lesson.kind;
  if(['word','motion'].includes(k)) return 'word_essay';
@@ -18158,8 +18157,105 @@ function pickCustomEssaySlotType(lesson, gradeNum, subIdx){
  return 'skill_essay';
 }
 
-function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty=0,essayQty=0,incIQ=false,codeCount=1,customPlan=null}){
+function stripGrade1CalcVisual(q){
+ if(!q || !q.visual) return q;
+ const vt = q.visual.type;
+
+ // Giữ nguyên hình nhận diện (hình vuông, tròn, tam giác, hình khối 3D, đồng hồ, tia số, IQ)
+ if(!['add_visual','sub_visual','count','compare_count','ruler'].includes(vt)) return q;
+
+ // 1. Hình minh họa phép cộng / trừ (VD: 2 quả táo + 3 quả táo)
+ if(vt === 'add_visual' || vt === 'sub_visual'){
+  const a = q.visual.a, b = q.visual.b;
+  delete q.visual;
+  let p = String(q.prompt || '').trim();
+  if(/\d+\s*[+−–-]\s*\d+/.test(p)){
+   p = p.replace(
+    /^(?:Quan\s*sát|Nhìn|Dựa\s*vào)\s*hình(?:\s*vẽ|\s*minh\s*họa)?\s*(?:và|rồi|,)\s*(?:tính(?:\s*nhẩm)?|viết\s*kết\s*quả(?:\s*phép\s*tính)?|điền\s*kết\s*quả|cho\s*biết\s*kết\s*quả)?\s*:?\s*/i,
+    'Tính: '
+   ).replace(/^Tính:\s*tính/i, 'Tính');
+  }else if(a !== undefined && b !== undefined){
+   p = `Tính: ${a} ${vt === 'add_visual' ? '+' : '−'} ${b} = ?`;
+  }
+  q.prompt = p;
+  return q;
+ }
+
+ // 2. Hình thước kẻ minh họa ở bài độ dài (dài hơn, ngắn hơn...)
+ if(vt === 'ruler'){
+  delete q.visual;
+  return q;
+ }
+
+ // 3. Hình so sánh 2 nhóm (nhiều hơn, ít hơn) -> chuyển số lượng sang lời văn, bỏ hình
+ if(vt === 'compare_count'){
+  const a = q.visual.a, b = q.visual.b;
+  const noun = (typeof getPicEntry === 'function' ? getPicEntry(q.visual.item).noun : 'đồ vật');
+  const askFirst = /Nhóm\s*1\s*…/i.test(String(q.prompt || ''));
+  delete q.visual;
+  q.prompt = `Nhóm 1 có ${a} ${noun}, Nhóm 2 có ${b} ${noun}. Số ${noun} ở Nhóm ${askFirst ? '1' : '2'} … số ${noun} ở Nhóm ${askFirst ? '2' : '1'}.`;
+  return q;
+ }
+
+ // 4. Hình đếm đồ vật (VD: đếm hoa hướng dương, tách số)
+ if(vt === 'count'){
+  const n = Number(q.visual.n) || 5;
+  delete q.visual;
+
+  // Bài "Tách số" đã có sẵn đủ số liệu trong đề -> chỉ cần bỏ hình
+  if(/tách\s*số/i.test(String(q.prompt || ''))) return q;
+
+  // Bài đếm thuần túy -> tự chuyển sang câu hỏi số học bằng chữ trong đúng phạm vi số (0–5 hoặc 6–10)
+  const minR = n <= 5 ? 0 : (n <= 10 ? 6 : 10);
+  const maxR = n <= 5 ? 5 : (n <= 10 ? 10 : Math.min(99, Math.max(20, n + 5)));
+  const mode = rand(0, 3);
+  q.type = 'number';
+  delete q.customOptions;
+
+  if(mode === 0){
+   const st = rand(minR, maxR - 3);
+   const seq = [st, st + 1, st + 2, st + 3];
+   const hole = rand(1, 2);
+   const ans = seq[hole];
+   seq[hole] = '…';
+   q.prompt = `Điền số thích hợp vào chỗ chấm: ${seq.join('; ')}.`;
+   q.answer = String(ans);
+   q.explanation = `Đếm tăng dần thêm 1: ${st}; ${st + 1}; ${st + 2}; ${st + 3}. Số cần điền là ${ans}.`;
+  }else if(mode === 1){
+   const isNext = pick([true, false]);
+   const x = isNext ? rand(minR, maxR - 1) : rand(minR + 1, maxR);
+   const ans = isNext ? x + 1 : x - 1;
+   q.prompt = isNext ? `Số liền sau của số ${x} là số nào?` : `Số liền trước của số ${x} là số nào?`;
+   q.answer = String(ans);
+   q.explanation = isNext
+    ? `Đếm thêm 1 từ ${x} được ${ans}, nên số liền sau của ${x} là ${ans}.`
+    : `Đếm bớt 1 từ ${x} được ${ans}, nên số liền trước của ${x} là ${ans}.`;
+  }else if(mode === 2){
+   const avail = [];
+   for(let v = minR; v <= maxR; v++) avail.push(v);
+   const nums = shuffleArray(avail).slice(0, 4);
+   const askMax = pick([true, false]);
+   const ans = askMax ? Math.max(...nums) : Math.min(...nums);
+   q.prompt = `Trong các số ${nums.join('; ')}, số ${askMax ? 'lớn nhất' : 'bé nhất'} là số nào?`;
+   q.answer = String(ans);
+   q.explanation = `So sánh các số ${nums.join('; ')}, số ${askMax ? 'lớn nhất' : 'bé nhất'} là ${ans}.`;
+   q.customOptions = nums.map(String);
+  }else{
+   const tot = rand(Math.max(3, minR), maxR);
+   const p1 = rand(1, tot - 1);
+   const p2 = tot - p1;
+   q.prompt = `Số ${tot} gồm ${p1} và mấy?`;
+   q.answer = String(p2);
+   q.explanation = `Ta có ${p1} + ${p2} = ${tot}, nên số ${tot} gồm ${p1} và ${p2}.`;
+  }
+  return q;
+ }
+
+ return q;
+}
+function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty=0,essayQty=0,incIQ=false,codeCount=1,customPlan=null,hideCalcVisual=false}){
  const g=Number(grade)||1;
+ const stripCalc=(g===1 && Boolean(hideCalcVisual));
  const useCustom=Boolean(customPlan && Array.isArray(customPlan.items) && customPlan.items.length);
  const scopeInfo=getTermLessonPool(g,term||'chk2',fromLesson,toLesson);
  const pool=useCustom ? customPlan.items.map(it=>it.lesson) : scopeInfo.pool;
@@ -18169,7 +18265,6 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
  let pickedMcqLessons=[], pickedFillLessons=[], essayPlan=[];
 
  if(useCustom){
-  // Chế độ GV chủ động chọn từng bài & số câu Trắc nghiệm / Tự điền / Tự luận
   for(const it of customPlan.items){
    for(let i=0;i<it.mcq;i++) pickedMcqLessons.push(it.lesson);
    for(let i=0;i<it.fill;i++) pickedFillLessons.push(it.lesson);
@@ -18181,7 +18276,6 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
    }
   }
  }else{
-  // Chế độ tự động bám sát ma trận SGK như hiện tại
   const calcPool=pool.filter(l=>getLessonStrand(l)==='calc');
   const geomPool=pool.filter(l=>getLessonStrand(l)==='geom');
   const probPool=pool.filter(l=>getLessonStrand(l)==='prob');
@@ -18232,8 +18326,10 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
   const localUsed=new Set();
   const makeFreshQ=(lesson,diff)=>{
    let best=makeQuestion(lesson,diff);
+   if(stripCalc) stripGrade1CalcVisual(best);
    for(let tries=0;tries<18;tries++){
     const cand=tries===0?best:makeQuestion(lesson,diff);
+    if(tries>0 && stripCalc) stripGrade1CalcVisual(cand);
     const sig=qSig(cand);
     if(!localUsed.has(sig)&&!globalUsed.has(sig)){
      localUsed.add(sig);globalUsed.add(sig);
@@ -18248,6 +18344,7 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
 
   const mcqs=pickedMcqLessons.map((l,i)=>{
    const q=makeFreshQ(l,i<Math.ceil(mcqQty/2)?'easy':'medium');
+   if(stripCalc) stripGrade1CalcVisual(q);
    q.options=gameOptions(q);
    q.points=pts.mcqPts[i];
    q.source=`Bài ${l.number}. ${l.title}`;
@@ -18257,6 +18354,7 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
 
   const fills=pickedFillLessons.map((l,i)=>{
    const q=makeFreshQ(l,i<Math.ceil(fillQty/2)?'easy':'medium');
+   if(stripCalc) stripGrade1CalcVisual(q);
    delete q.options;
    q.points=pts.fillPts[i];
    q.source=`Bài ${l.number}. ${l.title}`;
@@ -18266,6 +18364,7 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
 
   const essays=essayPlan.map((slot,i)=>{
    const q=makeExamEssaySlot(slot.slotType,slot.lesson,g,pool,makeFreshQ);
+   if(stripCalc) stripGrade1CalcVisual(q);
    q.points=pts.essayPts[i];
    return q;
   });
@@ -18312,10 +18411,21 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
  return {scopeInfo,scopeText,pts,exams};
 }
 
-// ===== CHỦ ĐỘNG CHỌN BÀI & SỐ CÂU TỪNG BÀI (KIỂU 1) CHO ĐỀ KIỂM TRA =====
-const mtCustomPlanMap = new Map(); // lessonId -> { mcq, fill, essay }
-let mtCustomBookFilter = 'all';    // 'all' | '1' | '2' | 'selected'
+// ===== CHỦ ĐỘNG CHỌN BÀI & TÙY CHỌN HÌNH MINH HỌA PHÉP TÍNH LỚP 1 (ĐỀ KIỂM TRA) =====
+const mtCustomPlanMap = new Map();
+let mtCustomBookFilter = 'all';
 let mtCustomGradeTracked = null;
+
+function getMtCalcVisualMode(){
+ return $('#mtCalcVisualMode .opt.active')?.dataset.cvmode || 'show';
+}
+
+function syncMtCalcVisualCard(){
+ const card=$('#mtCalcVisualCard');
+ if(!card) return;
+ const g=Number($('#mtGrade')?.value)||1;
+ card.hidden=(g!==1);
+}
 
 function getMtCustomFillMode(){
  if(!$('#mtEnableFill')?.checked) return 'mcq';
@@ -18324,7 +18434,7 @@ function getMtCustomFillMode(){
 }
 
 function migrateCustomPlanForFillMode(mode){
- mtCustomPlanMap.forEach((cfg, id)=>{
+ mtCustomPlanMap.forEach((cfg)=>{
   if(mode==='only' && cfg.fill===0 && cfg.mcq>0){
    cfg.fill=cfg.mcq; cfg.mcq=0;
   }else if(mode==='mcq' && cfg.mcq===0 && cfg.fill>0){
@@ -18375,7 +18485,6 @@ function updateMtCustomSummary(){
    : `Chưa chọn bài nào. Hãy tích chọn bài bên dưới và nhập số câu.`;
  }
 
- // Đồng bộ hiển thị lên các ô tổng số câu khi đang bật chế độ tự chọn bài
  const mcqInp=$('#mtMcqQty'), essayInp=$('#mtEssayQty'), fillInp=$('#mtFillQty');
  if(enabled){
   if(mcqInp){ mcqInp.value=String(plan.mode==='only'?plan.fillQty:plan.mcqQty); mcqInp.disabled=true; }
@@ -18442,7 +18551,6 @@ function renderMtCustomLessonList(){
 }
 
 function initCustomExamLessonsUI(){
- if(document.getElementById('mtCustomLessonCard')) return;
  const examRoot=document.getElementById('wtab-exam');
  if(!examRoot) return;
 
@@ -18453,6 +18561,10 @@ function initCustomExamLessonsUI(){
    .mt-custom-card{margin:10px 0 8px;padding:10px 12px;border-radius:13px;background:#f5f9ff;border:1.5px solid #cbd9ff}
    .mt-custom-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;color:#1b348c;font-size:14px;font-weight:800;user-select:none}
    .mt-custom-toggle input{width:17px;height:17px;accent-color:#2563eb;margin:0;cursor:pointer;flex:0 0 17px}
+   .mt-cv-title{font-size:13.5px;font-weight:800;color:#1b348c;margin-bottom:7px;line-height:1.35}
+   .mt-cv-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+   .mt-cv-row .opt{width:100%;text-align:center;font-size:12.5px!important;padding:8px 6px!important}
+   .mt-cv-note{margin-top:7px;font-size:11.5px;line-height:1.4;color:#475569}
    .mt-cl-body{margin-top:9px;padding-top:9px;border-top:1.5px dashed #cbd9ff}
    .mt-cl-filters{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px}
    .mt-cl-flt{border:1.5px solid #cbd8ff;background:#ffffff;color:#243b73;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;cursor:pointer}
@@ -18478,6 +18590,36 @@ function initCustomExamLessonsUI(){
   document.head.appendChild(st);
  }
 
+ const iqWrap=document.getElementById('mtIncludeIQ')?.closest('div');
+ const leftPanel=examRoot.querySelector('.twocol > .panel');
+
+ // 1. Khung tùy chọn Hình minh họa phép tính cộng, trừ (Chỉ hiện ở Đề kiểm tra Lớp 1)
+ if(!document.getElementById('mtCalcVisualCard')){
+  const cvCard=document.createElement('div');
+  cvCard.id='mtCalcVisualCard';
+  cvCard.className='mt-custom-card';
+  cvCard.innerHTML=`
+   <div class="mt-cv-title">🖼️ Hình minh họa phép tính cộng, trừ (Lớp 1)</div>
+   <div class="optrow mt-cv-row" id="mtCalcVisualMode">
+     <button type="button" class="opt active" data-cvmode="show">Có hình minh họa</button>
+     <button type="button" class="opt" data-cvmode="hide">Không hình minh họa</button>
+   </div>
+   <div class="mt-cv-note">* Khi chọn <b>Không hình minh họa</b>, chỉ bỏ hình kèm phép cộng, trừ (VD: 2 + 3 = ?). Vẫn giữ đầy đủ hình nhận diện (hình vuông, hình tròn, đếm hình, đồng hồ...).</div>
+  `;
+  if(iqWrap && iqWrap.parentElement) iqWrap.parentElement.insertBefore(cvCard, iqWrap);
+  else if(leftPanel) leftPanel.appendChild(cvCard);
+
+  $$('#mtCalcVisualMode .opt').forEach(btn=>{
+   btn.addEventListener('click', ()=>{
+    $$('#mtCalcVisualMode .opt').forEach(x=>x.classList.toggle('active', x===btn));
+   });
+  });
+  syncMtCalcVisualCard();
+ }
+
+ // 2. Khung Chủ động chọn bài & số câu từng bài
+ if(document.getElementById('mtCustomLessonCard')) return;
+
  const card=document.createElement('div');
  card.id='mtCustomLessonCard';
  card.className='mt-custom-card';
@@ -18502,12 +18644,10 @@ function initCustomExamLessonsUI(){
   </div>
  `;
 
- const iqWrap=document.getElementById('mtIncludeIQ')?.closest('div');
  if(iqWrap && iqWrap.parentElement){
   iqWrap.parentElement.insertBefore(card, iqWrap);
- }else{
-  const leftPanel=examRoot.querySelector('.twocol > .panel');
-  if(leftPanel) leftPanel.appendChild(card);
+ }else if(leftPanel){
+  leftPanel.appendChild(card);
  }
 
  const chk=$('#mtEnableCustomLessons');
@@ -18565,8 +18705,8 @@ function initCustomExamLessonsUI(){
   updateMtCustomSummary();
  });
 
- // Lắng nghe thay đổi Khối lớp / Chế độ tự điền / Câu IQ (không ghi đè handler cũ)
  $('#mtGrade')?.addEventListener('change', ()=>{
+  syncMtCalcVisualCard();
   mtCustomPlanMap.clear();
   mtCustomGradeTracked=Number($('#mtGrade').value)||1;
   if(chk.checked) renderMtCustomLessonList();
@@ -18594,6 +18734,7 @@ function buildMultiCodeExams(){
  if(isRegTrialExam&&$('#mtCodes'))$('#mtCodes').value=String(REG_MAX_EXAM_CODES);
  const minutes=Number($('#mtMinutes').value)||40;
  const incKey=$('#mtIncludeKey').checked;
+ const hideCalcVisual=(g===1 && getMtCalcVisualMode()==='hide');
 
  const useCustom=Boolean($('#mtEnableCustomLessons')?.checked);
  let mcqQty=0, fillQty=0, essayQty=0, incIQ=Boolean($('#mtIncludeIQ')?.checked);
@@ -18632,7 +18773,8 @@ function buildMultiCodeExams(){
   fromLesson:$('#mtFromLesson')?.value,
   toLesson:$('#mtToLesson')?.value,
   mcqQty,fillQty,essayQty,incIQ,codeCount,
-  customPlan
+  customPlan,
+  hideCalcVisual
  });
  if(!pack){showToast('Không có bài học trong phạm vi này!','err');return;}
 
@@ -18655,6 +18797,7 @@ function buildMultiCodeExams(){
  if(window.CV7991_SET_EXAMS) window.CV7991_SET_EXAMS(multiExamPack);
  showToast(`Đã sinh ${codeCount} mã đề (${codeSummary}) bám sát SGK Lớp ${g}!`);
 }
+
 function renderMultiExamPreview(){
  if(!multiExamPack)return;
  const tabs=$('#mtCodeTabs'), prev=$('#mtPreview');
