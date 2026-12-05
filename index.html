@@ -18160,8 +18160,16 @@ function pickCustomEssaySlotType(lesson, gradeNum, subIdx){
 function stripGrade1CalcVisual(q){
  if(!q || !q.visual) return q;
  const vt = q.visual.type;
+ const curGrade = Number($('#mtGrade')?.value) || 1;
 
- // Giữ nguyên hình nhận diện (hình vuông, tròn, tam giác, hình khối 3D, đồng hồ, tia số, IQ)
+ // Lớp 2: chỉ bỏ hình cây thước, giữ nguyên toàn bộ các hình khác
+ if(curGrade === 2){
+  if(vt === 'ruler') delete q.visual;
+  return q;
+ }
+ if(curGrade !== 1) return q;
+
+ // Lớp 1: giữ nguyên hình nhận diện (hình vuông, tròn, tam giác, hình khối 3D, đồng hồ, tia số, IQ)
  if(!['add_visual','sub_visual','count','compare_count','ruler'].includes(vt)) return q;
 
  // 1. Hình minh họa phép cộng / trừ (VD: 2 quả táo + 3 quả táo)
@@ -18255,7 +18263,7 @@ function stripGrade1CalcVisual(q){
 }
 function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty=0,essayQty=0,incIQ=false,codeCount=1,customPlan=null,hideCalcVisual=false}){
  const g=Number(grade)||1;
- const stripCalc=(g===1 && Boolean(hideCalcVisual));
+ const stripCalc=((g===1 || g===2) && Boolean(hideCalcVisual));
  const useCustom=Boolean(customPlan && Array.isArray(customPlan.items) && customPlan.items.length);
  const scopeInfo=getTermLessonPool(g,term||'chk2',fromLesson,toLesson);
  const pool=useCustom ? customPlan.items.map(it=>it.lesson) : scopeInfo.pool;
@@ -18424,7 +18432,16 @@ function syncMtCalcVisualCard(){
  const card=$('#mtCalcVisualCard');
  if(!card) return;
  const g=Number($('#mtGrade')?.value)||1;
- card.hidden=(g!==1);
+ card.hidden=(g!==1 && g!==2);
+ const titleEl=card.querySelector('.mt-cv-title');
+ const noteEl=card.querySelector('.mt-cv-note');
+ if(g===2){
+  if(titleEl) titleEl.textContent='📏 Hình cây thước minh họa (Lớp 2)';
+  if(noteEl) noteEl.innerHTML='* Khi chọn <b>Không hình minh họa</b>, chỉ bỏ hình cây thước; giữ nguyên toàn bộ các hình khác (đồng hồ, tia số, hình học, biểu đồ...) để học sinh làm bài.';
+ }else{
+  if(titleEl) titleEl.textContent='🖼️ Hình minh họa phép tính, đếm hình & thước kẻ (Lớp 1)';
+  if(noteEl) noteEl.innerHTML='* Khi chọn <b>Không hình minh họa</b>, bỏ hình kèm phép cộng/trừ, đếm đồ vật và cây thước. Vẫn giữ đầy đủ hình nhận diện (hình vuông, hình tròn, khối hình, đồng hồ...).';
+ }
 }
 
 function getMtCustomFillMode(){
@@ -18734,7 +18751,7 @@ function buildMultiCodeExams(){
  if(isRegTrialExam&&$('#mtCodes'))$('#mtCodes').value=String(REG_MAX_EXAM_CODES);
  const minutes=Number($('#mtMinutes').value)||40;
  const incKey=$('#mtIncludeKey').checked;
- const hideCalcVisual=(g===1 && getMtCalcVisualMode()==='hide');
+ const hideCalcVisual=((g===1 || g===2) && getMtCalcVisualMode()==='hide');
 
  const useCustom=Boolean($('#mtEnableCustomLessons')?.checked);
  let mcqQty=0, fillQty=0, essayQty=0, incIQ=Boolean($('#mtIncludeIQ')?.checked);
