@@ -11909,9 +11909,12 @@ function makeFractionSimp(n,d){
 }
 
 function makeQuestion(l,diff='easy'){
+ if(window.SmartExamLearner && !window.__slBypass){
+  const learnedQ = window.SmartExamLearner.tryGenerate(l, diff);
+  if(learnedQ) return learnedQ;
+ }
  const g=Number(l.grade)||1, bk=Number(l.book)||1, k=l.kind||'mixed';
  const title=(l.title||'').toLowerCase(), topic=(l.topic||'').toLowerCase(), full=title+' '+topic;
-
  // ==================== 1. ĐẾM ĐỒ VẬT & TÁCH GỘP (LỚP 1) ====================
  if(k==='count'){
   const th=pick(COUNT_THEMES);
@@ -18326,28 +18329,63 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
  const iqCats=['sequence','symbol','balance','spatial','logic'];
  const pickedIQCat=pick(iqCats);
  const globalUsed=new Set();
- const qSig=q=>`${q.prompt}|${q.answer}|${q.visual?JSON.stringify(q.visual):''}`;
+ const qSig=q=>window.SmartExamLearner
+  ? window.SmartExamLearner.canonicalSig(q)
+  : `${String(q.prompt||'').replace(/\s+/g,' ').trim().toLowerCase()}|${String(q.answer||'').trim().toLowerCase()}|${q.visual?JSON.stringify(q.visual):''}`;
 
  const exams=[];
  for(let c=0;c<codeCount;c++){
   const code=String(101+c);
   const localUsed=new Set();
   const makeFreshQ=(lesson,diff)=>{
-   let best=makeQuestion(lesson,diff);
-   if(stripCalc) stripGrade1CalcVisual(best);
-   for(let tries=0;tries<18;tries++){
-    const cand=tries===0?best:makeQuestion(lesson,diff);
-    if(tries>0 && stripCalc) stripGrade1CalcVisual(cand);
+   const sameStrandPool=pool.filter(x=>x.id!==lesson.id && getLessonStrand(x)===getLessonStrand(lesson));
+   const otherPool=pool.filter(x=>x.id!==lesson.id);
+   const candidateLessons=[lesson, ...shuffleArray(sameStrandPool), ...shuffleArray(otherPool)];
+   let fallbackUniqueLocal=null;
+
+   for(let li=0; li<candidateLessons.length; li++){
+    const curLesson=candidateLessons[li];
+    const maxTries=(li===0)?45:12;
+    for(let tries=0; tries<maxTries; tries++){
+     const tryDiff=(tries>25)?pick(['easy','medium','hard']):diff;
+     const cand=makeQuestion(curLesson, tryDiff);
+     if(stripCalc) stripGrade1CalcVisual(cand);
+     const sig=qSig(cand);
+     // Ưu tiên tuyệt đối: chưa trùng trong đề hiện tại VÀ chưa trùng với các mã đề khác
+     if(!localUsed.has(sig) && !globalUsed.has(sig)){
+      localUsed.add(sig); globalUsed.add(sig);
+      return cand;
+     }
+     // Dự phòng: ít nhất tuyệt đối không trùng trong cùng 1 đề
+     if(!localUsed.has(sig) && !fallbackUniqueLocal){
+      fallbackUniqueLocal=cand;
+     }
+    }
+    if(li===0 && fallbackUniqueLocal && codeCount>1) continue;
+    if(fallbackUniqueLocal) break;
+   }
+
+   if(fallbackUniqueLocal){
+    const sig=qSig(fallbackUniqueLocal);
+    localUsed.add(sig); globalUsed.add(sig);
+    return fallbackUniqueLocal;
+   }
+
+   // Tuyến cuối (nếu toàn bộ phạm vi bị giới hạn quá hẹp): sinh từ toàn bộ bài cùng khối lớp
+   const fullGradePool=[...allLessons(g,1),...allLessons(g,2)];
+   for(let tries=0; tries<40; tries++){
+    const cand=makeQuestion(pick(fullGradePool), pick(['easy','medium','hard']));
+    if(stripCalc) stripGrade1CalcVisual(cand);
     const sig=qSig(cand);
-    if(!localUsed.has(sig)&&!globalUsed.has(sig)){
-     localUsed.add(sig);globalUsed.add(sig);
+    if(!localUsed.has(sig)){
+     localUsed.add(sig); globalUsed.add(sig);
      return cand;
     }
-    if(!localUsed.has(sig))best=cand;
    }
-   const sig=qSig(best);
-   localUsed.add(sig);globalUsed.add(sig);
-   return best;
+   const lastQ=makeQuestion(lesson,diff);
+   if(stripCalc) stripGrade1CalcVisual(lastQ);
+   localUsed.add(qSig(lastQ));
+   return lastQ;
   };
 
   const mcqs=pickedMcqLessons.map((l,i)=>{
@@ -18370,9 +18408,18 @@ function generateMatrixExamPack({grade,term,fromLesson,toLesson,mcqQty=0,fillQty
    return q;
   });
 
-  const essays=essayPlan.map((slot,i)=>{
-   const q=makeExamEssaySlot(slot.slotType,slot.lesson,g,pool,makeFreshQ);
+ const essays=essayPlan.map((slot,i)=>{
+   let q=makeExamEssaySlot(slot.slotType,slot.lesson,g,pool,makeFreshQ);
    if(stripCalc) stripGrade1CalcVisual(q);
+   for(let tries=0;tries<16;tries++){
+    const sig=qSig(q);
+    if(!localUsed.has(sig)){
+     localUsed.add(sig); globalUsed.add(sig);
+     break;
+    }
+    q=makeExamEssaySlot(slot.slotType,slot.lesson,g,pool,makeFreshQ);
+    if(stripCalc) stripGrade1CalcVisual(q);
+   }
    q.points=pts.essayPts[i];
    return q;
   });
@@ -23324,5 +23371,1125 @@ try {
 })();
 </script>
 <!-- ==================== HẾT MODULE CÔNG VĂN 7991 ==================== -->
+<!-- ==================== MODULE HỌC HỎI & TẠO ĐỀ THÔNG MINH (ADMIN) ==================== -->
+<style>
+  .sl-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .sl-grid { grid-template-columns: 1fr; } }
+  .sl-card { background: #ffffff; border: 1.5px solid #dbe7ff; border-radius: 16px; padding: 16px; }
+  .sl-card h3 { margin: 0 0 6px; font-size: 17px; color: #1b348c; }
+  .sl-sub { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.45; }
+  .sl-key-box { padding: 10px 12px; border-radius: 12px; background: #f8fafc; border: 1.5px dashed #93c5fd; margin-bottom: 12px; }
+  .sl-key-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .sl-key-row input { flex: 1 1 180px; min-height: 38px; padding: 7px 10px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 13px; }
+  .sl-key-row select { min-height: 38px; padding: 7px 8px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 12.5px; background: #fff; }
+  .sl-dropzone { border: 2px dashed #60a5fa; border-radius: 14px; padding: 16px 12px; text-align: center; background: #eff6ff; cursor: pointer; transition: background .15s, border-color .15s; margin-bottom: 10px; }
+  .sl-dropzone:hover, .sl-dropzone.is-drag { background: #dbeafe; border-color: #2563eb; }
+  .sl-dropzone b { display: block; font-size: 14px; color: #1e3a8a; margin-bottom: 3px; }
+  .sl-dropzone small { color: #475569; font-size: 12px; }
+  .sl-file-info { margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: #ecfdf5; border: 1px solid #86efac; color: #065f46; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sl-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .sl-form-row label, .sl-lbl { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .sl-form-row select, .sl-form-row input, .sl-textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13px; background: #fff; color: #0f172a; }
+  .sl-textarea { min-height: 92px; resize: vertical; font-family: inherit; }
+  .sl-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .sl-btn { border: 0; border-radius: 10px; padding: 9px 13px; font-size: 13px; font-weight: 800; cursor: pointer; color: #fff; transition: filter .15s; }
+  .sl-btn:hover { filter: brightness(1.06); }
+  .sl-btn:disabled { opacity: .6; cursor: wait; }
+  .sl-btn-blue { background: linear-gradient(110deg, #1d4ed8, #2563eb); }
+  .sl-btn-teal { background: linear-gradient(110deg, #0f766e, #0d9488); }
+  .sl-btn-amber { background: linear-gradient(110deg, #d97706, #f59e0b); }
+  .sl-btn-soft { background: #e2e8f0; color: #1e293b; }
+  .sl-btn-red { background: #dc2626; }
+  .sl-status { margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; display: none; }
+  .sl-status.show { display: block; }
+  .sl-status.info { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; }
+  .sl-status.ok { background: #ecfdf5; border: 1px solid #86efac; color: #065f46; }
+  .sl-status.err { background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; }
+  .sl-tpl-list { display: grid; gap: 10px; max-height: 620px; overflow-y: auto; padding-right: 2px; }
+  .sl-tpl-item { border: 1.5px solid #dbe7ff; border-radius: 13px; padding: 11px 12px; background: #fbfdff; }
+  .sl-tpl-item.is-draft { border-color: #f59e0b; background: #fffbeb; }
+  .sl-tpl-item.is-off { opacity: .6; }
+  .sl-tpl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .sl-tpl-title { font-size: 14px; font-weight: 800; color: #1e3a8a; }
+  .sl-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 7px; }
+  .sl-pill { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e0ecff; color: #1e40af; }
+  .sl-pill.is-vis { background: #dcfce7; color: #166534; }
+  .sl-pill.is-draft { background: #fef3c7; color: #92400e; }
+  .sl-tpl-body { font-size: 12.5px; color: #334155; line-height: 1.45; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; }
+  .sl-preview-box { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #f8fafc; border: 1px dashed #94a3b8; font-size: 12.5px; }
+  .sl-preview-sample { padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+  .sl-preview-sample:last-child { border-bottom: 0; }
+  .sl-preview-vis svg { max-width: 100%; height: auto; max-height: 140px; display: block; margin: 5px auto; }
+  .sl-mix-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #bae6fd; margin-bottom: 12px; font-size: 13px; }
+  .sl-mix-bar input[type="range"] { width: 130px; accent-color: #2563eb; }
+  .sl-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .sl-filter-bar select, .sl-filter-bar input { min-height: 36px; padding: 6px 9px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 12.5px; }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const LS_KEY_API = "toanoi_admin_gemini_key_v1";
+  const LS_KEY_MODEL = "toanoi_admin_gemini_model_v1";
+  const LS_KEY_TPLS = "toanoi_learned_templates_cache_v1";
+  const LS_KEY_MIX = "toanoi_learned_mix_ratio_v1";
+  const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
+  const DEFAULT_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+  const KIND_LABELS = {
+    addsub: "Cộng – trừ",
+    muldiv: "Nhân – chia",
+    number: "Số & cấu tạo số",
+    geometry: "Hình phẳng",
+    "3d": "Hình khối 3D",
+    measure: "Đo lường",
+    clock: "Đồng hồ / Thời gian",
+    timecalc: "Số đo thời gian",
+    word: "Toán có lời văn",
+    fraction: "Phân số",
+    decimal: "Số thập phân",
+    percent: "Tỉ số & Phần trăm",
+    motion: "Chuyển động đều",
+    expression: "Biểu thức",
+    bar: "Biểu đồ / Thống kê",
+    probability: "Xác suất",
+    angle: "Góc & đo góc",
+    mixed: "Tổng hợp"
+  };
+
+  let templates = [];
+  let draftTemplates = [];
+  let uploadedFileState = null; // { name, kind, mimeType, base64, extractedText, mediaImages: [{mimeType, base64}] }
+  let mixRatio = Number(localStorage.getItem(LS_KEY_MIX) || "45");
+  if (!Number.isFinite(mixRatio) || mixRatio < 0 || mixRatio > 100) mixRatio = 45;
+
+  /* ---------------- 1. TIỆN ÍCH & CHUẨN HÓA DẤU VÂN TAY CHỐNG TRÙNG 100% ---------------- */
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function rand(a, b) {
+    const mn = Math.ceil(Number(a)), mx = Math.floor(Number(b));
+    return Math.floor(Math.random() * (Math.max(mn, mx) - mn + 1)) + mn;
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function gcd(a, b) {
+    a = Math.abs(Math.round(a));
+    b = Math.abs(Math.round(b));
+    while (b) { [a, b] = [b, a % b]; }
+    return a || 1;
+  }
+
+  function fmtVal(v) {
+    if (typeof v === "number") {
+      if (!Number.isFinite(v)) return "0";
+      const r = Math.round(v * 1000) / 1000;
+      return Number.isInteger(r) ? String(r) : String(r).replace(".", ",");
+    }
+    return String(v ?? "");
+  }
+
+  function getFbBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
+      return (saved || DEFAULT_FB_URL).replace(/\/+$/, "");
+    } catch {
+      return DEFAULT_FB_URL;
+    }
+  }
+
+  // Dấu vân tay chuẩn hóa để ngăn 100% câu hỏi giống hệt nhau
+  function canonicalSig(q) {
+    if (!q) return "";
+    const promptNorm = String(q.prompt || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase();
+    const ansNorm = String(q.answer || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .toLowerCase()
+      .replace(/,/g, ".");
+    const visNorm = q.visual ? JSON.stringify(q.visual).replace(/\s+/g, "") : "";
+    return `${promptNorm}||${ansNorm}||${visNorm}`;
+  }
+
+  /* ---------------- 2. BỘ ĐÁNH GIÁ BIỂU THỨC TOÁN AN TOÀN & SINH CÂU TỪ KHUÔN MẪU ---------------- */
+  function safeEvalMath(expr, scope) {
+    if (typeof expr === "number") return expr;
+    const raw = String(expr || "").trim();
+    if (!raw) return "";
+    // Chỉ cho phép biểu thức toán học, chặn mọi truy cập đối tượng hệ thống
+    if (/(window|document|globalThis|localStorage|sessionStorage|fetch|XMLHttpRequest|eval|Function|constructor|prototype|__proto__|import|require|alert|prompt|confirm)/i.test(raw)) {
+      throw new Error("Biểu thức không hợp lệ");
+    }
+    const keys = Object.keys(scope || {});
+    const vals = keys.map((k) => scope[k]);
+    const fn = new Function(...keys, "Math", "gcd", "fmt", `"use strict"; return (${raw});`);
+    return fn(...vals, Math, gcd, fmtVal);
+  }
+
+  function interpolateTemplate(tplStr, scope) {
+    return String(tplStr || "").replace(/\{([^}]+)\}/g, (_, token) => {
+      const t = token.trim();
+      if (t.startsWith("=")) {
+        try {
+          return fmtVal(safeEvalMath(t.slice(1).trim(), scope));
+        } catch {
+          return "?";
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(scope, t)) {
+        return fmtVal(scope[t]);
+      }
+      try {
+        return fmtVal(safeEvalMath(t, scope));
+      } catch {
+        return `{${t}}`;
+      }
+    });
+  }
+
+  function sampleVariables(varsDef) {
+    const scope = {};
+    if (!varsDef || typeof varsDef !== "object") return scope;
+    for (const [name, spec] of Object.entries(varsDef)) {
+      if (Array.isArray(spec) && spec.length) {
+        scope[name] = pick(spec);
+      } else if (spec && typeof spec === "object") {
+        if (Array.isArray(spec.choices) && spec.choices.length) {
+          scope[name] = pick(spec.choices);
+        } else {
+          const min = Number(spec.min ?? 1);
+          const max = Number(spec.max ?? 10);
+          const step = Number(spec.step || 1);
+          if (step > 0 && step !== 1) {
+            const steps = Math.max(0, Math.floor((max - min) / step));
+            const val = min + rand(0, steps) * step;
+            scope[name] = Math.round(val * 1000) / 1000;
+          } else {
+            scope[name] = rand(min, max);
+          }
+        }
+      } else {
+        scope[name] = spec;
+      }
+    }
+    return scope;
+  }
+
+  function instantiateTemplate(tpl) {
+    if (!tpl || !tpl.vars) return null;
+    let chosenScope = null;
+
+    for (let attempt = 0; attempt < 60; attempt++) {
+      const sc = sampleVariables(tpl.vars);
+      if (tpl.constraints && String(tpl.constraints).trim()) {
+        try {
+          if (!safeEvalMath(tpl.constraints, sc)) continue;
+        } catch {
+          continue;
+        }
+      }
+      chosenScope = sc;
+      break;
+    }
+    if (!chosenScope) return null;
+
+    const variants = Array.isArray(tpl.promptVariants) && tpl.promptVariants.length
+      ? tpl.promptVariants
+      : [tpl.promptTemplate];
+    const promptTpl = pick(variants.filter(Boolean));
+    if (!promptTpl) return null;
+
+    const prompt = interpolateTemplate(promptTpl, chosenScope).trim();
+    let ansRaw = "";
+    try {
+      if (tpl.answerExpr && String(tpl.answerExpr).trim()) {
+        ansRaw = fmtVal(safeEvalMath(tpl.answerExpr, chosenScope));
+      } else if (tpl.answerTemplate) {
+        ansRaw = interpolateTemplate(tpl.answerTemplate, chosenScope).trim();
+      }
+    } catch {
+      return null;
+    }
+    if (!ansRaw || ansRaw === "NaN" || ansRaw === "undefined") return null;
+
+    const explanation = tpl.explainTemplate
+      ? interpolateTemplate(tpl.explainTemplate, { ...chosenScope, ans: ansRaw }).trim()
+      : `Kết quả đúng là ${ansRaw}.`;
+
+    // Xử lý hình ảnh động (SVG tham số hoặc loại visual gốc của web)
+    let visual = null;
+    if (tpl.visualSpec && typeof tpl.visualSpec === "object") {
+      if (tpl.visualSpec.type === "rawsvg" && tpl.visualSpec.svgTemplate) {
+        const renderedSvg = interpolateTemplate(tpl.visualSpec.svgTemplate, chosenScope);
+        if (/<svg[\s\S]*<\/svg>/i.test(renderedSvg) && !/<script|on\w+\s*=/i.test(renderedSvg)) {
+          visual = { type: "rawsvg", svg: renderedSvg };
+        }
+      } else if (tpl.visualSpec.type === "clock") {
+        visual = {
+          type: "clock",
+          h: Number(safeEvalMath(tpl.visualSpec.h || "h", chosenScope)) || 3,
+          m: Number(safeEvalMath(tpl.visualSpec.m || "m", chosenScope)) || 0
+        };
+      } else if (tpl.visualSpec.type === "shape" && tpl.visualSpec.shape) {
+        visual = { type: "shape", shape: String(tpl.visualSpec.shape) };
+      } else if (tpl.visualSpec.type === "bar" && Array.isArray(tpl.visualSpec.valuesExpr)) {
+        try {
+          visual = {
+            type: "bar",
+            labels: tpl.visualSpec.labels || ["A", "B", "C", "D"],
+            values: tpl.visualSpec.valuesExpr.map((ex) => Number(safeEvalMath(ex, chosenScope)) || 1)
+          };
+        } catch (_) {}
+      }
+    }
+
+    const q = {
+      prompt,
+      answer: String(ansRaw),
+      explanation,
+      visual,
+      type: tpl.kind || "mixed",
+      _fromLearned: tpl.id
+    };
+
+    if (Array.isArray(tpl.customOptionsExpr) && tpl.customOptionsExpr.length >= 4) {
+      try {
+        const opts = tpl.customOptionsExpr.map((ex) => interpolateTemplate(String(ex), { ...chosenScope, ans: ansRaw }));
+        const uniq = [...new Set(opts.map((x) => x.trim()).filter(Boolean))];
+        if (uniq.length >= 4 && uniq.includes(q.answer)) q.customOptions = uniq.slice(0, 4);
+      } catch (_) {}
+    }
+
+    return q;
+  }
+
+  // Được gọi từ hook trong makeQuestion(l, diff)
+  function tryGenerate(lesson, diff) {
+    if (!templates.length || mixRatio <= 0) return null;
+    const g = Number(lesson?.grade) || 1;
+    const k = String(lesson?.kind || "mixed");
+    const titleLow = String(lesson?.title || "").toLowerCase();
+
+    const activePool = templates.filter((t) => {
+      if (t.enabled === false) return false;
+      if (Number(t.grade) !== g) return false;
+      if (t.kind && t.kind !== "mixed" && k !== "mixed" && t.kind !== k) return false;
+      if (t.level && diff && diff !== "mixed" && t.level !== "any" && t.level !== diff) return false;
+      if (Array.isArray(t.keywords) && t.keywords.length && k !== "mixed") {
+        // Nếu khuôn mẫu gắn từ khóa hẹp, ưu tiên khớp từ khóa hoặc khớp đúng kind
+        const hitKw = t.keywords.some((kw) => titleLow.includes(String(kw).toLowerCase()));
+        if (!hitKw && Math.random() > 0.35) return false;
+      }
+      return true;
+    });
+
+    if (!activePool.length) return null;
+    if (Math.random() * 100 > mixRatio) return null;
+
+    const picked = pick(activePool);
+    return instantiateTemplate(picked);
+  }
+
+  /* ---------------- 3. ĐỌC FILE WORD (.DOCX) TRỰC TIẾP TRÊN TRÌNH DUYỆT (CHỮ + ẢNH NHÚNG) ---------------- */
+  async function extractDocxContent(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const view = new DataView(arrayBuffer);
+
+    // Tìm End of Central Directory (0x06054b50)
+    let eocd = -1;
+    for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+      if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error("File .docx không đúng định dạng ZIP.");
+
+    const cdCount = view.getUint16(eocd + 10, true);
+    const cdOffset = view.getUint32(eocd + 16, true);
+    const dec = new TextDecoder("utf-8");
+
+    async function inflateRaw(slice) {
+      if (typeof DecompressionStream === "undefined") {
+        throw new Error("Trình duyệt không hỗ trợ giải nén .docx, vui lòng dùng Chrome/Edge mới nhất hoặc xuất PDF/Ảnh.");
+      }
+      const ds = new DecompressionStream("deflate-raw");
+      const writer = ds.writable.getWriter();
+      writer.write(slice);
+      writer.close();
+      const resp = new Response(ds.readable);
+      return new Uint8Array(await resp.arrayBuffer());
+    }
+
+    let docXml = "";
+    const mediaImages = [];
+    let pos = cdOffset;
+
+    for (let i = 0; i < cdCount && pos < bytes.length; i++) {
+      if (view.getUint32(pos, true) !== 0x02014b50) break;
+      const method = view.getUint16(pos + 10, true);
+      const compSize = view.getUint32(pos + 20, true);
+      const nameLen = view.getUint16(pos + 28, true);
+      const extraLen = view.getUint16(pos + 30, true);
+      const commentLen = view.getUint16(pos + 32, true);
+      const localOff = view.getUint32(pos + 42, true);
+      const fileName = dec.decode(bytes.subarray(pos + 46, pos + 46 + nameLen));
+      pos += 46 + nameLen + extraLen + commentLen;
+
+      const isDocXml = fileName === "word/document.xml";
+      const isImg = /^word\/media\/.+\.(png|jpe?g|webp)$/i.test(fileName) && mediaImages.length < 4;
+      if (!isDocXml && !isImg) continue;
+
+      const lNameLen = view.getUint16(localOff + 26, true);
+      const lExtraLen = view.getUint16(localOff + 28, true);
+      const dataStart = localOff + 30 + lNameLen + lExtraLen;
+      const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+      const rawBytes = method === 0 ? compSlice : (method === 8 ? await inflateRaw(compSlice) : null);
+      if (!rawBytes) continue;
+
+      if (isDocXml) {
+        docXml = dec.decode(rawBytes);
+      } else if (isImg && rawBytes.length < 1800000) {
+        let bin = "";
+        for (let k = 0; k < rawBytes.length; k++) bin += String.fromCharCode(rawBytes[k]);
+        const ext = fileName.split(".").pop().toLowerCase();
+        const mimeType = ext === "png" ? "image/png" : (ext === "webp" ? "image/webp" : "image/jpeg");
+        mediaImages.push({ mimeType, base64: btoa(bin) });
+      }
+    }
+
+    if (!docXml) throw new Error("Không tìm thấy nội dung văn bản trong file .docx.");
+    const xmlDoc = new DOMParser().parseFromString(docXml, "application/xml");
+    const paras = Array.from(xmlDoc.getElementsByTagName("w:p"));
+    const lines = paras.map((p) => {
+      const runs = Array.from(p.getElementsByTagName("w:t")).map((t) => t.textContent || "");
+      return runs.join("").trim();
+    }).filter(Boolean);
+
+    return { text: lines.join("\n"), mediaImages };
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || "");
+        const idx = res.indexOf(",");
+        resolve(idx >= 0 ? res.slice(idx + 1) : res);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  /* ---------------- 4. BỘ PHÂN TÍCH ĐỀ MẪU THÀNH KHUÔN MẪU ĐỘNG (AI + OFFLINE) ---------------- */
+  function buildDistillPrompt(grade, extraHint, expandMode) {
+    return `Bạn là chuyên gia thiết kế chương trình Toán Tiểu học Việt Nam (CT GDPT 2018 - bộ Kết nối tri thức) và kỹ sư sinh đề toán động.
+NHIỆM VỤ: ${expandMode
+  ? "Từ khuôn mẫu câu hỏi bên dưới, hãy SÁNG TẠO & PHÁT TRIỂN THÊM 2 đến 3 khuôn mẫu biến thể mới linh hoạt hơn (ví dụ: đảo chiều bài toán, đổi ngữ cảnh thực tế, nâng mức độ tư duy) cho Toán Lớp " + grade
+  : "Phân tích file/đề mẫu (gồm cả chữ và hình ảnh minh họa nếu có) dành cho Toán Lớp " + grade + ". KHÔNG SAO CHÉP NGUYÊN ĐỀ GỐC. Hãy học các dạng bài, cấu trúc câu hỏi và dạng hình vẽ trong đề rồi chuyển hóa thành các KHUÔN MẪU ĐỘNG (Parameterized Templates) để phần mềm tự sinh vô hạn câu mới khác số liệu, khác bối cảnh, không bao giờ trùng lặp."}
+${extraHint ? "Ghi chú thêm của Admin: " + extraHint : ""}
+
+QUY TẮC BẮT BUỘC:
+1. Trả về DUY NHẤT một mảng JSON hợp lệ (không bọc markdown, không giải thích ngoài JSON).
+2. Mỗi phần tử JSON có cấu trúc chính xác sau:
+{
+  "title": "Tên ngắn gọn của dạng bài (VD: Bài toán nhiều hơn có đổi bối cảnh)",
+  "grade": ${grade},
+  "kind": "chọn 1 trong: addsub, muldiv, number, geometry, 3d, measure, clock, timecalc, word, fraction, decimal, percent, motion, expression, bar, probability, angle, mixed",
+  "level": "chọn 1 trong: easy, medium, hard",
+  "vars": {
+    "a": {"min": 12, "max": 45, "step": 1},
+    "b": {"min": 5, "max": 25, "step": 1},
+    "ten": ["An", "Bình", "Lan", "Minh", "Khôi", "Hà"],
+    "vat": ["quyển vở", "cái bút chì", "viên bi", "nhãn vở"]
+  },
+  "constraints": "biểu thức JS đúng cho mọi nghiệm hợp lệ của học sinh lớp ${grade} (VD: a > b && a + b <= 99)",
+  "promptVariants": [
+    "Cách hỏi 1 dùng biến {ten}, {a}, {b}, {vat}...",
+    "Cách hỏi 2 diễn đạt tự nhiên khác đi một chút để đề luôn phong phú..."
+  ],
+  "answerExpr": "biểu thức JS tính đúng kết quả (VD: a + b)",
+  "explainTemplate": "Lời giải chi tiết theo phong cách tiểu học dùng {a}, {b} và {=a+b}",
+  "visualSpec": null
+}
+3. XỬ LÝ HÌNH ẢNH / HÌNH VẼ TRONG FILE ĐỀ:
+   - Nếu câu trong đề gốc có hình hình học (hình vuông, chữ nhật, tam giác, đoạn thẳng, sơ đồ đoạn thẳng, biểu đồ...), hãy tạo "visualSpec": {"type":"rawsvg", "svgTemplate":"<svg width='360' height='150' viewBox='0 0 360 150' xmlns='http://www.w3.org/2000/svg'>... dùng {a}, {b} làm nhãn kích thước ...</svg>"} sạch, rõ nét, không có thẻ script.
+   - Nếu là câu xem đồng hồ, dùng {"type":"clock", "h":"h", "m":"m"}.
+   - Nếu là biểu đồ cột, dùng {"type":"bar", "labels":["A","B","C","D"], "valuesExpr":["a","b","c","d"]}.
+   - Nếu câu chỉ cần chữ số thì để "visualSpec": null.
+4. Đảm bảo biểu thức answerExpr và constraints luôn cho số tự nhiên/thập phân đẹp, đúng kiến thức Lớp ${grade}, không ra số âm hay số lẻ xấu.`;
+  }
+
+  async function callGeminiDistiller(parts, grade, extraHint, expandMode) {
+    const apiKey = (localStorage.getItem(LS_KEY_API) || "").trim();
+    if (!apiKey) throw new Error("Vui lòng nhập Gemini API Key ở khung cấu hình phía trên (lưu riêng trên máy Admin).");
+    const model = (localStorage.getItem(LS_KEY_MODEL) || "gemini-2.5-flash").trim();
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const body = {
+      contents: [{
+        role: "user",
+        parts: [{ text: buildDistillPrompt(grade, extraHint, expandMode) }, ...parts]
+      }],
+      generationConfig: {
+        temperature: 0.55,
+        responseMimeType: "application/json"
+      }
+    };
+
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+
+    if (!resp.ok) {
+      const errTxt = await resp.text().catch(() => "");
+      throw new Error(`Lỗi gọi AI (${resp.status}): ${errTxt.slice(0, 180)}`);
+    }
+
+    const data = await resp.json();
+    const rawText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+    const jsonMatch = rawText.match(/\[[\s\S]*\]/);
+    if (!jsonMatch) throw new Error("AI trả về sai định dạng JSON. Vui lòng thử lại!");
+    const parsed = JSON.parse(jsonMatch[0]);
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error("Không rút trích được dạng bài nào từ nội dung gửi lên.");
+
+    return parsed.map((item, idx) => ({
+      id: "tpl_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+      title: String(item.title || `Dạng toán học hỏi #${idx + 1}`).trim(),
+      grade: Number(item.grade) || grade,
+      kind: KIND_LABELS[item.kind] ? item.kind : "mixed",
+      level: ["easy", "medium", "hard"].includes(item.level) ? item.level : "medium",
+      vars: item.vars && typeof item.vars === "object" ? item.vars : {},
+      constraints: String(item.constraints || ""),
+      promptVariants: Array.isArray(item.promptVariants) && item.promptVariants.length
+        ? item.promptVariants.map(String)
+        : [String(item.promptTemplate || "")],
+      answerExpr: String(item.answerExpr || ""),
+      answerTemplate: String(item.answerTemplate || ""),
+      explainTemplate: String(item.explainTemplate || ""),
+      visualSpec: item.visualSpec || null,
+      enabled: true,
+      createdAt: new Date().toISOString()
+    }));
+  }
+
+  // Chế độ phân tích nhanh ngoại tuyến (không cần API Key) cho văn bản / file .docx / .txt
+  function offlineAutoLearnFromText(text, grade) {
+    const rawLines = String(text || "")
+      .replace(/\r/g, "\n")
+      .split(/\n+/)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 10);
+
+    // Gộp các dòng thành từng câu hỏi
+    const blocks = [];
+    for (const ln of rawLines) {
+      if (/^(?:Câu|Bài)\s*\d+/i.test(ln) || !blocks.length) {
+        blocks.push(ln.replace(/^(?:Câu|Bài)\s*\d+\s*(?:\([^)]*\))?\s*[:.]?\s*/i, "").trim());
+      } else if (!/^[A-D]\s*[.):]/i.test(ln)) {
+        blocks[blocks.length - 1] += " " + ln;
+      }
+    }
+
+    const out = [];
+    const namesPool = ["An", "Bình", "Lan", "Minh", "Khôi", "Hà", "Nam", "Vy"];
+
+    blocks.slice(0, 12).forEach((qText, idx) => {
+      // Nhận diện phép tính cơ bản có 2 số nguyên: a + b, a - b, a × b, a : b
+      const exprMatch = qText.match(/(\d+)\s*([+\-−×x*:÷])\s*(\d+)/);
+      if (exprMatch) {
+        const n1 = Number(exprMatch[1]), op = exprMatch[2], n2 = Number(exprMatch[3]);
+        const isAdd = op === "+";
+        const isSub = op === "-" || op === "−";
+        const isMul = op === "×" || op === "x" || op === "*";
+        const isDiv = op === ":" || op === "÷";
+
+        const min1 = Math.max(1, Math.floor(n1 * 0.6)), max1 = Math.max(min1 + 8, Math.ceil(n1 * 1.4));
+        const min2 = Math.max(1, Math.floor(n2 * 0.6)), max2 = Math.max(min2 + 5, Math.ceil(n2 * 1.4));
+        const jsOp = isAdd ? "+" : isSub ? "-" : isMul ? "*" : "/";
+        const dispOp = isAdd ? "+" : isSub ? "−" : isMul ? "×" : ":";
+        const promptTpl = qText.replace(exprMatch[0], `{a} ${dispOp} {b}`);
+
+        out.push({
+          id: "tpl_off_" + Date.now() + "_" + idx,
+          title: `Phép ${isAdd ? "cộng" : isSub ? "trừ" : isMul ? "nhân" : "chia"} học từ đề mẫu #${idx + 1}`,
+          grade,
+          kind: (isAdd || isSub) ? "addsub" : "muldiv",
+          level: "medium",
+          vars: { a: { min: min1, max: max1, step: 1 }, b: { min: min2, max: max2, step: 1 } },
+          constraints: isSub ? "a > b" : (isDiv ? "b > 1 && a % b === 0 && a > b" : "a > 0 && b > 0"),
+          promptVariants: [promptTpl],
+          answerExpr: `a ${jsOp} b`,
+          explainTemplate: `Thực hiện phép tính: {a} ${dispOp} {b} = {=a ${jsOp} b}.`,
+          visualSpec: null,
+          enabled: true,
+          createdAt: new Date().toISOString()
+        });
+        return;
+      }
+
+      // Nhận diện bài toán lời văn có 2 số tự nhiên
+      const nums = [...qText.matchAll(/\b(\d+)\b/g)].map((m) => Number(m[1]));
+      if (nums.length >= 2) {
+        const a0 = nums[0], b0 = nums[1];
+        const isSubWord = /bớt|còn lại|ít hơn|đã bán|cho đi|ngắn hơn|kém/i.test(qText);
+        const isMulWord = /mỗi.*có|gấp.*lần|tất cả.*mấy/i.test(qText) && grade >= 2 && b0 <= 9;
+        let replaced = qText
+          .replace(new RegExp(`\\b${a0}\\b`), "{a}")
+          .replace(new RegExp(`\\b${b0}\\b`), "{b}")
+          .replace(/\b(An|Bình|Lan|Minh|Hà|Nam|Mai|Hoa)\b/, "{ten}");
+        const jsOp = isMulWord ? "*" : (isSubWord ? "-" : "+");
+        const dispOp = isMulWord ? "×" : (isSubWord ? "−" : "+");
+
+        out.push({
+          id: "tpl_off_" + Date.now() + "_" + idx,
+          title: `Bài toán lời văn học từ đề mẫu #${idx + 1}`,
+          grade,
+          kind: "word",
+          level: "medium",
+          vars: {
+            a: { min: Math.max(2, Math.floor(a0 * 0.7)), max: Math.max(10, Math.ceil(a0 * 1.4)), step: 1 },
+            b: { min: Math.max(2, Math.floor(b0 * 0.7)), max: Math.max(8, Math.ceil(b0 * 1.4)), step: 1 },
+            ten: namesPool
+          },
+          constraints: isSubWord ? "a > b" : "a > 0 && b > 0",
+          promptVariants: [replaced],
+          answerExpr: `a ${jsOp} b`,
+          explainTemplate: `Ta tính: {a} ${dispOp} {b} = {=a ${jsOp} b}.`,
+          visualSpec: null,
+          enabled: true,
+          createdAt: new Date().toISOString()
+        });
+      }
+    });
+
+    return out;
+  }
+
+  /* ---------------- 5. ĐỒNG BỘ KHO KHUÔN MẪU VỚI FIREBASE REST API ---------------- */
+  async function loadTemplatesFromCloud() {
+    // Đọc cache cục bộ trước để sẵn sàng ngay
+    try {
+      const cached = JSON.parse(localStorage.getItem(LS_KEY_TPLS) || "[]");
+      if (Array.isArray(cached)) templates = cached;
+    } catch (_) {}
+
+    try {
+      const resp = await fetch(`${getFbBaseUrl()}/math_app/learned_templates.json`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && typeof data === "object") {
+          templates = Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
+          localStorage.setItem(LS_KEY_TPLS, JSON.stringify(templates));
+        } else if (data === null) {
+          templates = [];
+          localStorage.setItem(LS_KEY_TPLS, "[]");
+        }
+      }
+    } catch (e) {
+      console.warn("SmartExamLearner offline cache mode:", e);
+    }
+    updateBadgeAndList();
+  }
+
+  async function saveTemplateToCloud(tpl) {
+    const idx = templates.findIndex((x) => x.id === tpl.id);
+    if (idx >= 0) templates[idx] = tpl;
+    else templates.unshift(tpl);
+    try { localStorage.setItem(LS_KEY_TPLS, JSON.stringify(templates)); } catch (_) {}
+
+    try {
+      await fetch(`${getFbBaseUrl()}/math_app/learned_templates/${encodeURIComponent(tpl.id)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(tpl)
+      });
+    } catch (e) {
+      console.warn("Lỗi đồng bộ Firebase:", e);
+    }
+    updateBadgeAndList();
+  }
+
+  async function deleteTemplateFromCloud(id) {
+    templates = templates.filter((x) => x.id !== id);
+    try { localStorage.setItem(LS_KEY_TPLS, JSON.stringify(templates)); } catch (_) {}
+    try {
+      await fetch(`${getFbBaseUrl()}/math_app/learned_templates/${encodeURIComponent(id)}.json`, {
+        method: "DELETE"
+      });
+    } catch (_) {}
+    updateBadgeAndList();
+  }
+
+  /* ---------------- 6. GIAO DIỆN QUẢN TRỊ "HỌC HỎI ĐỀ MẪU" ---------------- */
+  function setStatus(msg, type = "info") {
+    const el = document.getElementById("slStatus");
+    if (!el) return;
+    el.className = `sl-status show ${type}`;
+    el.innerHTML = msg;
+  }
+
+  function updateBadgeAndList() {
+    const b = document.getElementById("admLearnerCount");
+    if (b) b.textContent = String(templates.length);
+    renderTemplatesList();
+  }
+
+  function renderSamplePreview(tpl) {
+    const samples = [];
+    const seen = new Set();
+    for (let i = 0; i < 18 && samples.length < 3; i++) {
+      const q = instantiateTemplate(tpl);
+      if (!q) continue;
+      const sig = canonicalSig(q);
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      samples.push(q);
+    }
+    if (!samples.length) {
+      return `<div class="sl-preview-box" style="color:#b91c1c">⚠️ Khuôn mẫu chưa sinh được biến thể hợp lệ (hãy kiểm tra miền biến số / điều kiện).</div>`;
+    }
+    return `
+      <div class="sl-preview-box">
+        <b>🎲 3 biến thể sinh tự động khác nhau (0% trùng lặp):</b>
+        ${samples.map((q, i) => `
+          <div class="sl-preview-sample">
+            <div><b>Biến thể ${i + 1}:</b> ${esc(q.prompt)}</div>
+            ${q.visual && q.visual.type === "rawsvg" ? `<div class="sl-preview-vis">${q.visual.svg}</div>` : ""}
+            <div style="color:#0f766e"><b>Đáp án:</b> ${esc(q.answer)} · <span style="color:#475569">${esc(q.explanation)}</span></div>
+          </div>`).join("")}
+      </div>`;
+  }
+
+  function renderTemplatesList() {
+    const draftWrap = document.getElementById("slDraftList");
+    const savedWrap = document.getElementById("slSavedList");
+    if (!draftWrap || !savedWrap) return;
+
+    // 1. Khuôn mẫu vừa học (chờ Admin kiểm tra & duyệt lưu)
+    if (draftTemplates.length) {
+      draftWrap.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+          <b style="color:#92400e;font-size:13.5px">✨ Vừa học được ${draftTemplates.length} dạng mới (Kiểm tra & Duyệt lưu):</b>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="sl-btn sl-btn-teal" id="slApproveAllBtn">💾 Lưu tất cả vào Kho</button>
+            <button type="button" class="sl-btn sl-btn-soft" id="slDiscardDraftBtn">✕ Bỏ nháp</button>
+          </div>
+        </div>
+        ${draftTemplates.map((t) => renderTemplateCard(t, true)).join("")}`;
+    } else {
+      draftWrap.innerHTML = "";
+    }
+
+    // 2. Kho khuôn mẫu đã lưu trên hệ thống
+    const fGrade = document.getElementById("slFilterGrade")?.value || "all";
+    const fKw = (document.getElementById("slFilterSearch")?.value || "").toLowerCase().trim();
+    const shown = templates.filter((t) => {
+      if (fGrade !== "all" && String(t.grade) !== fGrade) return false;
+      if (fKw && !`${t.title} ${t.kind} ${(t.promptVariants || []).join(" ")}`.toLowerCase().includes(fKw)) return false;
+      return true;
+    });
+
+    savedWrap.innerHTML = shown.length
+      ? shown.map((t) => renderTemplateCard(t, false)).join("")
+      : `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13px">Chưa có khuôn mẫu nào trong kho cho bộ lọc này. Hãy tải file đề ở cột trái để web bắt đầu học hỏi!</div>`;
+  }
+
+  function renderTemplateCard(t, isDraft) {
+    const sampleLine = (t.promptVariants && t.promptVariants[0]) || t.promptTemplate || "";
+    const hasVis = Boolean(t.visualSpec);
+    return `
+      <div class="sl-tpl-item ${isDraft ? "is-draft" : ""} ${t.enabled === false ? "is-off" : ""}" data-tplid="${esc(t.id)}">
+        <div class="sl-tpl-head">
+          <div class="sl-tpl-title">${esc(t.title)}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="sl-btn sl-btn-soft" style="padding:4px 8px;font-size:11.5px" data-slact="preview" data-draft="${isDraft ? "1" : "0"}" data-id="${esc(t.id)}">🎲 Sinh thử</button>
+            ${isDraft
+              ? `<button type="button" class="sl-btn sl-btn-teal" style="padding:4px 8px;font-size:11.5px" data-slact="approve" data-id="${esc(t.id)}">💾 Lưu</button>
+                 <button type="button" class="sl-btn sl-btn-red" style="padding:4px 8px;font-size:11.5px" data-slact="dropdraft" data-id="${esc(t.id)}">✕</button>`
+              : `<button type="button" class="sl-btn sl-btn-amber" style="padding:4px 8px;font-size:11.5px" data-slact="expand" data-id="${esc(t.id)}" title="Phát triển thêm dạng biến thể nâng cao">✨ Mở rộng</button>
+                 <button type="button" class="sl-btn sl-btn-soft" style="padding:4px 8px;font-size:11.5px" data-slact="toggle" data-id="${esc(t.id)}">${t.enabled === false ? "▶️ Bật" : "⏸️ Tắt"}</button>
+                 <button type="button" class="sl-btn sl-btn-red" style="padding:4px 8px;font-size:11.5px" data-slact="delete" data-id="${esc(t.id)}">🗑️</button>`
+            }
+          </div>
+        </div>
+        <div class="sl-pills">
+          <span class="sl-pill">Lớp ${t.grade}</span>
+          <span class="sl-pill">${esc(KIND_LABELS[t.kind] || t.kind)}</span>
+          <span class="sl-pill">${t.level === "easy" ? "Cơ bản" : t.level === "hard" ? "Nâng cao" : "Vận dụng"}</span>
+          ${hasVis ? `<span class="sl-pill is-vis">🖼️ Có hình vẽ động</span>` : ""}
+          ${isDraft ? `<span class="sl-pill is-draft">Bản nháp</span>` : ""}
+        </div>
+        <div class="sl-tpl-body">
+          <div><b>Khuôn đề:</b> ${esc(sampleLine)}</div>
+          <div style="margin-top:3px;color:#475569"><b>Công thức đáp án:</b> <code>${esc(t.answerExpr || t.answerTemplate)}</code>${t.constraints ? ` · <b>Điều kiện:</b> <code>${esc(t.constraints)}</code>` : ""}</div>
+        </div>
+        <div class="sl-preview-slot"></div>
+      </div>`;
+  }
+
+  function mountAdminLearnerTab() {
+    const tabBar = document.getElementById("adminSubtabs");
+    const adminPage = document.getElementById("page-admin");
+    if (!tabBar || !adminPage || document.getElementById("atab-learner")) return;
+
+    // 1. Gắn nút tab mới trên thanh quản trị
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "subtab";
+    btn.dataset.atab = "learner";
+    btn.innerHTML = `🧠 Học hỏi đề mẫu <span class="subtab-count" id="admLearnerCount">${templates.length}</span>`;
+    tabBar.appendChild(btn);
+
+    // 2. Gắn khung nội dung #atab-learner
+    const pane = document.createElement("div");
+    pane.className = "subpane";
+    pane.id = "atab-learner";
+    const savedKey = localStorage.getItem(LS_KEY_API) || "";
+    const savedModel = localStorage.getItem(LS_KEY_MODEL) || "gemini-2.5-flash";
+
+    pane.innerHTML = `
+      <div class="sl-grid">
+        <div class="sl-card">
+          <h3>📤 Nạp file đề mẫu để hệ thống học hỏi</h3>
+          <p class="sl-sub">Gửi đề kiểm tra (Ảnh, PDF, Word <code>.docx</code> hoặc dán văn bản). Web sẽ <b>rút trích cấu trúc dạng bài &amp; hình vẽ</b> thành khuôn mẫu biến số động để tự sinh đề mới linh hoạt, không dùng nguyên đề gốc.</p>
+
+          <div class="sl-key-box">
+            <div style="font-size:12.5px;font-weight:800;color:#1e3a8a">🔑 Gemini API Key (Chỉ lưu cục bộ trên máy Admin — Không lộ lên GitHub)</div>
+            <div class="sl-key-row">
+              <input type="password" id="slApiKeyInput" value="${esc(savedKey)}" placeholder="Dán Gemini API Key (để trống nếu dùng chế độ học nhanh ngoại tuyến)">
+              <select id="slModelSelect" title="Chọn mô hình AI">
+                <option value="gemini-2.5-flash" ${savedModel === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash</option>
+                <option value="gemini-2.0-flash" ${savedModel === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option>
+              </select>
+              <button type="button" class="sl-btn sl-btn-soft" id="slSaveKeyBtn">Lưu Key</button>
+            </div>
+          </div>
+
+          <div class="sl-form-row">
+            <div>
+              <label for="slGradeSel">Áp dụng cho khối lớp</label>
+              <select id="slGradeSel">
+                <option value="1">Lớp 1</option>
+                <option value="2">Lớp 2</option>
+                <option value="3" selected>Lớp 3</option>
+                <option value="4">Lớp 4</option>
+                <option value="5">Lớp 5</option>
+              </select>
+            </div>
+            <div>
+              <label for="slHintInput">Gợi ý hướng học (tùy chọn)</label>
+              <input id="slHintInput" placeholder="VD: Tập trung dạng toán lời văn, hình học...">
+            </div>
+          </div>
+
+          <div class="sl-dropzone" id="slDropzone">
+            <input type="file" id="slFileInput" accept=".docx,.pdf,.txt,image/png,image/jpeg,image/webp" hidden>
+            <b>📁 Bấm chọn hoặc kéo thả file đề mẫu vào đây</b>
+            <small>Hỗ trợ Ảnh chụp đề (.jpg, .png), PDF (.pdf), Word (.docx kèm hình) hoặc .txt</small>
+          </div>
+          <div id="slFileInfo" class="sl-file-info" hidden></div>
+
+          <label class="sl-lbl" for="slRawText">Hoặc dán trực tiếp nội dung câu hỏi / đề mẫu:</label>
+          <textarea id="slRawText" class="sl-textarea" placeholder="VD: Câu 1: Một cửa hàng có 45 kg gạo, đã bán 18 kg gạo. Hỏi cửa hàng còn lại bao nhiêu ki-lô-gam gạo?"></textarea>
+
+          <div class="sl-actions">
+            <button type="button" class="sl-btn sl-btn-blue" id="slRunAiLearn">🧠 Học sâu bằng AI (Đọc cả Ảnh/PDF/Word)</button>
+            <button type="button" class="sl-btn sl-btn-teal" id="slRunOfflineLearn">⚡ Học nhanh ngoại tuyến (Không cần Key)</button>
+          </div>
+          <div id="slStatus" class="sl-status"></div>
+        </div>
+
+        <div class="sl-card">
+          <h3>📚 Kho khuôn mẫu động đã học (Đồng bộ Firebase)</h3>
+          <p class="sl-sub">Các khuôn mẫu đang bật sẽ tự động được pha trộn khi tạo <b>Bài luyện tập</b> và <b>Đề kiểm tra</b> cùng bộ lọc chống trùng lặp 100%.</p>
+
+          <div class="sl-mix-bar">
+            <span><b>🎛️ Tỷ lệ pha trộn khuôn mẫu đã học:</b></span>
+            <input type="range" id="slMixRange" min="0" max="100" step="5" value="${mixRatio}">
+            <b id="slMixVal" style="color:#1d4ed8">${mixRatio}%</b>
+            <button type="button" class="sl-btn sl-btn-soft" style="margin-left:auto;padding:5px 9px;font-size:12px" id="slRefreshCloudBtn">🔄 Tải lại</button>
+          </div>
+
+          <div class="sl-filter-bar">
+            <select id="slFilterGrade">
+              <option value="all">Tất cả khối</option>
+              <option value="1">Lớp 1</option>
+              <option value="2">Lớp 2</option>
+              <option value="3">Lớp 3</option>
+              <option value="4">Lớp 4</option>
+              <option value="5">Lớp 5</option>
+            </select>
+            <input type="text" id="slFilterSearch" placeholder="🔎 Tìm tên dạng bài đã học..." style="flex:1">
+          </div>
+
+          <div id="slDraftList" style="margin-bottom:12px"></div>
+          <div id="slSavedList" class="sl-tpl-list"></div>
+        </div>
+      </div>
+    `;
+    adminPage.appendChild(pane);
+
+    // Đồng bộ chuyển tab Admin mượt mà
+    tabBar.addEventListener("click", (e) => {
+      const clicked = e.target.closest(".subtab[data-atab]");
+      if (!clicked) return;
+      const target = clicked.dataset.atab;
+      if (target === "learner") {
+        tabBar.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b === clicked));
+        adminPage.querySelectorAll(".subpane").forEach((p) => p.classList.toggle("active", p.id === "atab-learner"));
+        renderTemplatesList();
+      } else {
+        btn.classList.remove("active");
+        pane.classList.remove("active");
+      }
+    });
+
+    // Lưu Key cục bộ
+    document.getElementById("slSaveKeyBtn").addEventListener("click", () => {
+      const k = document.getElementById("slApiKeyInput").value.trim();
+      const m = document.getElementById("slModelSelect").value;
+      localStorage.setItem(LS_KEY_API, k);
+      localStorage.setItem(LS_KEY_MODEL, m);
+      setStatus(k ? "✅ Đã lưu API Key riêng trên máy Admin (không lưu vào mã nguồn)." : "ℹ️ Đã xóa API Key cục bộ.", "ok");
+    });
+
+    // Thanh chỉnh tỷ lệ pha trộn
+    const mixRange = document.getElementById("slMixRange");
+    mixRange.addEventListener("input", () => {
+      mixRatio = Number(mixRange.value) || 0;
+      document.getElementById("slMixVal").textContent = mixRatio + "%";
+      localStorage.setItem(LS_KEY_MIX, String(mixRatio));
+    });
+
+    // Xử lý chọn / kéo thả file
+    const dz = document.getElementById("slDropzone");
+    const fi = document.getElementById("slFileInput");
+    dz.addEventListener("click", () => fi.click());
+    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("is-drag"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("is-drag"));
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault(); dz.classList.remove("is-drag");
+      if (e.dataTransfer.files[0]) handleFileSelected(e.dataTransfer.files[0]);
+    });
+    fi.addEventListener("change", () => {
+      if (fi.files[0]) handleFileSelected(fi.files[0]);
+      fi.value = "";
+    });
+
+    // Nút Học sâu bằng AI
+    document.getElementById("slRunAiLearn").addEventListener("click", async () => {
+      const keyVal = document.getElementById("slApiKeyInput").value.trim();
+      if (keyVal) localStorage.setItem(LS_KEY_API, keyVal);
+      localStorage.setItem(LS_KEY_MODEL, document.getElementById("slModelSelect").value);
+
+      const grade = Number(document.getElementById("slGradeSel").value) || 3;
+      const hint = document.getElementById("slHintInput").value.trim();
+      const pasted = document.getElementById("slRawText").value.trim();
+      const parts = [];
+
+      if (uploadedFileState) {
+        if (uploadedFileState.kind === "binary") {
+          parts.push({ inlineData: { mimeType: uploadedFileState.mimeType, data: uploadedFileState.base64 } });
+        } else {
+          if (uploadedFileState.extractedText) {
+            parts.push({ text: "NỘI DUNG FILE ĐỀ MẪU:\n" + uploadedFileState.extractedText.slice(0, 14000) });
+          }
+          if (uploadedFileState.mediaImages?.length) {
+            uploadedFileState.mediaImages.forEach((im) => {
+              parts.push({ inlineData: { mimeType: im.mimeType, data: im.base64 } });
+            });
+          }
+        }
+      }
+      if (pasted) parts.push({ text: "VĂN BẢN ĐỀ MẪU BỔ SUNG:\n" + pasted.slice(0, 12000) });
+      if (!parts.length) {
+        setStatus("⚠️ Vui lòng chọn 1 file đề mẫu (Ảnh/PDF/Word) hoặc dán câu hỏi vào ô phía trên.", "err");
+        return;
+      }
+
+      const btnAi = document.getElementById("slRunAiLearn");
+      btnAi.disabled = true;
+      setStatus("⏳ AI đang phân tích cấu trúc câu hỏi, hình vẽ và rút trích thành khuôn mẫu biến số động...", "info");
+      try {
+        const learned = await callGeminiDistiller(parts, grade, hint, false);
+        draftTemplates = [...learned, ...draftTemplates];
+        renderTemplatesList();
+        setStatus(`✅ Đã học xong <b>${learned.length} khuôn mẫu động</b>! Hãy bấm <b>🎲 Sinh thử</b> bên cột phải rồi bấm <b>💾 Lưu</b> để đưa vào kho sinh đề.`, "ok");
+      } catch (err) {
+        setStatus("❌ " + esc(err.message || err), "err");
+      } finally {
+        btnAi.disabled = false;
+      }
+    });
+
+    // Nút Học nhanh ngoại tuyến
+    document.getElementById("slRunOfflineLearn").addEventListener("click", () => {
+      const grade = Number(document.getElementById("slGradeSel").value) || 3;
+      const txt = [uploadedFileState?.extractedText || "", document.getElementById("slRawText").value.trim()].filter(Boolean).join("\n");
+      if (!txt) {
+        setStatus("⚠️ Chế độ ngoại tuyến cần file Word (.docx), file .txt hoặc nội dung dán vào ô văn bản. Với file Ảnh/PDF hãy dùng nút Học sâu bằng AI.", "err");
+        return;
+      }
+      const learned = offlineAutoLearnFromText(txt, grade);
+      if (!learned.length) {
+        setStatus("⚠️ Không nhận diện được phép tính/số liệu tự động trong đoạn văn này. Hãy dùng chế độ Học sâu bằng AI.", "err");
+        return;
+      }
+      draftTemplates = [...learned, ...draftTemplates];
+      renderTemplatesList();
+      setStatus(`⚡ Đã rút trích nhanh <b>${learned.length} khuôn mẫu động</b> (ngoại tuyến)! Kiểm tra và bấm <b>Lưu</b> ở cột phải.`, "ok");
+    });
+
+    document.getElementById("slRefreshCloudBtn").addEventListener("click", () => loadTemplatesFromCloud());
+    document.getElementById("slFilterGrade").addEventListener("change", () => renderTemplatesList());
+    document.getElementById("slFilterSearch").addEventListener("input", () => renderTemplatesList());
+
+    // Sự kiện thao tác trên danh sách bản nháp & kho đã lưu
+    pane.addEventListener("click", async (e) => {
+      if (e.target.id === "slApproveAllBtn") {
+        for (const t of draftTemplates) await saveTemplateToCloud(t);
+        draftTemplates = [];
+        renderTemplatesList();
+        setStatus("✅ Đã lưu toàn bộ khuôn mẫu mới vào Kho học hỏi Firebase!", "ok");
+        return;
+      }
+      if (e.target.id === "slDiscardDraftBtn") {
+        draftTemplates = [];
+        renderTemplatesList();
+        return;
+      }
+
+      const actBtn = e.target.closest("[data-slact]");
+      if (!actBtn) return;
+      const act = actBtn.dataset.slact;
+      const id = actBtn.dataset.id;
+
+      if (act === "preview") {
+        const isD = actBtn.dataset.draft === "1";
+        const tpl = (isD ? draftTemplates : templates).find((x) => x.id === id);
+        const slot = actBtn.closest(".sl-tpl-item")?.querySelector(".sl-preview-slot");
+        if (tpl && slot) slot.innerHTML = renderSamplePreview(tpl);
+      } else if (act === "approve") {
+        const tpl = draftTemplates.find((x) => x.id === id);
+        if (tpl) {
+          draftTemplates = draftTemplates.filter((x) => x.id !== id);
+          await saveTemplateToCloud(tpl);
+          setStatus(`✅ Đã lưu khuôn mẫu "${esc(tpl.title)}" vào kho!`, "ok");
+        }
+      } else if (act === "dropdraft") {
+        draftTemplates = draftTemplates.filter((x) => x.id !== id);
+        renderTemplatesList();
+      } else if (act === "toggle") {
+        const tpl = templates.find((x) => x.id === id);
+        if (tpl) {
+          tpl.enabled = tpl.enabled === false;
+          await saveTemplateToCloud(tpl);
+        }
+      } else if (act === "delete") {
+        if (confirm("Xóa khuôn mẫu này khỏi Kho học hỏi?")) {
+          await deleteTemplateFromCloud(id);
+        }
+      } else if (act === "expand") {
+        const tpl = templates.find((x) => x.id === id);
+        if (!tpl) return;
+        actBtn.disabled = true;
+        setStatus(`⏳ Đang phát triển thêm biến thể mở rộng từ "${esc(tpl.title)}"...`, "info");
+        try {
+          const expanded = await callGeminiDistiller(
+            [{ text: "KHUÔN MẪU GỐC CẦN PHÁT TRIỂN THÊM:\n" + JSON.stringify(tpl) }],
+            tpl.grade,
+            "Phát triển dạng toán ngược, bài toán 2 bước hoặc đổi tình huống thực tế mới mẻ hơn.",
+            true
+          );
+          draftTemplates = [...expanded, ...draftTemplates];
+          renderTemplatesList();
+          setStatus(`✨ Đã phát triển thêm <b>${expanded.length} khuôn mẫu mở rộng</b>! Hãy bấm <b>🎲 Sinh thử</b> rồi duyệt lưu.`, "ok");
+        } catch (err) {
+          setStatus("❌ " + esc(err.message || err), "err");
+        } finally {
+          actBtn.disabled = false;
+        }
+      }
+    });
+  }
+
+  async function handleFileSelected(file) {
+    const infoEl = document.getElementById("slFileInfo");
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    setStatus(`⏳ Đang đọc file "${esc(file.name)}"...`, "info");
+
+    try {
+      if (ext === "docx") {
+        const buf = await file.arrayBuffer();
+        const res = await extractDocxContent(buf);
+        uploadedFileState = {
+          name: file.name,
+          kind: "text",
+          extractedText: res.text,
+          mediaImages: res.mediaImages
+        };
+        setStatus(`✅ Đã đọc xong file Word: ${res.text.length} ký tự${res.mediaImages.length ? ` + ${res.mediaImages.length} hình ảnh nhúng` : ""}.`, "ok");
+      } else if (ext === "txt") {
+        const txt = await file.text();
+        uploadedFileState = { name: file.name, kind: "text", extractedText: txt, mediaImages: [] };
+        setStatus(`✅ Đã đọc xong file văn bản (${txt.length} ký tự).`, "ok");
+      } else if (ext === "pdf" || /^image\//.test(file.type)) {
+        const b64 = await fileToBase64(file);
+        uploadedFileState = {
+          name: file.name,
+          kind: "binary",
+          mimeType: file.type || (ext === "pdf" ? "application/pdf" : "image/png"),
+          base64: b64
+        };
+        setStatus(`✅ Đã nạp file ${ext.toUpperCase()} sẵn sàng để AI đọc cả chữ và hình vẽ.`, "ok");
+      } else {
+        throw new Error("Định dạng chưa hỗ trợ. Hãy chọn file .docx, .pdf, .png, .jpg hoặc .txt.");
+      }
+
+      if (infoEl) {
+        infoEl.hidden = false;
+        infoEl.innerHTML = `<span>📎 ${esc(file.name)} (${Math.round(file.size / 1024)} KB)</span><button type="button" class="sl-btn sl-btn-soft" style="padding:3px 8px;font-size:11.5px" id="slClearFileBtn">Bỏ file</button>`;
+        document.getElementById("slClearFileBtn").onclick = () => {
+          uploadedFileState = null;
+          infoEl.hidden = true;
+        };
+      }
+    } catch (err) {
+      uploadedFileState = null;
+      setStatus("❌ " + esc(err.message || err), "err");
+    }
+  }
+
+  window.SmartExamLearner = {
+    canonicalSig,
+    tryGenerate,
+    instantiateTemplate,
+    reload: loadTemplatesFromCloud,
+    getTemplates: () => templates.slice()
+  };
+
+  function boot() {
+    mountAdminLearnerTab();
+    loadTemplatesFromCloud();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT MODULE HỌC HỎI & TẠO ĐỀ THÔNG MINH ==================== -->
 </body>
 </html>
