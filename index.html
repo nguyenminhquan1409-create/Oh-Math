@@ -23832,7 +23832,7 @@ QUY TẮC BẮT BUỘC:
     if (!apiKey) throw new Error("Vui lòng nhập Gemini API Key ở khung cấu hình phía trên (lưu riêng trên máy Admin).");
     const model = (localStorage.getItem(LS_KEY_MODEL) || "gemini-2.5-flash").trim();
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const body = {
       contents: [{
         role: "user",
@@ -23846,10 +23846,12 @@ QUY TẮC BẮT BUỘC:
 
     const resp = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": apiKey
+      },
       body: JSON.stringify(body)
     });
-
     if (!resp.ok) {
       const errTxt = await resp.text().catch(() => "");
       throw new Error(`Lỗi gọi AI (${resp.status}): ${errTxt.slice(0, 180)}`);
@@ -24491,5 +24493,504 @@ QUY TẮC BẮT BUỘC:
 })();
 </script>
 <!-- ==================== HẾT MODULE HỌC HỎI & TẠO ĐỀ THÔNG MINH ==================== -->
+<!-- ==================== MODULE BẢO MẬT PHIÊN ADMIN & GIÁO VIÊN (1 THIẾT BỊ DUY NHẤT) ==================== -->
+<style>
+  .asg-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin: 0 0 12px; padding: 10px 14px; border-radius: 13px;
+    background: linear-gradient(90deg, #eff6ff, #f0fdf4);
+    border: 1.5px solid #bfdbfe; font-size: 13px; color: #1e3a8a;
+  }
+  .asg-bar-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .asg-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); flex: 0 0 9px;
+  }
+  .asg-kick-btn {
+    border: 1.5px solid #fca5a5; background: #fff1f2; color: #b91c1c;
+    border-radius: 9px; padding: 6px 11px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: background .15s;
+  }
+  .asg-kick-btn:hover { background: #ffe4e6; }
+  .asg-float {
+    position: fixed; left: 12px; bottom: 12px; z-index: 9990;
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 11px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.96); border: 1.5px solid #bfdbfe;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+    font-size: 12px; color: #1e3a8a; max-width: calc(100vw - 24px);
+  }
+  .asg-float.is-mini { padding: 6px 9px; gap: 5px; }
+  .asg-float.is-mini .asg-float-detail { display: none; }
+  .asg-float-btn {
+    border: 1px solid #fca5a5; background: #fff1f2; color: #b91c1c;
+    border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+  }
+  .asg-float-btn:hover { background: #ffe4e6; }
+  .asg-float-min {
+    border: 0; background: #e2e8f0; color: #334155; border-radius: 999px;
+    width: 20px; height: 20px; font-size: 11px; font-weight: 800; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; padding: 0;
+  }
+  .asg-overlay {
+    position: fixed; inset: 0; z-index: 999999;
+    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+  }
+  .asg-modal {
+    max-width: 440px; width: 100%; background: #ffffff; border-radius: 18px;
+    padding: 22px 20px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    border: 2px solid #fecaca; font-family: inherit;
+  }
+  .asg-modal h3 { margin: 0 0 8px; font-size: 18px; color: #b91c1c; }
+  .asg-modal p { margin: 0 0 14px; font-size: 14px; line-height: 1.5; color: #334155; }
+  .asg-meta {
+    margin: 0 0 16px; padding: 9px 11px; border-radius: 10px;
+    background: #fef2f2; border: 1px solid #fecaca; font-size: 12.5px; color: #7f1d1d;
+  }
+  .asg-ok-btn {
+    border: 0; border-radius: 11px; padding: 10px 20px; font-size: 14px; font-weight: 800;
+    background: linear-gradient(110deg, #1d4ed8, #2563eb); color: #ffffff; cursor: pointer;
+  }
+  @media print {
+    .asg-bar, .asg-float, .asg-overlay { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
+  const DEFAULT_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const LS_DEVICE_ID = "toanoi_sec_device_id_v2";
+  const LS_TOKEN_PREFIX = "toanoi_sec_session_token_v2_";
+  const POLL_INTERVAL_MS = 5000;
+
+  let isTracking = false;
+  let trackedRole = "";          // "admin" | "teacher"
+  let trackedAccountKey = "";    // sanitized username
+  let trackedCompositeKey = "";  // `${role}_${accountKey}`
+  let isRegistering = false;
+  let isKicking = false;
+  let pollTimer = null;
+  let userInteracted = false;
+  let floatMinimized = false;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function getFbBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
+      return (saved || DEFAULT_FB_URL).replace(/\/+$/, "");
+    } catch {
+      return DEFAULT_FB_URL;
+    }
+  }
+
+  function getDeviceId() {
+    let id = localStorage.getItem(LS_DEVICE_ID);
+    if (!id) {
+      id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+      try { localStorage.setItem(LS_DEVICE_ID, id); } catch (_) {}
+    }
+    return id;
+  }
+
+  function getDeviceLabel() {
+    const ua = navigator.userAgent || "";
+    const os = /Android/i.test(ua) ? "Android"
+      : /iPhone|iPad|iPod/i.test(ua) ? "iOS"
+      : /Windows/i.test(ua) ? "Windows"
+      : /Mac OS/i.test(ua) ? "macOS"
+      : "Thiết bị khác";
+    const br = /Edg\//i.test(ua) ? "Edge"
+      : /Chrome\//i.test(ua) ? "Chrome"
+      : /Firefox\//i.test(ua) ? "Firefox"
+      : /Safari\//i.test(ua) ? "Safari"
+      : "Trình duyệt";
+    return `${os} · ${br}`;
+  }
+
+  function getAppCurrentUser() {
+    try {
+      if (typeof currentUser !== "undefined" && currentUser) return currentUser;
+    } catch (_) {}
+    if (window.currentUser) return window.currentUser;
+    return null;
+  }
+
+  // Nhận diện tài khoản cần khóa 1 thiết bị: Admin và Giáo viên (bỏ qua Học sinh & Khách)
+  function getProtectedRole(u) {
+    if (!u || typeof u !== "object") return null;
+    const role = String(u.role || u.type || "").toLowerCase().trim();
+    const uname = String(u.username || u.user || u.account || "").toLowerCase().trim();
+
+    if (role === "admin" || u.isAdmin === true || uname === "admin") {
+      return "admin";
+    }
+    if (
+      ["student", "hs", "hocsinh", "học sinh", "pupil", "guest", "visitor"].includes(role) ||
+      u.isStudent === true
+    ) {
+      return null;
+    }
+    if (
+      ["teacher", "gv", "giaovien", "giáo viên", "trial", "registered", "teacher_trial", "pro", "vip", "member"].includes(role) ||
+      u.isTeacher === true
+    ) {
+      return "teacher";
+    }
+    // Dự phòng: tài khoản đăng nhập có tên người dùng/email và không gắn nhãn học sinh
+    if ((uname || u.email) && !role && !u.studentCode) {
+      return "teacher";
+    }
+    return null;
+  }
+
+  function getAccountKey(u, role) {
+    const raw = String(u?.username || u?.user || u?.account || u?.email || u?.id || role || "user")
+      .toLowerCase()
+      .trim();
+    return raw.replace(/[^a-z0-9_-]/g, "_") || role || "user";
+  }
+
+  function getDisplayName(u, role) {
+    const label = String(u?.name || u?.fullName || u?.displayName || u?.username || u?.account || "").trim();
+    if (label) return label;
+    return role === "admin" ? "Admin" : "Giáo viên";
+  }
+
+  function sessionUrl(compositeKey, noCache) {
+    const base = `${getFbBaseUrl()}/math_app/active_sessions/${encodeURIComponent(compositeKey)}.json`;
+    return noCache ? `${base}?_t=${Date.now()}` : base;
+  }
+
+  function formatTime(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} (${pad(d.getDate())}/${pad(d.getMonth() + 1)})`;
+  }
+
+  async function fetchRemoteSession(compositeKey) {
+    const resp = await fetch(sessionUrl(compositeKey, true), { cache: "no-store" });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return await resp.json();
+  }
+
+  function removeSecurityUI() {
+    document.getElementById("asgSecurityBar")?.remove();
+    document.getElementById("asgFloatBadge")?.remove();
+  }
+
+  function renderSecurityUI(role, u, sessionPayload) {
+    const label = sessionPayload?.deviceLabel || getDeviceLabel();
+    const timeStr = sessionPayload?.loginAt ? ` · ${formatTime(sessionPayload.loginAt)}` : "";
+    const roleLabel = role === "admin" ? "Admin" : "Giáo viên";
+    const accName = getDisplayName(u, role);
+
+    // 1. Thanh bảo mật trong trang Quản trị (dành cho Admin)
+    if (role === "admin") {
+      const adminPage = document.getElementById("page-admin");
+      if (adminPage) {
+        let bar = document.getElementById("asgSecurityBar");
+        if (!bar) {
+          bar = document.createElement("div");
+          bar.id = "asgSecurityBar";
+          bar.className = "asg-bar";
+          adminPage.insertBefore(bar, adminPage.firstChild);
+        }
+        bar.innerHTML = `
+          <div class="asg-bar-info">
+            <span class="asg-dot"></span>
+            <span><b>🛡️ Bảo mật Admin (1 thiết bị):</b> Đang hoạt động trên <b>${esc(label)}</b>${esc(timeStr)}</span>
+          </div>
+          <button type="button" class="asg-kick-btn" id="asgForceKickOthersBtn">🚪 Đăng xuất mọi máy khác</button>
+        `;
+        document.getElementById("asgForceKickOthersBtn").onclick = () => {
+          if (trackedCompositeKey) registerNewSession(trackedRole, trackedAccountKey, trackedCompositeKey, getAppCurrentUser(), true);
+        };
+      }
+      document.getElementById("asgFloatBadge")?.remove();
+      return;
+    }
+
+    // 2. Thẻ trạng thái nổi gọn gàng ở góc dưới trái (dành cho Giáo viên)
+    document.getElementById("asgSecurityBar")?.remove();
+    let fl = document.getElementById("asgFloatBadge");
+    if (!fl) {
+      fl = document.createElement("div");
+      fl.id = "asgFloatBadge";
+      fl.className = "asg-float" + (floatMinimized ? " is-mini" : "");
+      document.body.appendChild(fl);
+    }
+    fl.innerHTML = `
+      <span class="asg-dot" title="Đang bảo vệ phiên 1 thiết bị"></span>
+      <span class="asg-float-detail"><b>🛡️ ${esc(roleLabel)} (${esc(accName)}):</b> 1 thiết bị</span>
+      <button type="button" class="asg-float-btn asg-float-detail" id="asgFloatKickBtn" title="Đăng xuất tài khoản này trên mọi máy khác">Thoát máy khác</button>
+      <button type="button" class="asg-float-min" id="asgFloatToggleBtn" title="${floatMinimized ? "Mở rộng" : "Thu gọn"}">${floatMinimized ? "🛡️" : "–"}</button>
+    `;
+    document.getElementById("asgFloatKickBtn").onclick = () => {
+      if (trackedCompositeKey) registerNewSession(trackedRole, trackedAccountKey, trackedCompositeKey, getAppCurrentUser(), true);
+    };
+    document.getElementById("asgFloatToggleBtn").onclick = () => {
+      floatMinimized = !floatMinimized;
+      fl.classList.toggle("is-mini", floatMinimized);
+      const tBtn = document.getElementById("asgFloatToggleBtn");
+      if (tBtn) {
+        tBtn.textContent = floatMinimized ? "🛡️" : "–";
+        tBtn.title = floatMinimized ? "Mở rộng" : "Thu gọn";
+      }
+    };
+  }
+
+  async function registerNewSession(role, accountKey, compositeKey, userObj, showNotice) {
+    isRegistering = true;
+    const token = role.slice(0, 3) + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    const payload = {
+      token,
+      role,
+      account: accountKey,
+      displayName: getDisplayName(userObj, role),
+      deviceId: getDeviceId(),
+      deviceLabel: getDeviceLabel(),
+      loginAt: Date.now()
+    };
+    try { localStorage.setItem(LS_TOKEN_PREFIX + compositeKey, token); } catch (_) {}
+
+    try {
+      await fetch(sessionUrl(compositeKey, false), {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      renderSecurityUI(role, userObj, payload);
+      if (showNotice && typeof showToast === "function") {
+        showToast(`Đã cập nhật mã phiên mới — mọi thiết bị khác của tài khoản này sẽ tự động đăng xuất!`);
+      }
+    } catch (e) {
+      console.warn("SessionGuard: Không ghi được phiên lên Firebase:", e);
+    } finally {
+      isRegistering = false;
+    }
+  }
+
+  function stopPolling() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollTimer = setInterval(checkRemoteSession, POLL_INTERVAL_MS);
+  }
+
+  async function checkRemoteSession() {
+    if (!isTracking || !trackedCompositeKey || isRegistering || isKicking) return;
+    const u = getAppCurrentUser();
+    const curRole = getProtectedRole(u);
+    if (!curRole) return;
+
+    const localToken = localStorage.getItem(LS_TOKEN_PREFIX + trackedCompositeKey);
+    if (!localToken) return;
+
+    try {
+      const remote = await fetchRemoteSession(trackedCompositeKey);
+      if (remote && remote.token && remote.token !== localToken) {
+        forceKickUser(trackedRole, trackedAccountKey, trackedCompositeKey, remote);
+      }
+    } catch (_) {
+      // Bỏ qua khi rớt mạng tạm thời để không đăng xuất nhầm
+    }
+  }
+
+  function clearStoredSession(accountKey, compositeKey) {
+    try { localStorage.removeItem(LS_TOKEN_PREFIX + compositeKey); } catch (_) {}
+
+    const skipPattern = /toanoi_|fb_url|users|accounts|students|classes|assignments|learned|backup|templates|counter|quota/i;
+    const sessionKeyHint = /session|cur|user|auth|login|logged/i;
+
+    [localStorage, sessionStorage].forEach((store) => {
+      try {
+        const keys = [];
+        for (let i = 0; i < store.length; i++) keys.push(store.key(i));
+        for (const k of keys) {
+          if (!k || skipPattern.test(k)) continue;
+          const raw = store.getItem(k);
+          if (!raw) continue;
+          if (raw.trim().startsWith("{")) {
+            try {
+              const obj = JSON.parse(raw);
+              if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+                const objRole = getProtectedRole(obj);
+                const looksLikeDb = Boolean(obj.users || obj.accounts || obj.students || obj.classes || obj.teachers);
+                if (objRole && !looksLikeDb) {
+                  const objKey = getAccountKey(obj, objRole);
+                  if (!accountKey || objKey === accountKey) {
+                    store.removeItem(k);
+                  }
+                }
+              }
+            } catch (_) {}
+          } else if (sessionKeyHint.test(k) && raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_") === accountKey) {
+            store.removeItem(k);
+          }
+        }
+      } catch (_) {}
+    });
+  }
+
+  function forceKickUser(role, accountKey, compositeKey, remote) {
+    if (isKicking) return;
+    isKicking = true;
+    isTracking = false;
+    stopPolling();
+    removeSecurityUI();
+
+    // 1. Ẩn ngay khu vực Quản trị nếu đang mở
+    if (role === "admin") {
+      const adminPage = document.getElementById("page-admin");
+      if (adminPage) adminPage.style.display = "none";
+    }
+
+    // 2. Xóa trạng thái phiên đăng nhập cục bộ của tài khoản bị đá
+    clearStoredSession(accountKey, compositeKey);
+
+    try {
+      if (typeof currentUser !== "undefined") currentUser = null;
+    } catch (_) {}
+    window.currentUser = null;
+
+    // Gọi hàm đăng xuất gốc của web nếu có (bỏ qua hộp thoại confirm)
+    const origConfirm = window.confirm;
+    window.confirm = () => true;
+    try {
+      if (typeof doLogout === "function") doLogout();
+      else if (typeof logoutUser === "function") logoutUser();
+      else if (typeof logout === "function") logout();
+    } catch (_) {}
+    window.confirm = origConfirm;
+
+    // 3. Khóa màn hình và thông báo rõ vai trò + thiết bị mới
+    if (!document.getElementById("asgKickOverlay")) {
+      const roleTitle = role === "admin" ? "Quản trị (Admin)" : "Giáo viên";
+      const ov = document.createElement("div");
+      ov.id = "asgKickOverlay";
+      ov.className = "asg-overlay";
+      ov.innerHTML = `
+        <div class="asg-modal">
+          <h3>🔒 Phiên ${esc(roleTitle)} đã tự động đăng xuất</h3>
+          <p>Tài khoản <b>${esc(remote?.displayName || accountKey)}</b> vừa được đăng nhập trên một thiết bị khác. Để bảo mật, mỗi tài khoản chỉ được hoạt động trên 1 thiết bị tại cùng thời điểm.</p>
+          <div class="asg-meta">
+            <div><b>Thiết bị mới đăng nhập:</b> ${esc(remote?.deviceLabel || "Thiết bị khác")}</div>
+            ${remote?.loginAt ? `<div><b>Thời điểm:</b> ${esc(formatTime(remote.loginAt))}</div>` : ""}
+          </div>
+          <button type="button" class="asg-ok-btn" id="asgReloadBtn">Đã hiểu — Tải lại trang</button>
+        </div>`;
+      document.body.appendChild(ov);
+      document.getElementById("asgReloadBtn").onclick = () => location.reload();
+    }
+  }
+
+  async function verifySessionOnBoot(role, accountKey, compositeKey, userObj) {
+    const localToken = localStorage.getItem(LS_TOKEN_PREFIX + compositeKey);
+    try {
+      const remote = await fetchRemoteSession(compositeKey);
+      if (remote && remote.token) {
+        if (localToken && localToken === remote.token) {
+          // Cùng phiên hợp lệ (vừa F5 trên đúng máy đang hoạt động)
+          renderSecurityUI(role, userObj, remote);
+          startPolling();
+          return;
+        }
+        if (
+          (localToken && localToken !== remote.token) ||
+          (!localToken && remote.deviceId && remote.deviceId !== getDeviceId())
+        ) {
+          // Máy khác đã đăng nhập trong lúc máy này đóng -> đá ngay
+          forceKickUser(role, accountKey, compositeKey, remote);
+          return;
+        }
+      }
+      // Chưa có phiên trên Firebase (lần đầu cài tính năng) -> ghi nhận máy hiện tại
+      await registerNewSession(role, accountKey, compositeKey, userObj, false);
+      startPolling();
+    } catch (_) {
+      renderSecurityUI(role, userObj, null);
+      startPolling();
+    }
+  }
+
+  function watchSessionState() {
+    if (isKicking) return;
+    const u = getAppCurrentUser();
+    const curRole = getProtectedRole(u);
+    const curAccountKey = curRole ? getAccountKey(u, curRole) : "";
+    const curCompositeKey = curRole ? `${curRole}_${curAccountKey}` : "";
+
+    if (curRole && (!isTracking || curCompositeKey !== trackedCompositeKey)) {
+      // Tài khoản mới đăng nhập hoặc chuyển sang tài khoản khác
+      isTracking = true;
+      trackedRole = curRole;
+      trackedAccountKey = curAccountKey;
+      trackedCompositeKey = curCompositeKey;
+
+      if (!userInteracted) {
+        // Phiên tự khôi phục khi vừa mở trang -> kiểm tra đối chiếu trước, không ghi đè bừa
+        verifySessionOnBoot(curRole, curAccountKey, curCompositeKey, u);
+      } else {
+        // Người dùng vừa thao tác đăng nhập chủ động -> ghi phiên mới để đá máy cũ
+        registerNewSession(curRole, curAccountKey, curCompositeKey, u, false).then(() => startPolling());
+      }
+    } else if (!curRole && isTracking) {
+      // Người dùng vừa chủ động đăng xuất (hoặc chuyển sang tài khoản học sinh)
+      const oldComposite = trackedCompositeKey;
+      isTracking = false;
+      trackedRole = "";
+      trackedAccountKey = "";
+      trackedCompositeKey = "";
+      stopPolling();
+      try { localStorage.removeItem(LS_TOKEN_PREFIX + oldComposite); } catch (_) {}
+      removeSecurityUI();
+    }
+  }
+
+  function boot() {
+    const markInteracted = () => { userInteracted = true; };
+    document.addEventListener("pointerdown", markInteracted, { once: true, capture: true });
+    document.addEventListener("keydown", markInteracted, { once: true, capture: true });
+
+    setTimeout(() => {
+      const u = getAppCurrentUser();
+      const role = getProtectedRole(u);
+      if (role) {
+        isTracking = true;
+        trackedRole = role;
+        trackedAccountKey = getAccountKey(u, role);
+        trackedCompositeKey = `${role}_${trackedAccountKey}`;
+        verifySessionOnBoot(trackedRole, trackedAccountKey, trackedCompositeKey, u);
+      }
+      setInterval(watchSessionState, 1000);
+    }, 350);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkRemoteSession();
+    });
+    window.addEventListener("focus", () => checkRemoteSession());
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT MODULE BẢO MẬT PHIÊN ADMIN & GIÁO VIÊN ==================== -->
 </body>
 </html>
