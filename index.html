@@ -23830,8 +23830,7 @@ QUY TẮC BẮT BUỘC:
   async function callGeminiDistiller(parts, grade, extraHint, expandMode) {
     const apiKey = (localStorage.getItem(LS_KEY_API) || "").trim();
     if (!apiKey) throw new Error("Vui lòng nhập Gemini API Key ở khung cấu hình phía trên (lưu riêng trên máy Admin).");
-    const model = (localStorage.getItem(LS_KEY_MODEL) || "gemini-2.5-flash").trim();
-
+    const model = (localStorage.getItem(LS_KEY_MODEL) || "gemini-3.5-flash-lite").trim();
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const body = {
       contents: [{
@@ -24157,7 +24156,8 @@ QUY TẮC BẮT BUỘC:
     pane.className = "subpane";
     pane.id = "atab-learner";
     const savedKey = localStorage.getItem(LS_KEY_API) || "";
-    const savedModel = localStorage.getItem(LS_KEY_MODEL) || "gemini-2.5-flash";
+    let savedModel = localStorage.getItem(LS_KEY_MODEL) || "gemini-3.5-flash-lite";
+if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") savedModel = "gemini-3.5-flash-lite";
 
     pane.innerHTML = `
       <div class="sl-grid">
@@ -24170,9 +24170,9 @@ QUY TẮC BẮT BUỘC:
             <div class="sl-key-row">
               <input type="password" id="slApiKeyInput" value="${esc(savedKey)}" placeholder="Dán Gemini API Key (để trống nếu dùng chế độ học nhanh ngoại tuyến)">
               <select id="slModelSelect" title="Chọn mô hình AI">
-                <option value="gemini-2.5-flash" ${savedModel === "gemini-2.5-flash" ? "selected" : ""}>gemini-2.5-flash</option>
-                <option value="gemini-2.0-flash" ${savedModel === "gemini-2.0-flash" ? "selected" : ""}>gemini-2.0-flash</option>
-              </select>
+  <option value="gemini-3.5-flash-lite" ${savedModel === "gemini-3.5-flash-lite" ? "selected" : ""}>gemini-3.5-flash-lite</option>
+  <option value="gemini-3.5-flash" ${savedModel === "gemini-3.5-flash" ? "selected" : ""}>gemini-3.5-flash</option>
+</select>
               <button type="button" class="sl-btn sl-btn-soft" id="slSaveKeyBtn">Lưu Key</button>
             </div>
           </div>
@@ -24494,7 +24494,7 @@ QUY TẮC BẮT BUỘC:
 </script>
 <!-- ==================== HẾT MODULE HỌC HỎI & TẠO ĐỀ THÔNG MINH ==================== -->
 </script>
-<!-- ==================== MODULE BẢO MẬT PHIÊN ADMIN & GIÁO VIÊN (1 THIẾT BỊ DUY NHẤT) ==================== -->
+<!-- ==================== MODULE BẢO MẬT PHIÊN ADMIN & GIÁO VIÊN (1 THIẾT BỊ DUY NHẤT - V2.1) ==================== -->
 <style>
   .asg-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -24502,11 +24502,14 @@ QUY TẮC BẮT BUỘC:
     background: linear-gradient(90deg, #eff6ff, #f0fdf4);
     border: 1.5px solid #bfdbfe; font-size: 13px; color: #1e3a8a;
   }
+  .asg-bar.is-err { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
   .asg-bar-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .asg-dot {
     width: 9px; height: 9px; border-radius: 50%; background: #16a34a;
-    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); flex: 0 0 9px;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22); flex: 0 0 9px;
   }
+  .asg-dot.is-err { background: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22); }
+  .asg-dot.is-wait { background: #d97706; box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22); }
   .asg-kick-btn {
     border: 1.5px solid #fca5a5; background: #fff1f2; color: #b91c1c;
     border-radius: 9px; padding: 6px 11px; font-size: 12.5px; font-weight: 800;
@@ -24518,9 +24521,10 @@ QUY TẮC BẮT BUỘC:
     display: flex; align-items: center; gap: 8px;
     padding: 7px 11px; border-radius: 999px;
     background: rgba(255, 255, 255, 0.96); border: 1.5px solid #bfdbfe;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
     font-size: 12px; color: #1e3a8a; max-width: calc(100vw - 24px);
   }
+  .asg-float.is-err { border-color: #fda4af; background: #fff1f2; color: #9f1239; }
   .asg-float.is-mini { padding: 6px 9px; gap: 5px; }
   .asg-float.is-mini .asg-float-detail { display: none; }
   .asg-float-btn {
@@ -24535,7 +24539,7 @@ QUY TẮC BẮT BUỘC:
   }
   .asg-overlay {
     position: fixed; inset: 0; z-index: 999999;
-    background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px);
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .asg-modal {
@@ -24563,19 +24567,24 @@ QUY TẮC BẮT BUỘC:
   "use strict";
 
   const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
-  const DEFAULT_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const FALLBACK_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
   const LS_DEVICE_ID = "toanoi_sec_device_id_v2";
   const LS_TOKEN_PREFIX = "toanoi_sec_session_token_v2_";
-  const POLL_INTERVAL_MS = 5000;
+  const POLL_INTERVAL_MS = 3000;
 
   let isTracking = false;
   let trackedRole = "";          // "admin" | "teacher"
-  let trackedAccountKey = "";    // sanitized username
-  let trackedCompositeKey = "";  // `${role}_${accountKey}`
+  let trackedAccountKey = "";
+  let trackedCompositeKey = "";
+  let activeToken = "";          // Giữ riêng trong bộ nhớ tab này để chống ghi đè ngầm
+  let lastSessionPayload = null;
+  let syncState = "wait";        // "ok" | "wait" | "err"
+  let syncErrorMsg = "";
   let isRegistering = false;
   let isKicking = false;
   let pollTimer = null;
   let userInteracted = false;
+  let wasLoggedOut = false;
   let floatMinimized = false;
 
   function esc(s) {
@@ -24585,14 +24594,24 @@ QUY TẮC BẮT BUỘC:
   function getFbBaseUrl() {
     try {
       const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
-      return (saved || DEFAULT_FB_URL).replace(/\/+$/, "");
-    } catch {
-      return DEFAULT_FB_URL;
-    }
+      if (saved) return saved.replace(/\/+$/, "");
+    } catch (_) {}
+    try {
+      if (typeof DEFAULT_FIREBASE_DB_URL === "string" && DEFAULT_FIREBASE_DB_URL.trim()) {
+        return DEFAULT_FIREBASE_DB_URL.trim().replace(/\/+$/, "");
+      }
+    } catch (_) {}
+    try {
+      if (typeof FB_DB_URL === "string" && FB_DB_URL.trim()) {
+        return FB_DB_URL.trim().replace(/\/+$/, "");
+      }
+    } catch (_) {}
+    return FALLBACK_FB_URL;
   }
 
   function getDeviceId() {
-    let id = localStorage.getItem(LS_DEVICE_ID);
+    let id = "";
+    try { id = localStorage.getItem(LS_DEVICE_ID) || ""; } catch (_) {}
     if (!id) {
       id = "dev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
       try { localStorage.setItem(LS_DEVICE_ID, id); } catch (_) {}
@@ -24623,45 +24642,49 @@ QUY TẮC BẮT BUỘC:
     return null;
   }
 
-  // Nhận diện tài khoản cần khóa 1 thiết bị: Admin và Giáo viên (bỏ qua Học sinh & Khách)
+  // Nhận diện mọi tài khoản Admin và Giáo viên (chỉ bỏ qua Học sinh & Khách)
   function getProtectedRole(u) {
-    if (!u || typeof u !== "object") return null;
-    const role = String(u.role || u.type || "").toLowerCase().trim();
-    const uname = String(u.username || u.user || u.account || "").toLowerCase().trim();
+    if (!u) return null;
+    if (typeof u === "string") {
+      const s = u.trim().toLowerCase();
+      if (!s || ["guest", "khach", "visitor"].includes(s)) return null;
+      return s === "admin" ? "admin" : "teacher";
+    }
+    if (typeof u !== "object") return null;
 
-    if (role === "admin" || u.isAdmin === true || uname === "admin") {
+    const role = String(u.role || u.type || u.perm || u.group || "").toLowerCase().trim();
+    const uname = String(u.username || u.user || u.account || u.email || u.phone || u.id || "").toLowerCase().trim();
+
+    if (role === "admin" || role === "superadmin" || u.isAdmin === true || uname === "admin") {
       return "admin";
     }
     if (
-      ["student", "hs", "hocsinh", "học sinh", "pupil", "guest", "visitor"].includes(role) ||
-      u.isStudent === true
+      ["student", "hs", "hocsinh", "học sinh", "pupil", "guest", "visitor", "khach"].includes(role) ||
+      u.isStudent === true ||
+      Boolean(u.studentCode && !u.isTeacher)
     ) {
       return null;
     }
-    if (
-      ["teacher", "gv", "giaovien", "giáo viên", "trial", "registered", "teacher_trial", "pro", "vip", "member"].includes(role) ||
-      u.isTeacher === true
-    ) {
-      return "teacher";
-    }
-    // Dự phòng: tài khoản đăng nhập có tên người dùng/email và không gắn nhãn học sinh
-    if ((uname || u.email) && !role && !u.studentCode) {
+    if (uname || role || u.name || u.fullName) {
       return "teacher";
     }
     return null;
   }
 
   function getAccountKey(u, role) {
-    const raw = String(u?.username || u?.user || u?.account || u?.email || u?.id || role || "user")
+    if (typeof u === "string") {
+      return u.toLowerCase().trim().replace(/[^a-z0-9_-]/g, "_") || role || "user";
+    }
+    const raw = String(u?.username || u?.user || u?.account || u?.email || u?.phone || u?.id || u?.name || role || "user")
       .toLowerCase()
       .trim();
     return raw.replace(/[^a-z0-9_-]/g, "_") || role || "user";
   }
 
   function getDisplayName(u, role) {
+    if (typeof u === "string") return u.trim() || (role === "admin" ? "Admin" : "Giáo viên");
     const label = String(u?.name || u?.fullName || u?.displayName || u?.username || u?.account || "").trim();
-    if (label) return label;
-    return role === "admin" ? "Admin" : "Giáo viên";
+    return label || (role === "admin" ? "Admin" : "Giáo viên");
   }
 
   function sessionUrl(compositeKey, noCache) {
@@ -24676,9 +24699,31 @@ QUY TẮC BẮT BUỘC:
     return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} (${pad(d.getDate())}/${pad(d.getMonth() + 1)})`;
   }
 
+  function getStoredLocalToken(compositeKey) {
+    try {
+      return sessionStorage.getItem(LS_TOKEN_PREFIX + compositeKey)
+        || localStorage.getItem(LS_TOKEN_PREFIX + compositeKey)
+        || "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function saveStoredLocalToken(compositeKey, token) {
+    activeToken = token;
+    try { sessionStorage.setItem(LS_TOKEN_PREFIX + compositeKey, token); } catch (_) {}
+    try { localStorage.setItem(LS_TOKEN_PREFIX + compositeKey, token); } catch (_) {}
+  }
+
+  function removeStoredLocalToken(compositeKey) {
+    activeToken = "";
+    try { sessionStorage.removeItem(LS_TOKEN_PREFIX + compositeKey); } catch (_) {}
+    try { localStorage.removeItem(LS_TOKEN_PREFIX + compositeKey); } catch (_) {}
+  }
+
   async function fetchRemoteSession(compositeKey) {
     const resp = await fetch(sessionUrl(compositeKey, true), { cache: "no-store" });
-    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     return await resp.json();
   }
 
@@ -24688,10 +24733,16 @@ QUY TẮC BẮT BUỘC:
   }
 
   function renderSecurityUI(role, u, sessionPayload) {
-    const label = sessionPayload?.deviceLabel || getDeviceLabel();
-    const timeStr = sessionPayload?.loginAt ? ` · ${formatTime(sessionPayload.loginAt)}` : "";
+    if (sessionPayload) lastSessionPayload = sessionPayload;
+    const payload = sessionPayload || lastSessionPayload;
+    const label = payload?.deviceLabel || getDeviceLabel();
+    const timeStr = payload?.loginAt ? ` · ${formatTime(payload.loginAt)}` : "";
     const roleLabel = role === "admin" ? "Admin" : "Giáo viên";
     const accName = getDisplayName(u, role);
+    const dotCls = syncState === "err" ? "is-err" : (syncState === "wait" ? "is-wait" : "");
+    const statusText = syncState === "err"
+      ? `Lỗi Firebase (${syncErrorMsg})`
+      : (syncState === "wait" ? "Đang đồng bộ..." : "Đã bật 1 thiết bị");
 
     // 1. Thanh bảo mật trong trang Quản trị (dành cho Admin)
     if (role === "admin") {
@@ -24704,10 +24755,11 @@ QUY TẮC BẮT BUỘC:
           bar.className = "asg-bar";
           adminPage.insertBefore(bar, adminPage.firstChild);
         }
+        bar.className = "asg-bar" + (syncState === "err" ? " is-err" : "");
         bar.innerHTML = `
           <div class="asg-bar-info">
-            <span class="asg-dot"></span>
-            <span><b>🛡️ Bảo mật Admin (1 thiết bị):</b> Đang hoạt động trên <b>${esc(label)}</b>${esc(timeStr)}</span>
+            <span class="asg-dot ${dotCls}"></span>
+            <span><b>🛡️ Bảo mật Admin (${esc(statusText)}):</b> <b>${esc(label)}</b>${esc(timeStr)}</span>
           </div>
           <button type="button" class="asg-kick-btn" id="asgForceKickOthersBtn">🚪 Đăng xuất mọi máy khác</button>
         `;
@@ -24715,22 +24767,27 @@ QUY TẮC BẮT BUỘC:
           if (trackedCompositeKey) registerNewSession(trackedRole, trackedAccountKey, trackedCompositeKey, getAppCurrentUser(), true);
         };
       }
-      document.getElementById("asgFloatBadge")?.remove();
+      // Thêm thẻ nhỏ góc dưới trái cho Admin để theo dõi kể cả khi đang ở tab Tạo đề
+      renderFloatBadge(roleLabel, accName, dotCls, statusText);
       return;
     }
 
     // 2. Thẻ trạng thái nổi gọn gàng ở góc dưới trái (dành cho Giáo viên)
     document.getElementById("asgSecurityBar")?.remove();
+    renderFloatBadge(roleLabel, accName, dotCls, statusText);
+  }
+
+  function renderFloatBadge(roleLabel, accName, dotCls, statusText) {
     let fl = document.getElementById("asgFloatBadge");
     if (!fl) {
       fl = document.createElement("div");
       fl.id = "asgFloatBadge";
-      fl.className = "asg-float" + (floatMinimized ? " is-mini" : "");
       document.body.appendChild(fl);
     }
+    fl.className = "asg-float" + (syncState === "err" ? " is-err" : "") + (floatMinimized ? " is-mini" : "");
     fl.innerHTML = `
-      <span class="asg-dot" title="Đang bảo vệ phiên 1 thiết bị"></span>
-      <span class="asg-float-detail"><b>🛡️ ${esc(roleLabel)} (${esc(accName)}):</b> 1 thiết bị</span>
+      <span class="asg-dot ${dotCls}" title="${esc(statusText)}"></span>
+      <span class="asg-float-detail"><b>🛡️ ${esc(roleLabel)} (${esc(accName)}):</b> ${esc(statusText)}</span>
       <button type="button" class="asg-float-btn asg-float-detail" id="asgFloatKickBtn" title="Đăng xuất tài khoản này trên mọi máy khác">Thoát máy khác</button>
       <button type="button" class="asg-float-min" id="asgFloatToggleBtn" title="${floatMinimized ? "Mở rộng" : "Thu gọn"}">${floatMinimized ? "🛡️" : "–"}</button>
     `;
@@ -24750,6 +24807,10 @@ QUY TẮC BẮT BUỘC:
 
   async function registerNewSession(role, accountKey, compositeKey, userObj, showNotice) {
     isRegistering = true;
+    syncState = "wait";
+    syncErrorMsg = "";
+    renderSecurityUI(role, userObj, null);
+
     const token = role.slice(0, 3) + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
     const payload = {
       token,
@@ -24760,20 +24821,25 @@ QUY TẮC BẮT BUỘC:
       deviceLabel: getDeviceLabel(),
       loginAt: Date.now()
     };
-    try { localStorage.setItem(LS_TOKEN_PREFIX + compositeKey, token); } catch (_) {}
+    saveStoredLocalToken(compositeKey, token);
 
     try {
-      await fetch(sessionUrl(compositeKey, false), {
+      const resp = await fetch(sessionUrl(compositeKey, false), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      syncState = "ok";
+      syncErrorMsg = "";
       renderSecurityUI(role, userObj, payload);
       if (showNotice && typeof showToast === "function") {
-        showToast(`Đã cập nhật mã phiên mới — mọi thiết bị khác của tài khoản này sẽ tự động đăng xuất!`);
+        showToast("Đã cập nhật mã phiên mới — mọi thiết bị/tab khác sẽ tự động đăng xuất!");
       }
     } catch (e) {
-      console.warn("SessionGuard: Không ghi được phiên lên Firebase:", e);
+      syncState = "err";
+      syncErrorMsg = String(e?.message || "Mạng/Quyền");
+      renderSecurityUI(role, userObj, payload);
     } finally {
       isRegistering = false;
     }
@@ -24795,23 +24861,29 @@ QUY TẮC BẮT BUỘC:
     if (!isTracking || !trackedCompositeKey || isRegistering || isKicking) return;
     const u = getAppCurrentUser();
     const curRole = getProtectedRole(u);
-    if (!curRole) return;
-
-    const localToken = localStorage.getItem(LS_TOKEN_PREFIX + trackedCompositeKey);
-    if (!localToken) return;
+    if (!curRole || !activeToken) return;
 
     try {
       const remote = await fetchRemoteSession(trackedCompositeKey);
-      if (remote && remote.token && remote.token !== localToken) {
+      if (syncState !== "ok") {
+        syncState = "ok";
+        syncErrorMsg = "";
+        renderSecurityUI(trackedRole, u, remote || lastSessionPayload);
+      }
+      if (remote && remote.token && remote.token !== activeToken) {
         forceKickUser(trackedRole, trackedAccountKey, trackedCompositeKey, remote);
       }
-    } catch (_) {
-      // Bỏ qua khi rớt mạng tạm thời để không đăng xuất nhầm
+    } catch (e) {
+      if (e && /^HTTP 40[13]/.test(String(e.message))) {
+        syncState = "err";
+        syncErrorMsg = String(e.message);
+        renderSecurityUI(trackedRole, u, null);
+      }
     }
   }
 
   function clearStoredSession(accountKey, compositeKey) {
-    try { localStorage.removeItem(LS_TOKEN_PREFIX + compositeKey); } catch (_) {}
+    removeStoredLocalToken(compositeKey);
 
     const skipPattern = /toanoi_|fb_url|users|accounts|students|classes|assignments|learned|backup|templates|counter|quota/i;
     const sessionKeyHint = /session|cur|user|auth|login|logged/i;
@@ -24831,15 +24903,15 @@ QUY TẮC BẮT BUỘC:
                 const objRole = getProtectedRole(obj);
                 const looksLikeDb = Boolean(obj.users || obj.accounts || obj.students || obj.classes || obj.teachers);
                 if (objRole && !looksLikeDb) {
-                  const objKey = getAccountKey(obj, objRole);
-                  if (!accountKey || objKey === accountKey) {
-                    store.removeItem(k);
-                  }
+                  store.removeItem(k);
                 }
               }
             } catch (_) {}
-          } else if (sessionKeyHint.test(k) && raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_") === accountKey) {
-            store.removeItem(k);
+          } else if (sessionKeyHint.test(k)) {
+            const norm = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
+            if (!accountKey || norm === accountKey || norm === "admin") {
+              store.removeItem(k);
+            }
           }
         }
       } catch (_) {}
@@ -24853,31 +24925,28 @@ QUY TẮC BẮT BUỘC:
     stopPolling();
     removeSecurityUI();
 
-    // 1. Ẩn ngay khu vực Quản trị nếu đang mở
     if (role === "admin") {
       const adminPage = document.getElementById("page-admin");
       if (adminPage) adminPage.style.display = "none";
     }
 
-    // 2. Xóa trạng thái phiên đăng nhập cục bộ của tài khoản bị đá
     clearStoredSession(accountKey, compositeKey);
+
+    const origConfirm = window.confirm;
+    window.confirm = () => true;
+    try {
+      if (typeof doLogout === "function") doLogout();
+      else if (typeof logoutUser === "function") logoutUser();
+      else if (typeof handleLogout === "function") handleLogout();
+      else if (typeof logout === "function") logout();
+    } catch (_) {}
+    window.confirm = origConfirm;
 
     try {
       if (typeof currentUser !== "undefined") currentUser = null;
     } catch (_) {}
     window.currentUser = null;
 
-    // Gọi hàm đăng xuất gốc của web nếu có (bỏ qua hộp thoại confirm)
-    const origConfirm = window.confirm;
-    window.confirm = () => true;
-    try {
-      if (typeof doLogout === "function") doLogout();
-      else if (typeof logoutUser === "function") logoutUser();
-      else if (typeof logout === "function") logout();
-    } catch (_) {}
-    window.confirm = origConfirm;
-
-    // 3. Khóa màn hình và thông báo rõ vai trò + thiết bị mới
     if (!document.getElementById("asgKickOverlay")) {
       const roleTitle = role === "admin" ? "Quản trị (Admin)" : "Giáo viên";
       const ov = document.createElement("div");
@@ -24899,12 +24968,16 @@ QUY TẮC BẮT BUỘC:
   }
 
   async function verifySessionOnBoot(role, accountKey, compositeKey, userObj) {
-    const localToken = localStorage.getItem(LS_TOKEN_PREFIX + compositeKey);
+    const localToken = getStoredLocalToken(compositeKey);
+    syncState = "wait";
+    renderSecurityUI(role, userObj, null);
+
     try {
       const remote = await fetchRemoteSession(compositeKey);
       if (remote && remote.token) {
         if (localToken && localToken === remote.token) {
-          // Cùng phiên hợp lệ (vừa F5 trên đúng máy đang hoạt động)
+          saveStoredLocalToken(compositeKey, localToken);
+          syncState = "ok";
           renderSecurityUI(role, userObj, remote);
           startPolling();
           return;
@@ -24913,15 +24986,15 @@ QUY TẮC BẮT BUỘC:
           (localToken && localToken !== remote.token) ||
           (!localToken && remote.deviceId && remote.deviceId !== getDeviceId())
         ) {
-          // Máy khác đã đăng nhập trong lúc máy này đóng -> đá ngay
           forceKickUser(role, accountKey, compositeKey, remote);
           return;
         }
       }
-      // Chưa có phiên trên Firebase (lần đầu cài tính năng) -> ghi nhận máy hiện tại
       await registerNewSession(role, accountKey, compositeKey, userObj, false);
       startPolling();
-    } catch (_) {
+    } catch (e) {
+      syncState = "err";
+      syncErrorMsg = String(e?.message || "Mạng/Quyền");
       renderSecurityUI(role, userObj, null);
       startPolling();
     }
@@ -24934,30 +25007,35 @@ QUY TẮC BẮT BUỘC:
     const curAccountKey = curRole ? getAccountKey(u, curRole) : "";
     const curCompositeKey = curRole ? `${curRole}_${curAccountKey}` : "";
 
-    if (curRole && (!isTracking || curCompositeKey !== trackedCompositeKey)) {
-      // Tài khoản mới đăng nhập hoặc chuyển sang tài khoản khác
+    if (!curRole) {
+      wasLoggedOut = true;
+      if (isTracking) {
+        const oldComposite = trackedCompositeKey;
+        isTracking = false;
+        trackedRole = "";
+        trackedAccountKey = "";
+        trackedCompositeKey = "";
+        lastSessionPayload = null;
+        stopPolling();
+        removeStoredLocalToken(oldComposite);
+        removeSecurityUI();
+      }
+      return;
+    }
+
+    if (!isTracking || curCompositeKey !== trackedCompositeKey) {
+      const isFreshLogin = wasLoggedOut && userInteracted;
       isTracking = true;
       trackedRole = curRole;
       trackedAccountKey = curAccountKey;
       trackedCompositeKey = curCompositeKey;
+      wasLoggedOut = false;
 
-      if (!userInteracted) {
-        // Phiên tự khôi phục khi vừa mở trang -> kiểm tra đối chiếu trước, không ghi đè bừa
-        verifySessionOnBoot(curRole, curAccountKey, curCompositeKey, u);
-      } else {
-        // Người dùng vừa thao tác đăng nhập chủ động -> ghi phiên mới để đá máy cũ
+      if (isFreshLogin) {
         registerNewSession(curRole, curAccountKey, curCompositeKey, u, false).then(() => startPolling());
+      } else {
+        verifySessionOnBoot(curRole, curAccountKey, curCompositeKey, u);
       }
-    } else if (!curRole && isTracking) {
-      // Người dùng vừa chủ động đăng xuất (hoặc chuyển sang tài khoản học sinh)
-      const oldComposite = trackedCompositeKey;
-      isTracking = false;
-      trackedRole = "";
-      trackedAccountKey = "";
-      trackedCompositeKey = "";
-      stopPolling();
-      try { localStorage.removeItem(LS_TOKEN_PREFIX + oldComposite); } catch (_) {}
-      removeSecurityUI();
     }
   }
 
@@ -24965,6 +25043,13 @@ QUY TẮC BẮT BUỘC:
     const markInteracted = () => { userInteracted = true; };
     document.addEventListener("pointerdown", markInteracted, { once: true, capture: true });
     document.addEventListener("keydown", markInteracted, { once: true, capture: true });
+
+    // Nếu tab khác trong cùng trình duyệt đăng nhập mới / bấm "Thoát máy khác" -> kiểm tra ngay
+    window.addEventListener("storage", (e) => {
+      if (isTracking && trackedCompositeKey && e.key === LS_TOKEN_PREFIX + trackedCompositeKey && e.newValue && e.newValue !== activeToken) {
+        checkRemoteSession();
+      }
+    });
 
     setTimeout(() => {
       const u = getAppCurrentUser();
@@ -24975,8 +25060,10 @@ QUY TẮC BẮT BUỘC:
         trackedAccountKey = getAccountKey(u, role);
         trackedCompositeKey = `${role}_${trackedAccountKey}`;
         verifySessionOnBoot(trackedRole, trackedAccountKey, trackedCompositeKey, u);
+      } else {
+        wasLoggedOut = true;
       }
-      setInterval(watchSessionState, 1000);
+      setInterval(watchSessionState, 800);
     }, 350);
 
     document.addEventListener("visibilitychange", () => {
