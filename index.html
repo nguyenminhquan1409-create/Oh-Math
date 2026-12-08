@@ -11745,6 +11745,10 @@ function preloadPicBank(){
 function visualSvg(v){
  if(!v||!v.type)return'';
  if(v.type==='rawsvg')return v.svg||'';
+ if(v.type==='imgdata' && v.src){
+  const cap=v.caption?`<div style="font-size:12px;color:#475569;margin-top:4px">${esc(v.caption)}</div>`:'';
+  return `<div class="q-vis-learned" style="text-align:center"><img src="${v.src}" alt="Hình minh họa" style="max-width:100%;max-height:220px;width:auto;height:auto;border-radius:10px;border:1px solid #e2e8f0;display:block;margin:4px auto;object-fit:contain">${cap}</div>`;
+ }
  let s='';
  if(v.type==='count'){
   const n=Math.max(1,Number(v.n)||1);
@@ -23371,7 +23375,7 @@ try {
 })();
 </script>
 <!-- ==================== HẾT MODULE CÔNG VĂN 7991 ==================== -->
-<!-- ==================== MODULE HỌC HỎI & TẠO ĐỀ THÔNG MINH (ADMIN) ==================== -->
+<!-- ==================== MODULE HỌC HỎI & TẠO ĐỀ THÔNG MINH (ADMIN - V3 VẼ LẠI HÌNH CHUẨN SGK) ==================== -->
 <style>
   .sl-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 16px; align-items: start; }
   @media (max-width: 960px) { .sl-grid { grid-template-columns: 1fr; } }
@@ -23386,7 +23390,7 @@ try {
   .sl-dropzone:hover, .sl-dropzone.is-drag { background: #dbeafe; border-color: #2563eb; }
   .sl-dropzone b { display: block; font-size: 14px; color: #1e3a8a; margin-bottom: 3px; }
   .sl-dropzone small { color: #475569; font-size: 12px; }
-  .sl-file-info { margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: #ecfdf5; border: 1px solid #86efac; color: #065f46; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .sl-file-info { margin-bottom: 10px; padding: 8px 10px; border-radius: 10px; background: #ecfdf5; border: 1px solid #86efac; color: #065f46; font-size: 12.5px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .sl-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
   .sl-form-row label, .sl-lbl { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
   .sl-form-row select, .sl-form-row input, .sl-textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 13px; background: #fff; color: #0f172a; }
@@ -23398,6 +23402,7 @@ try {
   .sl-btn-blue { background: linear-gradient(110deg, #1d4ed8, #2563eb); }
   .sl-btn-teal { background: linear-gradient(110deg, #0f766e, #0d9488); }
   .sl-btn-amber { background: linear-gradient(110deg, #d97706, #f59e0b); }
+  .sl-btn-purple { background: linear-gradient(110deg, #6d28d9, #7c3aed); }
   .sl-btn-soft { background: #e2e8f0; color: #1e293b; }
   .sl-btn-red { background: #dc2626; }
   .sl-status { margin-top: 10px; padding: 9px 11px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; display: none; }
@@ -23405,7 +23410,7 @@ try {
   .sl-status.info { background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; }
   .sl-status.ok { background: #ecfdf5; border: 1px solid #86efac; color: #065f46; }
   .sl-status.err { background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; }
-  .sl-tpl-list { display: grid; gap: 10px; max-height: 620px; overflow-y: auto; padding-right: 2px; }
+  .sl-tpl-list { display: grid; gap: 10px; max-height: 640px; overflow-y: auto; padding-right: 2px; }
   .sl-tpl-item { border: 1.5px solid #dbe7ff; border-radius: 13px; padding: 11px 12px; background: #fbfdff; }
   .sl-tpl-item.is-draft { border-color: #f59e0b; background: #fffbeb; }
   .sl-tpl-item.is-off { opacity: .6; }
@@ -23417,13 +23422,18 @@ try {
   .sl-pill.is-draft { background: #fef3c7; color: #92400e; }
   .sl-tpl-body { font-size: 12.5px; color: #334155; line-height: 1.45; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px; }
   .sl-preview-box { margin-top: 8px; padding: 8px 10px; border-radius: 9px; background: #f8fafc; border: 1px dashed #94a3b8; font-size: 12.5px; }
-  .sl-preview-sample { padding: 6px 0; border-bottom: 1px solid #e2e8f0; }
+  .sl-preview-sample { padding: 7px 0; border-bottom: 1px solid #e2e8f0; }
   .sl-preview-sample:last-child { border-bottom: 0; }
-  .sl-preview-vis svg { max-width: 100%; height: auto; max-height: 140px; display: block; margin: 5px auto; }
+  .sl-preview-vis { margin: 6px 0; text-align: center; }
+  .sl-preview-vis svg { max-width: 100%; height: auto; max-height: 185px; display: block; margin: 0 auto; }
+  .sl-redraw-box { margin-top: 8px; padding: 9px 10px; border-radius: 10px; background: #f5f3ff; border: 1.5px solid #c4b5fd; font-size: 12.5px; }
+  .sl-redraw-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .sl-redraw-row input { flex: 1 1 180px; padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 12.5px; background: #fff; }
   .sl-mix-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; background: #f0f9ff; border: 1px solid #bae6fd; margin-bottom: 12px; font-size: 13px; }
   .sl-mix-bar input[type="range"] { width: 130px; accent-color: #2563eb; }
   .sl-filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
   .sl-filter-bar select, .sl-filter-bar input { min-height: 36px; padding: 6px 9px; border: 1.5px solid #cbd5e1; border-radius: 9px; font-size: 12.5px; }
+  .sl-svg-wrap svg { max-width: 100%; height: auto; display: block; margin: 6px auto; }
 </style>
 
 <script>
@@ -23432,8 +23442,10 @@ try {
 
   const LS_KEY_API = "toanoi_admin_gemini_key_v1";
   const LS_KEY_MODEL = "toanoi_admin_gemini_model_v1";
+  const LS_KEY_MODELS_CACHE = "toanoi_admin_gemini_models_cache_v1";
   const LS_KEY_TPLS = "toanoi_learned_templates_cache_v1";
   const LS_KEY_MIX = "toanoi_learned_mix_ratio_v1";
+  const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
   const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
   const DEFAULT_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
 
@@ -23460,11 +23472,12 @@ try {
 
   let templates = [];
   let draftTemplates = [];
-  let uploadedFileState = null; // { name, kind, mimeType, base64, extractedText, mediaImages: [{mimeType, base64}] }
+  let uploadedFileState = null; // Chỉ dùng gửi tham khảo cho AI vẽ lại, không lưu ảnh gốc
   let mixRatio = Number(localStorage.getItem(LS_KEY_MIX) || "45");
   if (!Number.isFinite(mixRatio) || mixRatio < 0 || mixRatio > 100) mixRatio = 45;
+  let mixSaveTimer = null;
 
-  /* ---------------- 1. TIỆN ÍCH & CHUẨN HÓA DẤU VÂN TAY CHỐNG TRÙNG 100% ---------------- */
+  /* ---------------- 1. TIỆN ÍCH & DẤU VÂN TAY CHỐNG TRÙNG 100% ---------------- */
   function esc(s) {
     return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
@@ -23503,7 +23516,15 @@ try {
     }
   }
 
-  // Dấu vân tay chuẩn hóa để ngăn 100% câu hỏi giống hệt nhau
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ""));
+      r.onerror = reject;
+      r.readAsDataURL(blob);
+    });
+  }
+
   function canonicalSig(q) {
     if (!q) return "";
     const promptNorm = String(q.prompt || "")
@@ -23520,12 +23541,11 @@ try {
     return `${promptNorm}||${ansNorm}||${visNorm}`;
   }
 
-  /* ---------------- 2. BỘ ĐÁNH GIÁ BIỂU THỨC TOÁN AN TOÀN & SINH CÂU TỪ KHUÔN MẪU ---------------- */
+  /* ---------------- 2. BỘ VẼ HÌNH VECTOR CHUẨN SÁCH GIÁO KHOA (ĐỘNG THEO BIẾN SỐ) ---------------- */
   function safeEvalMath(expr, scope) {
     if (typeof expr === "number") return expr;
     const raw = String(expr || "").trim();
     if (!raw) return "";
-    // Chỉ cho phép biểu thức toán học, chặn mọi truy cập đối tượng hệ thống
     if (/(window|document|globalThis|localStorage|sessionStorage|fetch|XMLHttpRequest|eval|Function|constructor|prototype|__proto__|import|require|alert|prompt|confirm)/i.test(raw)) {
       throw new Error("Biểu thức không hợp lệ");
     }
@@ -23535,25 +23555,350 @@ try {
     return fn(...vals, Math, gcd, fmtVal);
   }
 
+  function evalNum(expr, scope, fallback = 1) {
+    try {
+      const v = Number(safeEvalMath(expr, scope));
+      return Number.isFinite(v) ? v : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
   function interpolateTemplate(tplStr, scope) {
     return String(tplStr || "").replace(/\{([^}]+)\}/g, (_, token) => {
       const t = token.trim();
       if (t.startsWith("=")) {
-        try {
-          return fmtVal(safeEvalMath(t.slice(1).trim(), scope));
-        } catch {
-          return "?";
-        }
+        try { return fmtVal(safeEvalMath(t.slice(1).trim(), scope)); } catch { return "?"; }
       }
       if (Object.prototype.hasOwnProperty.call(scope, t)) {
         return fmtVal(scope[t]);
       }
-      try {
-        return fmtVal(safeEvalMath(t, scope));
-      } catch {
-        return `{${t}}`;
+      try { return fmtVal(safeEvalMath(t, scope)); } catch { return `{${t}}`; }
+    });
+  }
+
+  // 2.1. Biểu tượng vector đẹp cho cảnh đếm / cộng / trừ / so sánh
+  function drawVectorIcon(item, cx, cy, sz = 14) {
+    const k = String(item || "apple").toLowerCase();
+    if (k === "star") {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? sz : sz * 0.46;
+        pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`);
+      }
+      return `<polygon points="${pts.join(" ")}" fill="#fbbf24" stroke="#b45309" stroke-width="1.6" stroke-linejoin="round"/>`;
+    }
+    if (k === "flower") {
+      let petals = "";
+      for (let i = 0; i < 5; i++) {
+        const ang = (i * 2 * Math.PI) / 5;
+        const px = cx + sz * 0.48 * Math.cos(ang);
+        const py = cy + sz * 0.48 * Math.sin(ang);
+        petals += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${(sz * 0.36).toFixed(1)}" fill="#f472b6" stroke="#be185d" stroke-width="1.2"/>`;
+      }
+      return `${petals}<circle cx="${cx}" cy="${cy}" r="${(sz * 0.32).toFixed(1)}" fill="#fde047" stroke="#ca8a04" stroke-width="1.2"/>`;
+    }
+    if (k === "cube") {
+      const s = sz * 0.78;
+      const dx = s * 0.45, dy = s * 0.35;
+      return `
+        <polygon points="${cx - s},${cy - s * 0.35} ${cx - s + dx},${cy - s * 0.35 - dy} ${cx + s * 0.55 + dx},${cy - s * 0.35 - dy} ${cx + s * 0.55},${cy - s * 0.35}" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round"/>
+        <rect x="${cx - s}" y="${cy - s * 0.35}" width="${s * 1.55}" height="${s * 1.25}" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round"/>
+        <polygon points="${cx + s * 0.55},${cy - s * 0.35} ${cx + s * 0.55 + dx},${cy - s * 0.35 - dy} ${cx + s * 0.55 + dx},${cy + s * 0.9 - dy} ${cx + s * 0.55},${cy + s * 0.9}" fill="#2563eb" stroke="#1d4ed8" stroke-width="1.4" stroke-linejoin="round"/>`;
+    }
+    if (k === "candy") {
+      return `
+        <polygon points="${cx - sz * 0.55},${cy} ${cx - sz},${cy - sz * 0.45} ${cx - sz},${cy + sz * 0.45}" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.3"/>
+        <polygon points="${cx + sz * 0.55},${cy} ${cx + sz},${cy - sz * 0.45} ${cx + sz},${cy + sz * 0.45}" fill="#a78bfa" stroke="#6d28d9" stroke-width="1.3"/>
+        <ellipse cx="${cx}" cy="${cy}" rx="${sz * 0.62}" ry="${sz * 0.48}" fill="#f472b6" stroke="#9d174d" stroke-width="1.4"/>
+        <path d="M${cx - sz * 0.25},${cy - sz * 0.4} Q${cx},${cy} ${cx - sz * 0.25},${cy + sz * 0.4}" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>`;
+    }
+    if (k === "pencil") {
+      return `
+        <g transform="rotate(-35 ${cx} ${cy})">
+          <rect x="${cx - sz * 0.8}" y="${cy - sz * 0.28}" width="${sz * 1.2}" height="${sz * 0.56}" rx="2" fill="#facc15" stroke="#a16207" stroke-width="1.3"/>
+          <rect x="${cx - sz * 0.95}" y="${cy - sz * 0.28}" width="${sz * 0.24}" height="${sz * 0.56}" rx="2" fill="#fda4af" stroke="#be123c" stroke-width="1.2"/>
+          <polygon points="${cx + sz * 0.4},${cy - sz * 0.28} ${cx + sz * 0.95},${cy} ${cx + sz * 0.4},${cy + sz * 0.28}" fill="#fed7aa" stroke="#9a3412" stroke-width="1.2"/>
+          <polygon points="${cx + sz * 0.78},${cy - sz * 0.09} ${cx + sz * 0.95},${cy} ${cx + sz * 0.78},${cy + sz * 0.09}" fill="#1e293b"/>
+        </g>`;
+    }
+    if (k === "balloon") {
+      return `
+        <path d="M${cx},${cy + sz * 0.58} Q${cx - 3},${cy + sz * 0.85} ${cx + 2},${cy + sz * 1.05}" fill="none" stroke="#64748b" stroke-width="1.4"/>
+        <ellipse cx="${cx}" cy="${cy - sz * 0.1}" rx="${sz * 0.58}" ry="${sz * 0.7}" fill="#38bdf8" stroke="#0369a1" stroke-width="1.5"/>
+        <ellipse cx="${cx - sz * 0.2}" cy="${cy - sz * 0.35}" rx="${sz * 0.14}" ry="${sz * 0.22}" fill="#e0f2fe" opacity="0.85"/>`;
+    }
+    if (k === "duck") {
+      return `
+        <ellipse cx="${cx - 1}" cy="${cy + sz * 0.2}" rx="${sz * 0.65}" ry="${sz * 0.45}" fill="#fde047" stroke="#b45309" stroke-width="1.4"/>
+        <circle cx="${cx + sz * 0.35}" cy="${cy - sz * 0.28}" r="${sz * 0.38}" fill="#fde047" stroke="#b45309" stroke-width="1.4"/>
+        <polygon points="${cx + sz * 0.68},${cy - sz * 0.32} ${cx + sz * 1.02},${cy - sz * 0.22} ${cx + sz * 0.68},${cy - sz * 0.12}" fill="#fb923c" stroke="#c2410c" stroke-width="1.1"/>
+        <circle cx="${cx + sz * 0.45}" cy="${cy - sz * 0.35}" r="1.7" fill="#0f172a"/>`;
+    }
+    // Mặc định: Quả táo đỏ dễ thương
+    return `
+      <path d="M${cx},${cy - sz * 0.55} Q${cx + 2},${cy - sz * 0.95} ${cx + 5},${cy - sz * 0.9}" fill="none" stroke="#78350f" stroke-width="1.8" stroke-linecap="round"/>
+      <ellipse cx="${cx + sz * 0.32}" cy="${cy - sz * 0.72}" rx="${sz * 0.28}" ry="${sz * 0.15}" transform="rotate(-22 ${cx + sz * 0.32} ${cy - sz * 0.72})" fill="#4ade80" stroke="#15803d" stroke-width="1.1"/>
+      <path d="M${cx},${cy - sz * 0.5} C${cx - sz * 0.75},${cy - sz * 0.65} ${cx - sz * 0.9},${cy + sz * 0.55} ${cx},${cy + sz * 0.72} C${cx + sz * 0.9},${cy + sz * 0.55} ${cx + sz * 0.75},${cy - sz * 0.65} ${cx},${cy - sz * 0.5} Z" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+      <ellipse cx="${cx - sz * 0.26}" cy="${cy - sz * 0.12}" rx="${sz * 0.14}" ry="${sz * 0.24}" transform="rotate(-15 ${cx - sz * 0.26} ${cy - sz * 0.12})" fill="#fecaca" opacity="0.7"/>`;
+  }
+
+  function renderCountingSceneSvg(spec, scope) {
+    const mode = String(spec.mode || "count").toLowerCase();
+    const item = String(spec.item || "apple").toLowerCase();
+    const a = Math.max(1, Math.min(20, Math.round(evalNum(spec.aExpr ?? spec.a ?? 5, scope, 5))));
+    const b = Math.max(0, Math.min(20, Math.round(evalNum(spec.bExpr ?? spec.b ?? 3, scope, 3))));
+
+    function drawTray(x, y, w, h, count, taken = 0, label = "", bg = "#eff6ff", stroke = "#93c5fd") {
+      const cols = count <= 4 ? count : (count <= 10 ? Math.ceil(count / 2) : Math.ceil(count / 3));
+      const rows = Math.ceil(count / Math.max(1, cols));
+      const topPad = label ? 22 : 10;
+      const cellW = (w - 16) / Math.max(1, cols);
+      const cellH = (h - topPad - 10) / Math.max(1, rows);
+      const sz = Math.max(8, Math.min(15, Math.min(cellW, cellH) * 0.36));
+      let icons = "";
+      for (let i = 0; i < count; i++) {
+        const r = Math.floor(i / cols), c = i % cols;
+        const cx = x + 8 + c * cellW + cellW / 2;
+        const cy = y + topPad + r * cellH + cellH / 2;
+        const isCut = taken > 0 && i >= count - taken;
+        icons += `<g ${isCut ? 'opacity="0.48"' : ""}>${drawVectorIcon(item, cx, cy, sz)}${isCut ? `<line x1="${cx - sz * 0.85}" y1="${cy - sz * 0.85}" x2="${cx + sz * 0.85}" y2="${cy + sz * 0.85}" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/>` : ""}</g>`;
+      }
+      return `
+        <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${bg}" stroke="${stroke}" stroke-width="2"/>
+        ${label ? `<text x="${x + w / 2}" y="${y + 16}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#1e3a8a">${esc(label)}</text>` : ""}
+        ${icons}`;
+    }
+
+    if (mode === "add") {
+      const lbA = spec.labelA ? interpolateTemplate(spec.labelA, scope) : "";
+      const lbB = spec.labelB ? interpolateTemplate(spec.labelB, scope) : "";
+      return `<svg viewBox="0 0 380 132" width="380" height="132" xmlns="http://www.w3.org/2000/svg">
+        ${drawTray(8, 10, 160, 112, a, 0, lbA, "#eff6ff", "#93c5fd")}
+        <circle cx="190" cy="66" r="16" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="190" y="72" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#b45309">+</text>
+        ${drawTray(212, 10, 160, 112, Math.max(1, b), 0, lbB, "#f0fdf4", "#86efac")}
+      </svg>`;
+    }
+    if (mode === "compare") {
+      const lbA = spec.labelA ? interpolateTemplate(spec.labelA, scope) : "Nhóm 1";
+      const lbB = spec.labelB ? interpolateTemplate(spec.labelB, scope) : "Nhóm 2";
+      return `<svg viewBox="0 0 380 144" width="380" height="144" xmlns="http://www.w3.org/2000/svg">
+        ${drawTray(10, 8, 174, 128, a, 0, lbA, "#eff6ff", "#93c5fd")}
+        ${drawTray(196, 8, 174, 128, Math.max(1, b), 0, lbB, "#fdf2f8", "#f9a8d4")}
+      </svg>`;
+    }
+    if (mode === "sub") {
+      const taken = Math.min(a - 1, Math.max(1, b));
+      const lbA = spec.labelA ? interpolateTemplate(spec.labelA, scope) : "";
+      return `<svg viewBox="0 0 360 132" width="360" height="132" xmlns="http://www.w3.org/2000/svg">
+        ${drawTray(16, 10, 328, 112, a, taken, lbA, "#fff7ed", "#fdba74")}
+      </svg>`;
+    }
+    const lbA = spec.labelA ? interpolateTemplate(spec.labelA, scope) : "";
+    return `<svg viewBox="0 0 360 130" width="360" height="130" xmlns="http://www.w3.org/2000/svg">
+      ${drawTray(20, 10, 320, 110, a, 0, lbA, "#f0f9ff", "#7dd3fc")}
+    </svg>`;
+  }
+
+  // 2.2. Sơ đồ đoạn thẳng chuẩn SGK Tiểu học
+  function renderSegmentDiagramSvg(spec, scope) {
+    const rows = Array.isArray(spec.rows) && spec.rows.length ? spec.rows.slice(0, 3) : [
+      { label: "Số thứ nhất", units: 3, badge: "{a}", color: "#3b82f6" },
+      { label: "Số thứ hai", units: 5, badge: "?", color: "#10b981" }
+    ];
+    const parsedRows = rows.map((r, i) => ({
+      label: interpolateTemplate(r.label || `Phần ${i + 1}`, scope),
+      units: Math.max(1, evalNum(r.unitsExpr ?? r.units ?? (i + 2), scope, i + 2)),
+      badge: r.badge ? interpolateTemplate(r.badge, scope) : "",
+      color: r.color || (i === 0 ? "#2563eb" : i === 1 ? "#059669" : "#d97706")
+    }));
+
+    const maxU = Math.max(...parsedRows.map((r) => r.units), 1);
+    const hasTotal = Boolean(spec.totalLabel && String(spec.totalLabel).trim());
+    const hasDiff = Boolean(spec.diffLabel && String(spec.diffLabel).trim()) && parsedRows.length >= 2 && parsedRows[0].units !== parsedRows[1].units;
+    const xStart = 104;
+    const maxBarW = hasTotal ? 185 : 230;
+    const rowGap = 54;
+    const topY = 38;
+    const svgH = topY + parsedRows.length * rowGap + (hasDiff ? 22 : 6);
+
+    let body = "";
+    parsedRows.forEach((r, idx) => {
+      const y = topY + idx * rowGap;
+      const w = Math.max(36, Math.round((r.units / maxU) * maxBarW));
+      const xEnd = xStart + w;
+      const isIntSeg = Number.isInteger(r.units) && r.units >= 2 && r.units <= 8;
+
+      body += `<text x="14" y="${y + 4}" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#1e293b">${esc(r.label)}:</text>`;
+      body += `<line x1="${xStart}" y1="${y}" x2="${xEnd}" y2="${y}" stroke="${r.color}" stroke-width="4" stroke-linecap="round"/>`;
+      body += `<line x1="${xStart}" y1="${y - 7}" x2="${xStart}" y2="${y + 7}" stroke="${r.color}" stroke-width="2.4"/>`;
+      body += `<line x1="${xEnd}" y1="${y - 7}" x2="${xEnd}" y2="${y + 7}" stroke="${r.color}" stroke-width="2.4"/>`;
+
+      if (isIntSeg) {
+        for (let k = 1; k < r.units; k++) {
+          const tx = xStart + (w * k) / r.units;
+          body += `<line x1="${tx.toFixed(1)}" y1="${y - 5}" x2="${tx.toFixed(1)}" y2="${y + 5}" stroke="${r.color}" stroke-width="2"/>`;
+        }
+      }
+      if (r.badge) {
+        const midX = xStart + w / 2;
+        body += `<path d="M${xStart},${y - 9} Q${midX},${y - 20} ${xEnd},${y - 9}" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,2"/>`;
+        body += `<text x="${midX}" y="${y - 18}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="${r.color}">${esc(r.badge)}</text>`;
       }
     });
+
+    if (hasDiff) {
+      const w0 = Math.max(36, Math.round((parsedRows[0].units / maxU) * maxBarW));
+      const w1 = Math.max(36, Math.round((parsedRows[1].units / maxU) * maxBarW));
+      const xMin = xStart + Math.min(w0, w1);
+      const xMax = xStart + Math.max(w0, w1);
+      const y0 = topY, y1 = topY + rowGap;
+      const yDiff = y1 + 16;
+      const diffTxt = interpolateTemplate(spec.diffLabel, scope);
+      body += `<line x1="${xMin}" y1="${y0}" x2="${xMin}" y2="${y1 + 10}" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4,3"/>`;
+      body += `<path d="M${xMin},${y1 + 8} Q${(xMin + xMax) / 2},${yDiff + 10} ${xMax},${y1 + 8}" fill="none" stroke="#dc2626" stroke-width="1.6"/>`;
+      body += `<text x="${(xMin + xMax) / 2}" y="${yDiff + 18}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#dc2626">${esc(diffTxt)}</text>`;
+    }
+
+    if (hasTotal) {
+      const xBr = xStart + maxBarW + 14;
+      const yTop = topY - 4;
+      const yBot = topY + (parsedRows.length - 1) * rowGap + 4;
+      const yMid = (yTop + yBot) / 2;
+      const totalTxt = interpolateTemplate(spec.totalLabel, scope);
+      body += `<path d="M${xBr},${yTop} Q${xBr + 12},${yTop} ${xBr + 12},${yMid} Q${xBr + 12},${yBot} ${xBr},${yBot}" fill="none" stroke="#7c3aed" stroke-width="2.2"/>`;
+      body += `<text x="${xBr + 18}" y="${yMid + 4}" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#6d28d9">${esc(totalTxt)}</text>`;
+    }
+
+    return `<svg viewBox="0 0 390 ${svgH}" width="390" height="${svgH}" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="386" height="${svgH - 4}" rx="14" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.6"/>
+      ${body}
+    </svg>`;
+  }
+
+  // 2.3. Hình vẽ phân số (hình tròn / thanh chữ nhật / lưới ô vuông)
+  function renderFractionSvg(spec, scope) {
+    const mode = String(spec.mode || "pie").toLowerCase();
+    const den = Math.max(2, Math.min(12, Math.round(evalNum(spec.denExpr ?? spec.den ?? 4, scope, 4))));
+    const num = Math.max(1, Math.min(den, Math.round(evalNum(spec.numExpr ?? spec.num ?? 1, scope, 1))));
+    const fillCol = spec.color || "#3b82f6";
+
+    if (mode === "bar" || mode === "grid") {
+      const cols = (mode === "grid" && den >= 6 && den % 2 === 0) ? den / 2 : den;
+      const rows = Math.ceil(den / cols);
+      const bx = 30, by = 24, bw = 300, bh = rows > 1 ? 86 : 56;
+      const cw = bw / cols, ch = bh / rows;
+      let cells = "";
+      for (let i = 0; i < den; i++) {
+        const r = Math.floor(i / cols), c = i % cols;
+        cells += `<rect x="${(bx + c * cw).toFixed(1)}" y="${(by + r * ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${i < num ? fillCol : "#ffffff"}" fill-opacity="${i < num ? "0.78" : "1"}" stroke="#1e3a8a" stroke-width="2"/>`;
+      }
+      return `<svg viewBox="0 0 360 ${bh + 48}" width="360" height="${bh + 48}" xmlns="http://www.w3.org/2000/svg">
+        <rect x="4" y="4" width="352" height="${bh + 40}" rx="14" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+        ${cells}
+      </svg>`;
+    }
+
+    const cx = 180, cy = 78, r = 60;
+    let slices = "";
+    for (let i = 0; i < den; i++) {
+      const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / den;
+      const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / den;
+      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      const large = (a1 - a0) > Math.PI ? 1 : 0;
+      const d = `M${cx},${cy} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${large} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z`;
+      slices += `<path d="${d}" fill="${i < num ? fillCol : "#ffffff"}" fill-opacity="${i < num ? "0.8" : "1"}" stroke="#1e3a8a" stroke-width="2"/>`;
+    }
+    return `<svg viewBox="0 0 360 156" width="360" height="156" xmlns="http://www.w3.org/2000/svg">
+      <rect x="4" y="4" width="352" height="148" rx="14" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+      ${slices}
+    </svg>`;
+  }
+
+  // 2.4. Tia số chuẩn SGK có ô ? nổi bật
+  function renderNumberLineSvg(spec, scope) {
+    const start = evalNum(spec.startExpr ?? spec.start ?? 0, scope, 0);
+    const step = evalNum(spec.stepExpr ?? spec.step ?? 1, scope, 1);
+    const count = Math.max(4, Math.min(11, Math.round(Number(spec.count) || 7)));
+    const blanks = new Set((Array.isArray(spec.blankIndices) ? spec.blankIndices : [count - 2]).map(Number));
+
+    const x0 = 28, x1 = 344, y = 44;
+    const dx = (x1 - x0 - 16) / Math.max(1, count - 1);
+    let ticks = "";
+    for (let i = 0; i < count; i++) {
+      const tx = x0 + i * dx;
+      const val = start + i * step;
+      ticks += `<line x1="${tx.toFixed(1)}" y1="${y - 8}" x2="${tx.toFixed(1)}" y2="${y + 8}" stroke="#1e3a8a" stroke-width="2.2"/>`;
+      if (blanks.has(i)) {
+        ticks += `<rect x="${(tx - 16).toFixed(1)}" y="${y + 14}" width="32" height="24" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3,2"/>`;
+        ticks += `<text x="${tx.toFixed(1)}" y="${y + 31}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#b45309">?</text>`;
+      } else {
+        ticks += `<text x="${tx.toFixed(1)}" y="${y + 28}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#0f172a">${esc(fmtVal(val))}</text>`;
+      }
+    }
+    return `<svg viewBox="0 0 380 96" width="380" height="96" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="3" width="374" height="90" rx="14" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+      <line x1="${x0 - 8}" y1="${y}" x2="${x1 + 14}" y2="${y}" stroke="#1e3a8a" stroke-width="2.6" stroke-linecap="round"/>
+      <polygon points="${x1 + 18},${y} ${x1 + 7},${y - 6} ${x1 + 7},${y + 6}" fill="#1e3a8a"/>
+      ${ticks}
+    </svg>`;
+  }
+
+  function sanitizeSvg(svgStr) {
+    const clean = String(svgStr || "")
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+    const m = clean.match(/<svg[\s\S]*<\/svg>/i);
+    return m ? m[0] : "";
+  }
+
+  function buildVisualFromSpec(visSpec, scope) {
+    if (!visSpec || typeof visSpec !== "object") return null;
+    const t = String(visSpec.type || "").toLowerCase();
+
+    if (t === "counting_scene") {
+      return { type: "rawsvg", svg: `<div class="sl-svg-wrap">${renderCountingSceneSvg(visSpec, scope)}</div>` };
+    }
+    if (t === "segment_diagram") {
+      return { type: "rawsvg", svg: `<div class="sl-svg-wrap">${renderSegmentDiagramSvg(visSpec, scope)}</div>` };
+    }
+    if (t === "fraction_visual") {
+      return { type: "rawsvg", svg: `<div class="sl-svg-wrap">${renderFractionSvg(visSpec, scope)}</div>` };
+    }
+    if (t === "number_line") {
+      return { type: "rawsvg", svg: `<div class="sl-svg-wrap">${renderNumberLineSvg(visSpec, scope)}</div>` };
+    }
+    if (t === "rawsvg" && visSpec.svgTemplate) {
+      const rendered = sanitizeSvg(interpolateTemplate(visSpec.svgTemplate, scope));
+      if (rendered) return { type: "rawsvg", svg: `<div class="sl-svg-wrap">${rendered}</div>` };
+    }
+    if (t === "clock") {
+      return {
+        type: "clock",
+        h: Math.round(evalNum(visSpec.h || "h", scope, 3)),
+        m: Math.round(evalNum(visSpec.m || "m", scope, 0))
+      };
+    }
+    if (t === "shape" && visSpec.shape) {
+      return { type: "shape", shape: String(visSpec.shape) };
+    }
+    if (t === "bar" && Array.isArray(visSpec.valuesExpr)) {
+      try {
+        return {
+          type: "bar",
+          labels: visSpec.labels || ["A", "B", "C", "D"],
+          values: visSpec.valuesExpr.map((ex) => evalNum(ex, scope, 1))
+        };
+      } catch (_) {}
+    }
+    // Tương thích ngược nếu kho cũ vẫn còn ảnh cũ chưa bấm "Vẽ lại hình"
+    if (t === "imgdata" && visSpec.src) {
+      return { type: "imgdata", src: String(visSpec.src), caption: String(visSpec.caption || "") };
+    }
+    return null;
   }
 
   function sampleVariables(varsDef) {
@@ -23571,8 +23916,7 @@ try {
           const step = Number(spec.step || 1);
           if (step > 0 && step !== 1) {
             const steps = Math.max(0, Math.floor((max - min) / step));
-            const val = min + rand(0, steps) * step;
-            scope[name] = Math.round(val * 1000) / 1000;
+            scope[name] = Math.round((min + rand(0, steps) * step) * 1000) / 1000;
           } else {
             scope[name] = rand(min, max);
           }
@@ -23585,17 +23929,16 @@ try {
   }
 
   function instantiateTemplate(tpl) {
-    if (!tpl || !tpl.vars) return null;
+    if (!tpl) return null;
+    const varsDef = (tpl.vars && typeof tpl.vars === "object") ? tpl.vars : {};
     let chosenScope = null;
 
     for (let attempt = 0; attempt < 60; attempt++) {
-      const sc = sampleVariables(tpl.vars);
+      const sc = sampleVariables(varsDef);
       if (tpl.constraints && String(tpl.constraints).trim()) {
         try {
           if (!safeEvalMath(tpl.constraints, sc)) continue;
-        } catch {
-          continue;
-        }
+        } catch { continue; }
       }
       chosenScope = sc;
       break;
@@ -23617,7 +23960,8 @@ try {
         ansRaw = interpolateTemplate(tpl.answerTemplate, chosenScope).trim();
       }
     } catch {
-      return null;
+      if (tpl.answerTemplate) ansRaw = interpolateTemplate(tpl.answerTemplate, chosenScope).trim();
+      else return null;
     }
     if (!ansRaw || ansRaw === "NaN" || ansRaw === "undefined") return null;
 
@@ -23625,32 +23969,7 @@ try {
       ? interpolateTemplate(tpl.explainTemplate, { ...chosenScope, ans: ansRaw }).trim()
       : `Kết quả đúng là ${ansRaw}.`;
 
-    // Xử lý hình ảnh động (SVG tham số hoặc loại visual gốc của web)
-    let visual = null;
-    if (tpl.visualSpec && typeof tpl.visualSpec === "object") {
-      if (tpl.visualSpec.type === "rawsvg" && tpl.visualSpec.svgTemplate) {
-        const renderedSvg = interpolateTemplate(tpl.visualSpec.svgTemplate, chosenScope);
-        if (/<svg[\s\S]*<\/svg>/i.test(renderedSvg) && !/<script|on\w+\s*=/i.test(renderedSvg)) {
-          visual = { type: "rawsvg", svg: renderedSvg };
-        }
-      } else if (tpl.visualSpec.type === "clock") {
-        visual = {
-          type: "clock",
-          h: Number(safeEvalMath(tpl.visualSpec.h || "h", chosenScope)) || 3,
-          m: Number(safeEvalMath(tpl.visualSpec.m || "m", chosenScope)) || 0
-        };
-      } else if (tpl.visualSpec.type === "shape" && tpl.visualSpec.shape) {
-        visual = { type: "shape", shape: String(tpl.visualSpec.shape) };
-      } else if (tpl.visualSpec.type === "bar" && Array.isArray(tpl.visualSpec.valuesExpr)) {
-        try {
-          visual = {
-            type: "bar",
-            labels: tpl.visualSpec.labels || ["A", "B", "C", "D"],
-            values: tpl.visualSpec.valuesExpr.map((ex) => Number(safeEvalMath(ex, chosenScope)) || 1)
-          };
-        } catch (_) {}
-      }
-    }
+    const visual = buildVisualFromSpec(tpl.visualSpec, chosenScope);
 
     const q = {
       prompt,
@@ -23672,7 +23991,6 @@ try {
     return q;
   }
 
-  // Được gọi từ hook trong makeQuestion(l, diff)
   function tryGenerate(lesson, diff) {
     if (!templates.length || mixRatio <= 0) return null;
     const g = Number(lesson?.grade) || 1;
@@ -23683,11 +24001,12 @@ try {
       if (t.enabled === false) return false;
       if (Number(t.grade) !== g) return false;
       if (t.kind && t.kind !== "mixed" && k !== "mixed" && t.kind !== k) return false;
-      if (t.level && diff && diff !== "mixed" && t.level !== "any" && t.level !== diff) return false;
+      if (t.level && diff && diff !== "mixed" && t.level !== "any" && t.level !== diff) {
+        if (!(diff === "medium" && t.level === "hard")) return false;
+      }
       if (Array.isArray(t.keywords) && t.keywords.length && k !== "mixed") {
-        // Nếu khuôn mẫu gắn từ khóa hẹp, ưu tiên khớp từ khóa hoặc khớp đúng kind
         const hitKw = t.keywords.some((kw) => titleLow.includes(String(kw).toLowerCase()));
-        if (!hitKw && Math.random() > 0.35) return false;
+        if (!hitKw && Math.random() > 0.4) return false;
       }
       return true;
     });
@@ -23695,16 +24014,14 @@ try {
     if (!activePool.length) return null;
     if (Math.random() * 100 > mixRatio) return null;
 
-    const picked = pick(activePool);
-    return instantiateTemplate(picked);
+    return instantiateTemplate(pick(activePool));
   }
 
-  /* ---------------- 3. ĐỌC FILE WORD (.DOCX) TRỰC TIẾP TRÊN TRÌNH DUYỆT (CHỮ + ẢNH NHÚNG) ---------------- */
+  /* ---------------- 3. ĐỌC FILE WORD (.DOCX) LÀM TƯ LIỆU THAM KHẢO CHO AI VẼ LẠI ---------------- */
   async function extractDocxContent(arrayBuffer) {
     const bytes = new Uint8Array(arrayBuffer);
     const view = new DataView(arrayBuffer);
 
-    // Tìm End of Central Directory (0x06054b50)
     let eocd = -1;
     for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
       if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
@@ -23717,18 +24034,17 @@ try {
 
     async function inflateRaw(slice) {
       if (typeof DecompressionStream === "undefined") {
-        throw new Error("Trình duyệt không hỗ trợ giải nén .docx, vui lòng dùng Chrome/Edge mới nhất hoặc xuất PDF/Ảnh.");
+        throw new Error("Trình duyệt chưa hỗ trợ giải nén .docx, vui lòng dùng Chrome/Edge mới nhất hoặc xuất PDF/Ảnh.");
       }
       const ds = new DecompressionStream("deflate-raw");
       const writer = ds.writable.getWriter();
       writer.write(slice);
       writer.close();
-      const resp = new Response(ds.readable);
-      return new Uint8Array(await resp.arrayBuffer());
+      return new Uint8Array(await new Response(ds.readable).arrayBuffer());
     }
 
     let docXml = "";
-    const mediaImages = [];
+    const refImages = [];
     let pos = cdOffset;
 
     for (let i = 0; i < cdCount && pos < bytes.length; i++) {
@@ -23743,7 +24059,7 @@ try {
       pos += 46 + nameLen + extraLen + commentLen;
 
       const isDocXml = fileName === "word/document.xml";
-      const isImg = /^word\/media\/.+\.(png|jpe?g|webp)$/i.test(fileName) && mediaImages.length < 4;
+      const isImg = /^word\/media\/.+\.(png|jpe?g|webp)$/i.test(fileName) && refImages.length < 8;
       if (!isDocXml && !isImg) continue;
 
       const lNameLen = view.getUint16(localOff + 26, true);
@@ -23755,109 +24071,204 @@ try {
 
       if (isDocXml) {
         docXml = dec.decode(rawBytes);
-      } else if (isImg && rawBytes.length < 1800000) {
-        let bin = "";
-        for (let k = 0; k < rawBytes.length; k++) bin += String.fromCharCode(rawBytes[k]);
+      } else if (isImg && rawBytes.length < 2200000) {
         const ext = fileName.split(".").pop().toLowerCase();
-        const mimeType = ext === "png" ? "image/png" : (ext === "webp" ? "image/webp" : "image/jpeg");
-        mediaImages.push({ mimeType, base64: btoa(bin) });
+        const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+        const dataUrl = await blobToDataUrl(new Blob([rawBytes], { type: mime }));
+        const cIdx = dataUrl.indexOf(",");
+        refImages.push({ mimeType: mime, base64: cIdx >= 0 ? dataUrl.slice(cIdx + 1) : dataUrl });
       }
     }
 
     if (!docXml) throw new Error("Không tìm thấy nội dung văn bản trong file .docx.");
     const xmlDoc = new DOMParser().parseFromString(docXml, "application/xml");
     const paras = Array.from(xmlDoc.getElementsByTagName("w:p"));
-    const lines = paras.map((p) => {
-      const runs = Array.from(p.getElementsByTagName("w:t")).map((t) => t.textContent || "");
-      return runs.join("").trim();
-    }).filter(Boolean);
+    const lines = paras.map((p) => Array.from(p.getElementsByTagName("w:t")).map((t) => t.textContent || "").join("").trim()).filter(Boolean);
 
-    return { text: lines.join("\n"), mediaImages };
+    return { text: lines.join("\n"), refImages };
   }
 
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const res = String(reader.result || "");
-        const idx = res.indexOf(",");
-        resolve(idx >= 0 ? res.slice(idx + 1) : res);
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
+  /* ---------------- 4. TỰ QUÉT MÔ HÌNH GEMINI & VẼ LẠI HÌNH ĐẸP CHUẨN SGK ---------------- */
+  function rankGeminiModel(id) {
+    const m = String(id || "").toLowerCase();
+    const verMatch = m.match(/gemini-(\d+(?:\.\d+)?)/);
+    const ver = verMatch ? parseFloat(verMatch[1]) : 0;
+    let score = ver * 100;
+    if (m.includes("flash-lite") || m.includes("neon")) score += 28;
+    else if (m.includes("flash") || m.includes("hydrogen")) score += 24;
+    else if (m.includes("pro") || m.includes("carbon")) score += 14;
+    if (m.includes("latest")) score += 4;
+    if (/(preview|exp|beta|thinking)/.test(m)) score -= 8;
+    return score;
+  }
+
+  function populateModelSelect(modelList, preferredModel) {
+    const sel = document.getElementById("slModelSelect");
+    if (!sel) return preferredModel || DEFAULT_GEMINI_MODEL;
+    const cleanList = [...new Set((modelList || []).filter(Boolean))];
+    if (!cleanList.length) cleanList.push(DEFAULT_GEMINI_MODEL, "gemini-3.5-flash");
+
+    const saved = preferredModel || localStorage.getItem(LS_KEY_MODEL) || "";
+    const chosen = cleanList.includes(saved) ? saved : cleanList[0];
+
+    sel.innerHTML = cleanList
+      .map((id) => `<option value="${esc(id)}" ${id === chosen ? "selected" : ""}>${esc(id)}</option>`)
+      .join("");
+    sel.value = chosen;
+    try { localStorage.setItem(LS_KEY_MODEL, chosen); } catch (_) {}
+    return chosen;
+  }
+
+  async function fetchAvailableGeminiModels(apiKey) {
+    const key = String(apiKey || "").trim();
+    if (!key) throw new Error("Chưa có Gemini API Key.");
+    const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", {
+      method: "GET",
+      headers: { "x-goog-api-key": key }
     });
+    if (!resp.ok) {
+      const errTxt = await resp.text().catch(() => "");
+      throw new Error(`Không quét được mô hình (${resp.status}): ${errTxt.slice(0, 140)}`);
+    }
+    const data = await resp.json();
+    const rawModels = Array.isArray(data?.models) ? data.models : [];
+    const allGen = rawModels
+      .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+      .map((m) => String(m.name || "").replace(/^models\//, "").trim())
+      .filter((id) => /^gemini-/i.test(id));
+
+    const filtered = allGen.filter((id) => !/(embedding|aqa|imagen|veo|tts|audio|live|robotics|computer-use|deep-research)/i.test(id));
+    const usable = (filtered.length ? filtered : allGen).sort((a, b) => rankGeminiModel(b) - rankGeminiModel(a));
+    if (!usable.length) throw new Error("API Key hợp lệ nhưng chưa có mô hình Gemini tạo nội dung khả dụng.");
+    try { localStorage.setItem(LS_KEY_MODELS_CACHE, JSON.stringify(usable)); } catch (_) {}
+    return usable;
   }
 
-  /* ---------------- 4. BỘ PHÂN TÍCH ĐỀ MẪU THÀNH KHUÔN MẪU ĐỘNG (AI + OFFLINE) ---------------- */
+  async function refreshGeminiModelsUI(silent = false) {
+    const keyInp = document.getElementById("slApiKeyInput");
+    const scanBtn = document.getElementById("slScanModelsBtn");
+    const metaEl = document.getElementById("slKeyMeta");
+    const key = (keyInp ? keyInp.value : localStorage.getItem(LS_KEY_API) || "").trim();
+
+    if (!key) {
+      if (metaEl) metaEl.textContent = "Chưa nhập API Key (vẫn dùng được chế độ Học nhanh ngoại tuyến).";
+      if (!silent) setStatus("⚠️ Hãy dán Gemini API Key trước khi quét danh sách mô hình.", "err");
+      return [];
+    }
+    if (scanBtn) scanBtn.disabled = true;
+    if (metaEl) metaEl.textContent = "⏳ Đang tự động quét danh sách mô hình khả dụng từ Google...";
+
+    try {
+      const list = await fetchAvailableGeminiModels(key);
+      const chosen = populateModelSelect(list, localStorage.getItem(LS_KEY_MODEL) || "");
+      if (metaEl) metaEl.textContent = `✅ Key đã tự lưu cục bộ · Tìm thấy ${list.length} mô hình khả dụng (đang chọn: ${chosen}).`;
+      if (!silent) setStatus(`✅ Đã tự động cập nhật <b>${list.length} mô hình Gemini</b> khả dụng (đang chọn: <code>${esc(chosen)}</code>).`, "ok");
+      return list;
+    } catch (err) {
+      if (metaEl) metaEl.textContent = `⚠️ ${err.message || err}`;
+      if (!silent) setStatus("❌ " + esc(err.message || err), "err");
+      return [];
+    } finally {
+      if (scanBtn) scanBtn.disabled = false;
+    }
+  }
+
+  const VISUAL_SYSTEM_GUIDE = `
+HỆ THỐNG VẼ LẠI HÌNH MINH HỌA CHUẨN SGK (TUYỆT ĐỐI KHÔNG DÙNG LẠI ẢNH GỐC, LUÔN VẼ MỚI ĐẸP & ĐỘNG THEO BIẾN SỐ):
+Hãy chọn loại "visualSpec" phù hợp nhất với hình trong đề mẫu:
+1) Tranh đếm đồ vật / phép cộng 2 nhóm / phép trừ gạch bớt / so sánh 2 nhóm:
+   {"type":"counting_scene", "mode":"count|add|sub|compare", "item":"apple|star|flower|cube|candy|pencil|balloon|duck", "aExpr":"a", "bExpr":"b", "labelA":"Nhóm A (tùy chọn)", "labelB":"Nhóm B"}
+2) Sơ đồ đoạn thẳng (nhiều hơn, ít hơn, gấp lần, tổng-hiệu):
+   {"type":"segment_diagram", "rows":[{"label":"Thùng 1","unitsExpr":"3","badge":"{a} lít","color":"#2563eb"},{"label":"Thùng 2","unitsExpr":"5","badge":"? lít","color":"#059669"}], "diffLabel":"{b} lít", "totalLabel":""}
+3) Hình tô màu phân số:
+   {"type":"fraction_visual", "mode":"pie|bar|grid", "numExpr":"a", "denExpr":"b", "color":"#3b82f6"}
+4) Tia số điền số vào dấu ?:
+   {"type":"number_line", "startExpr":"a", "stepExpr":"1", "count":7, "blankIndices":[3,5]}
+5) Đồng hồ xem giờ: {"type":"clock", "h":"h", "m":"m"}
+6) Biểu đồ cột: {"type":"bar", "labels":["A","B","C","D"], "valuesExpr":["a","b","c","d"]}
+7) Các hình hình học, hình ghép, đếm tam giác/tứ giác, hình khối 3D, cân đĩa, bảng biểu đặc thù:
+   {"type":"rawsvg", "svgTemplate":"<svg viewBox='0 0 380 175' width='380' height='175' xmlns='http://www.w3.org/2000/svg'>...</svg>"}
+   QUY CHUẨN THẨM MỸ KHI VẼ rawsvg:
+   - Nền thẻ bo tròn nhẹ: <rect x='4' y='4' width='372' height='167' rx='14' fill='#f8fafc' stroke='#dbeafe' stroke-width='1.5'/>
+   - Màu sắc tươi sáng chuẩn SGK Tiểu học (fill pastel #dbeafe, #fef3c7, #dcfce7, #fce7f3, #ede9fe; nét vẽ sắc nét stroke='#1e3a8a' hoặc '#0f766e', stroke-width='2.2', stroke-linejoin='round').
+   - Ký hiệu rõ ràng: góc vuông nhỏ ở đỉnh vuông, nét đứt cho đường cao/đường gióng, chữ nhãn dùng font-family='Segoe UI, Arial, sans-serif' font-size='13.5' font-weight='700', căn chỉnh không bao giờ đè lên nét vẽ, có gắn biến số động {a}, {b} nếu kích thước đổi được.
+8) Nếu câu không cần hình minh họa thì đặt "visualSpec": null.`;
+
   function buildDistillPrompt(grade, extraHint, expandMode) {
-    return `Bạn là chuyên gia thiết kế chương trình Toán Tiểu học Việt Nam (CT GDPT 2018 - bộ Kết nối tri thức) và kỹ sư sinh đề toán động.
+    return `Bạn là chuyên gia thiết kế chương trình Toán Tiểu học Việt Nam (CT GDPT 2018 - bộ Kết nối tri thức) kiêm họa sĩ minh họa vector sách giáo khoa.
 NHIỆM VỤ: ${expandMode
-  ? "Từ khuôn mẫu câu hỏi bên dưới, hãy SÁNG TẠO & PHÁT TRIỂN THÊM 2 đến 3 khuôn mẫu biến thể mới linh hoạt hơn (ví dụ: đảo chiều bài toán, đổi ngữ cảnh thực tế, nâng mức độ tư duy) cho Toán Lớp " + grade
-  : "Phân tích file/đề mẫu (gồm cả chữ và hình ảnh minh họa nếu có) dành cho Toán Lớp " + grade + ". KHÔNG SAO CHÉP NGUYÊN ĐỀ GỐC. Hãy học các dạng bài, cấu trúc câu hỏi và dạng hình vẽ trong đề rồi chuyển hóa thành các KHUÔN MẪU ĐỘNG (Parameterized Templates) để phần mềm tự sinh vô hạn câu mới khác số liệu, khác bối cảnh, không bao giờ trùng lặp."}
+  ? "Từ khuôn mẫu câu hỏi bên dưới, hãy SÁNG TẠO & PHÁT TRIỂN THÊM 2 đến 3 khuôn mẫu biến thể mới linh hoạt hơn (đảo chiều bài toán, đổi ngữ cảnh thực tế, nâng mức tư duy) cho Toán Lớp " + grade
+  : "Phân tích file đề mẫu gửi kèm (cả chữ và hình vẽ tham khảo) dành cho Toán Lớp " + grade + ". KHÔNG dùng nguyên đề gốc và KHÔNG dùng lại ảnh gốc. Hãy học cấu trúc dạng bài rồi thiết kế thành các KHUÔN MẪU ĐỘNG (Parameterized Templates) kèm hình minh họa ĐƯỢC VẼ LẠI MỚI HOÀN TOÀN, đẹp, rõ nét chuẩn sách giáo khoa."}
 ${extraHint ? "Ghi chú thêm của Admin: " + extraHint : ""}
 
 QUY TẮC BẮT BUỘC:
-1. Trả về DUY NHẤT một mảng JSON hợp lệ (không bọc markdown, không giải thích ngoài JSON).
-2. Mỗi phần tử JSON có cấu trúc chính xác sau:
+1. Trả về DUY NHẤT một mảng JSON hợp lệ (không markdown, không chữ ngoài JSON).
+2. Mỗi phần tử JSON có cấu trúc chính xác:
 {
-  "title": "Tên ngắn gọn của dạng bài (VD: Bài toán nhiều hơn có đổi bối cảnh)",
+  "title": "Tên ngắn gọn của dạng bài",
   "grade": ${grade},
   "kind": "chọn 1 trong: addsub, muldiv, number, geometry, 3d, measure, clock, timecalc, word, fraction, decimal, percent, motion, expression, bar, probability, angle, mixed",
   "level": "chọn 1 trong: easy, medium, hard",
   "vars": {
     "a": {"min": 12, "max": 45, "step": 1},
     "b": {"min": 5, "max": 25, "step": 1},
-    "ten": ["An", "Bình", "Lan", "Minh", "Khôi", "Hà"],
-    "vat": ["quyển vở", "cái bút chì", "viên bi", "nhãn vở"]
+    "ten": ["An", "Bình", "Lan", "Minh", "Khôi", "Hà"]
   },
-  "constraints": "biểu thức JS đúng cho mọi nghiệm hợp lệ của học sinh lớp ${grade} (VD: a > b && a + b <= 99)",
+  "constraints": "biểu thức JS đảm bảo nghiệm đẹp, đúng kiến thức Lớp ${grade}",
   "promptVariants": [
-    "Cách hỏi 1 dùng biến {ten}, {a}, {b}, {vat}...",
-    "Cách hỏi 2 diễn đạt tự nhiên khác đi một chút để đề luôn phong phú..."
+    "Cách hỏi 1 dùng biến {ten}, {a}, {b}...",
+    "Cách hỏi 2 diễn đạt tự nhiên khác đi để đề luôn sinh động..."
   ],
-  "answerExpr": "biểu thức JS tính đúng kết quả (VD: a + b)",
-  "explainTemplate": "Lời giải chi tiết theo phong cách tiểu học dùng {a}, {b} và {=a+b}",
+  "answerExpr": "biểu thức JS tính kết quả chính xác",
+  "explainTemplate": "Lời giải chi tiết theo phong cách tiểu học",
   "visualSpec": null
 }
-3. XỬ LÝ HÌNH ẢNH / HÌNH VẼ TRONG FILE ĐỀ:
-   - Nếu câu trong đề gốc có hình hình học (hình vuông, chữ nhật, tam giác, đoạn thẳng, sơ đồ đoạn thẳng, biểu đồ...), hãy tạo "visualSpec": {"type":"rawsvg", "svgTemplate":"<svg width='360' height='150' viewBox='0 0 360 150' xmlns='http://www.w3.org/2000/svg'>... dùng {a}, {b} làm nhãn kích thước ...</svg>"} sạch, rõ nét, không có thẻ script.
-   - Nếu là câu xem đồng hồ, dùng {"type":"clock", "h":"h", "m":"m"}.
-   - Nếu là biểu đồ cột, dùng {"type":"bar", "labels":["A","B","C","D"], "valuesExpr":["a","b","c","d"]}.
-   - Nếu câu chỉ cần chữ số thì để "visualSpec": null.
-4. Đảm bảo biểu thức answerExpr và constraints luôn cho số tự nhiên/thập phân đẹp, đúng kiến thức Lớp ${grade}, không ra số âm hay số lẻ xấu.`;
+${VISUAL_SYSTEM_GUIDE}
+3. Với bài lớp 1–2 đo độ dài bằng thước, chỉ vẽ đoạn thẳng/vật cần đo hoặc không vẽ thước nếu đề yêu cầu tính toán độ dài trực tiếp. Đảm bảo đáp án và hình vẽ khớp chính xác 100%.`;
   }
 
-  async function callGeminiDistiller(parts, grade, extraHint, expandMode) {
+  async function invokeGeminiJson(parts, promptText, temperature = 0.55) {
     const apiKey = (localStorage.getItem(LS_KEY_API) || "").trim();
-    if (!apiKey) throw new Error("Vui lòng nhập Gemini API Key ở khung cấu hình phía trên (lưu riêng trên máy Admin).");
-    const model = (localStorage.getItem(LS_KEY_MODEL) || "gemini-3.5-flash-lite").trim();
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    if (!apiKey) throw new Error("Vui lòng nhập Gemini API Key ở khung cấu hình phía trên (tự lưu riêng trên máy Admin).");
+    let model = (document.getElementById("slModelSelect")?.value || localStorage.getItem(LS_KEY_MODEL) || DEFAULT_GEMINI_MODEL).trim();
+
     const body = {
-      contents: [{
-        role: "user",
-        parts: [{ text: buildDistillPrompt(grade, extraHint, expandMode) }, ...parts]
-      }],
-      generationConfig: {
-        temperature: 0.55,
-        responseMimeType: "application/json"
-      }
+      contents: [{ role: "user", parts: [{ text: promptText }, ...parts] }],
+      generationConfig: { temperature, responseMimeType: "application/json" }
     };
 
-    const resp = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey
-      },
-      body: JSON.stringify(body)
-    });
+    async function sendWithModel(mName) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mName)}:generateContent`;
+      return await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify(body)
+      });
+    }
+
+    let resp = await sendWithModel(model);
+    if (resp.status === 404) {
+      try {
+        const freshModels = await fetchAvailableGeminiModels(apiKey);
+        const fallbackModel = freshModels.find((x) => x !== model) || freshModels[0];
+        if (fallbackModel) {
+          model = populateModelSelect(freshModels, fallbackModel);
+          resp = await sendWithModel(model);
+        }
+      } catch (_) {}
+    }
+
     if (!resp.ok) {
       const errTxt = await resp.text().catch(() => "");
       throw new Error(`Lỗi gọi AI (${resp.status}): ${errTxt.slice(0, 180)}`);
     }
 
     const data = await resp.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+    return data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+  }
+
+  async function callGeminiDistiller(parts, grade, extraHint, expandMode) {
+    const rawText = await invokeGeminiJson(parts, buildDistillPrompt(grade, extraHint, expandMode), 0.55);
     const jsonMatch = rawText.match(/\[[\s\S]*\]/);
     if (!jsonMatch) throw new Error("AI trả về sai định dạng JSON. Vui lòng thử lại!");
     const parsed = JSON.parse(jsonMatch[0]);
@@ -23883,15 +24294,27 @@ QUY TẮC BẮT BUỘC:
     }));
   }
 
-  // Chế độ phân tích nhanh ngoại tuyến (không cần API Key) cho văn bản / file .docx / .txt
-  function offlineAutoLearnFromText(text, grade) {
-    const rawLines = String(text || "")
-      .replace(/\r/g, "\n")
-      .split(/\n+/)
-      .map((s) => s.trim())
-      .filter((s) => s.length >= 10);
+  async function callGeminiRedrawVisual(tpl, customNote) {
+    const safeTpl = { ...tpl, visualSpec: tpl.visualSpec?.type === "imgdata" ? null : tpl.visualSpec };
+    const redrawPrompt = `Bạn là họa sĩ vẽ hình minh họa sách giáo khoa Toán Tiểu học (Việt Nam).
+Hãy VẼ LẠI MỚI HOÀN TOÀN hình minh họa cho khuôn mẫu câu hỏi Toán Lớp ${tpl.grade} sau sao cho thật đẹp, thoáng, cân đối, màu sắc tươi sáng chuẩn SGK, chữ không đè lên hình và tự thay đổi theo các biến số có trong khuôn mẫu.
+${customNote ? "Yêu cầu chỉnh sửa cụ thể của Giáo viên/Admin: " + customNote : ""}
+${VISUAL_SYSTEM_GUIDE}
+QUY TẮC: Trả về DUY NHẤT 1 đối tượng JSON có dạng {"visualSpec": ...} (không markdown, không chữ thừa).
+KHUÔN MẪU CÂU HỎI:
+${JSON.stringify(safeTpl)}`;
 
-    // Gộp các dòng thành từng câu hỏi
+    const rawText = await invokeGeminiJson([], redrawPrompt, 0.45);
+    const objMatch = rawText.match(/\{[\s\S]*\}/);
+    if (!objMatch) throw new Error("AI không trả về đúng định dạng visualSpec.");
+    const parsed = JSON.parse(objMatch[0]);
+    const vis = parsed.visualSpec || (parsed.type ? parsed : null);
+    if (!vis || typeof vis !== "object") throw new Error("Không tạo được hình vẽ mới.");
+    return vis;
+  }
+
+  function offlineAutoLearnFromText(text, grade) {
+    const rawLines = String(text || "").replace(/\r/g, "\n").split(/\n+/).map((s) => s.trim()).filter((s) => s.length >= 10);
     const blocks = [];
     for (const ln of rawLines) {
       if (/^(?:Câu|Bài)\s*\d+/i.test(ln) || !blocks.length) {
@@ -23905,20 +24328,14 @@ QUY TẮC BẮT BUỘC:
     const namesPool = ["An", "Bình", "Lan", "Minh", "Khôi", "Hà", "Nam", "Vy"];
 
     blocks.slice(0, 12).forEach((qText, idx) => {
-      // Nhận diện phép tính cơ bản có 2 số nguyên: a + b, a - b, a × b, a : b
       const exprMatch = qText.match(/(\d+)\s*([+\-−×x*:÷])\s*(\d+)/);
       if (exprMatch) {
         const n1 = Number(exprMatch[1]), op = exprMatch[2], n2 = Number(exprMatch[3]);
-        const isAdd = op === "+";
-        const isSub = op === "-" || op === "−";
-        const isMul = op === "×" || op === "x" || op === "*";
-        const isDiv = op === ":" || op === "÷";
-
+        const isAdd = op === "+", isSub = op === "-" || op === "−", isMul = op === "×" || op === "x" || op === "*", isDiv = op === ":" || op === "÷";
         const min1 = Math.max(1, Math.floor(n1 * 0.6)), max1 = Math.max(min1 + 8, Math.ceil(n1 * 1.4));
         const min2 = Math.max(1, Math.floor(n2 * 0.6)), max2 = Math.max(min2 + 5, Math.ceil(n2 * 1.4));
         const jsOp = isAdd ? "+" : isSub ? "-" : isMul ? "*" : "/";
         const dispOp = isAdd ? "+" : isSub ? "−" : isMul ? "×" : ":";
-        const promptTpl = qText.replace(exprMatch[0], `{a} ${dispOp} {b}`);
 
         out.push({
           id: "tpl_off_" + Date.now() + "_" + idx,
@@ -23928,7 +24345,7 @@ QUY TẮC BẮT BUỘC:
           level: "medium",
           vars: { a: { min: min1, max: max1, step: 1 }, b: { min: min2, max: max2, step: 1 } },
           constraints: isSub ? "a > b" : (isDiv ? "b > 1 && a % b === 0 && a > b" : "a > 0 && b > 0"),
-          promptVariants: [promptTpl],
+          promptVariants: [qText.replace(exprMatch[0], `{a} ${dispOp} {b}`)],
           answerExpr: `a ${jsOp} b`,
           explainTemplate: `Thực hiện phép tính: {a} ${dispOp} {b} = {=a ${jsOp} b}.`,
           visualSpec: null,
@@ -23938,13 +24355,12 @@ QUY TẮC BẮT BUỘC:
         return;
       }
 
-      // Nhận diện bài toán lời văn có 2 số tự nhiên
       const nums = [...qText.matchAll(/\b(\d+)\b/g)].map((m) => Number(m[1]));
       if (nums.length >= 2) {
         const a0 = nums[0], b0 = nums[1];
         const isSubWord = /bớt|còn lại|ít hơn|đã bán|cho đi|ngắn hơn|kém/i.test(qText);
         const isMulWord = /mỗi.*có|gấp.*lần|tất cả.*mấy/i.test(qText) && grade >= 2 && b0 <= 9;
-        let replaced = qText
+        const replaced = qText
           .replace(new RegExp(`\\b${a0}\\b`), "{a}")
           .replace(new RegExp(`\\b${b0}\\b`), "{b}")
           .replace(/\b(An|Bình|Lan|Minh|Hà|Nam|Mai|Hoa)\b/, "{ten}");
@@ -23972,34 +24388,56 @@ QUY TẮC BẮT BUỘC:
         });
       }
     });
-
     return out;
   }
 
-  /* ---------------- 5. ĐỒNG BỘ KHO KHUÔN MẪU VỚI FIREBASE REST API ---------------- */
+  /* ---------------- 5. ĐỒNG BỘ FIREBASE ---------------- */
   async function loadTemplatesFromCloud() {
-    // Đọc cache cục bộ trước để sẵn sàng ngay
     try {
       const cached = JSON.parse(localStorage.getItem(LS_KEY_TPLS) || "[]");
       if (Array.isArray(cached)) templates = cached;
     } catch (_) {}
 
     try {
-      const resp = await fetch(`${getFbBaseUrl()}/math_app/learned_templates.json`);
-      if (resp.ok) {
-        const data = await resp.json();
+      const [tplResp, cfgResp] = await Promise.all([
+        fetch(`${getFbBaseUrl()}/math_app/learned_templates.json`),
+        fetch(`${getFbBaseUrl()}/math_app/learned_config.json`)
+      ]);
+      if (tplResp.ok) {
+        const data = await tplResp.json();
         if (data && typeof data === "object") {
           templates = Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
-          localStorage.setItem(LS_KEY_TPLS, JSON.stringify(templates));
+          try { localStorage.setItem(LS_KEY_TPLS, JSON.stringify(templates)); } catch (_) {}
         } else if (data === null) {
           templates = [];
-          localStorage.setItem(LS_KEY_TPLS, "[]");
+          try { localStorage.setItem(LS_KEY_TPLS, "[]"); } catch (_) {}
+        }
+      }
+      if (cfgResp.ok) {
+        const cfg = await cfgResp.json();
+        if (cfg && Number.isFinite(Number(cfg.mixRatio))) {
+          mixRatio = Math.max(0, Math.min(100, Number(cfg.mixRatio)));
+          try { localStorage.setItem(LS_KEY_MIX, String(mixRatio)); } catch (_) {}
+          const r = document.getElementById("slMixRange");
+          const v = document.getElementById("slMixVal");
+          if (r) r.value = String(mixRatio);
+          if (v) v.textContent = mixRatio + "%";
         }
       }
     } catch (e) {
       console.warn("SmartExamLearner offline cache mode:", e);
     }
     updateBadgeAndList();
+  }
+
+  async function saveMixRatioToCloud(val) {
+    try {
+      await fetch(`${getFbBaseUrl()}/math_app/learned_config.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mixRatio: val, updatedAt: Date.now() })
+      });
+    } catch (_) {}
   }
 
   async function saveTemplateToCloud(tpl) {
@@ -24024,14 +24462,12 @@ QUY TẮC BẮT BUỘC:
     templates = templates.filter((x) => x.id !== id);
     try { localStorage.setItem(LS_KEY_TPLS, JSON.stringify(templates)); } catch (_) {}
     try {
-      await fetch(`${getFbBaseUrl()}/math_app/learned_templates/${encodeURIComponent(id)}.json`, {
-        method: "DELETE"
-      });
+      await fetch(`${getFbBaseUrl()}/math_app/learned_templates/${encodeURIComponent(id)}.json`, { method: "DELETE" });
     } catch (_) {}
     updateBadgeAndList();
   }
 
-  /* ---------------- 6. GIAO DIỆN QUẢN TRỊ "HỌC HỎI ĐỀ MẪU" ---------------- */
+  /* ---------------- 6. GIAO DIỆN QUẢN TRỊ & CÔNG CỤ VẼ LẠI HÌNH ---------------- */
   function setStatus(msg, type = "info") {
     const el = document.getElementById("slStatus");
     if (!el) return;
@@ -24057,17 +24493,33 @@ QUY TẮC BẮT BUỘC:
       samples.push(q);
     }
     if (!samples.length) {
-      return `<div class="sl-preview-box" style="color:#b91c1c">⚠️ Khuôn mẫu chưa sinh được biến thể hợp lệ (hãy kiểm tra miền biến số / điều kiện).</div>`;
+      return `<div class="sl-preview-box" style="color:#b91c1c">⚠️ Khuôn mẫu chưa sinh được biến thể hợp lệ (kiểm tra lại biến số / điều kiện).</div>`;
     }
     return `
       <div class="sl-preview-box">
-        <b>🎲 3 biến thể sinh tự động khác nhau (0% trùng lặp):</b>
+        <b>🎲 ${samples.length} biến thể sinh tự động (hình vẽ mới &amp; 0% trùng lặp):</b>
         ${samples.map((q, i) => `
           <div class="sl-preview-sample">
             <div><b>Biến thể ${i + 1}:</b> ${esc(q.prompt)}</div>
-            ${q.visual && q.visual.type === "rawsvg" ? `<div class="sl-preview-vis">${q.visual.svg}</div>` : ""}
+            ${q.visual?.type === "rawsvg" ? `<div class="sl-preview-vis">${q.visual.svg}</div>` : ""}
+            ${q.visual && q.visual.type !== "rawsvg" && typeof visualSvg === "function" ? `<div class="sl-preview-vis">${visualSvg(q.visual)}</div>` : ""}
             <div style="color:#0f766e"><b>Đáp án:</b> ${esc(q.answer)} · <span style="color:#475569">${esc(q.explanation)}</span></div>
           </div>`).join("")}
+      </div>`;
+  }
+
+  function renderRedrawBox(tpl, isDraft) {
+    return `
+      <div class="sl-redraw-box" data-rd-id="${esc(tpl.id)}" data-rd-draft="${isDraft ? "1" : "0"}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <b style="color:#5b21b6">🎨 Vẽ lại hình minh họa chuẩn SGK bằng AI</b>
+          <button type="button" class="sl-btn sl-btn-soft" style="padding:3px 8px;font-size:11px" data-rdact="close">Đóng</button>
+        </div>
+        <div class="sl-redraw-row">
+          <input type="text" class="sl-rd-note" placeholder="VD: Vẽ sơ đồ đoạn thẳng màu xanh, vẽ góc vuông rõ hơn, đổi sang quả táo...">
+          <button type="button" class="sl-btn sl-btn-purple" style="padding:6px 11px;font-size:12px" data-rdact="run">✨ Vẽ lại ngay</button>
+          ${tpl.visualSpec ? `<button type="button" class="sl-btn sl-btn-red" style="padding:6px 9px;font-size:12px" data-rdact="clear">Bỏ hình</button>` : ""}
+        </div>
       </div>`;
   }
 
@@ -24076,11 +24528,10 @@ QUY TẮC BẮT BUỘC:
     const savedWrap = document.getElementById("slSavedList");
     if (!draftWrap || !savedWrap) return;
 
-    // 1. Khuôn mẫu vừa học (chờ Admin kiểm tra & duyệt lưu)
     if (draftTemplates.length) {
       draftWrap.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
-          <b style="color:#92400e;font-size:13.5px">✨ Vừa học được ${draftTemplates.length} dạng mới (Kiểm tra & Duyệt lưu):</b>
+          <b style="color:#92400e;font-size:13.5px">✨ Vừa học &amp; vẽ mới ${draftTemplates.length} dạng (Kiểm tra &amp; Duyệt lưu):</b>
           <div style="display:flex;gap:6px">
             <button type="button" class="sl-btn sl-btn-teal" id="slApproveAllBtn">💾 Lưu tất cả vào Kho</button>
             <button type="button" class="sl-btn sl-btn-soft" id="slDiscardDraftBtn">✕ Bỏ nháp</button>
@@ -24091,7 +24542,6 @@ QUY TẮC BẮT BUỘC:
       draftWrap.innerHTML = "";
     }
 
-    // 2. Kho khuôn mẫu đã lưu trên hệ thống
     const fGrade = document.getElementById("slFilterGrade")?.value || "all";
     const fKw = (document.getElementById("slFilterSearch")?.value || "").toLowerCase().trim();
     const shown = templates.filter((t) => {
@@ -24102,22 +24552,43 @@ QUY TẮC BẮT BUỘC:
 
     savedWrap.innerHTML = shown.length
       ? shown.map((t) => renderTemplateCard(t, false)).join("")
-      : `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13px">Chưa có khuôn mẫu nào trong kho cho bộ lọc này. Hãy tải file đề ở cột trái để web bắt đầu học hỏi!</div>`;
+      : `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13px">Chưa có khuôn mẫu nào trong kho cho bộ lọc này. Hãy tải file đề ở cột trái để web học và vẽ lại hình chuẩn SGK!</div>`;
   }
 
   function renderTemplateCard(t, isDraft) {
     const sampleLine = (t.promptVariants && t.promptVariants[0]) || t.promptTemplate || "";
-    const hasVis = Boolean(t.visualSpec);
+    const visType = t.visualSpec?.type || "";
+    const visLabelMap = {
+      counting_scene: "🍎 Tranh đếm vector",
+      segment_diagram: "📐 Sơ đồ đoạn thẳng",
+      fraction_visual: "🥧 Hình phân số động",
+      number_line: "📏 Tia số động",
+      rawsvg: "🎨 Hình vẽ SGK động",
+      clock: "🕒 Đồng hồ động",
+      bar: "📊 Biểu đồ động"
+    };
+    const visTag = visLabelMap[visType] || (visType ? "🖼️ Có hình minh họa" : "");
+
+    // Xem nhanh 1 hình vẽ mẫu ngay trên thẻ nếu có
+    let quickVisHtml = "";
+    if (t.visualSpec) {
+      const qOne = instantiateTemplate(t);
+      if (qOne?.visual?.type === "rawsvg") {
+        quickVisHtml = `<div class="sl-preview-vis" style="margin-top:6px;padding:4px;background:#fff;border-radius:8px;border:1px solid #e2e8f0">${qOne.visual.svg}</div>`;
+      }
+    }
+
     return `
       <div class="sl-tpl-item ${isDraft ? "is-draft" : ""} ${t.enabled === false ? "is-off" : ""}" data-tplid="${esc(t.id)}">
         <div class="sl-tpl-head">
           <div class="sl-tpl-title">${esc(t.title)}</div>
           <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="sl-btn sl-btn-purple" style="padding:4px 8px;font-size:11.5px" data-slact="redraw" data-draft="${isDraft ? "1" : "0"}" data-id="${esc(t.id)}">🎨 Vẽ lại hình</button>
             <button type="button" class="sl-btn sl-btn-soft" style="padding:4px 8px;font-size:11.5px" data-slact="preview" data-draft="${isDraft ? "1" : "0"}" data-id="${esc(t.id)}">🎲 Sinh thử</button>
             ${isDraft
               ? `<button type="button" class="sl-btn sl-btn-teal" style="padding:4px 8px;font-size:11.5px" data-slact="approve" data-id="${esc(t.id)}">💾 Lưu</button>
                  <button type="button" class="sl-btn sl-btn-red" style="padding:4px 8px;font-size:11.5px" data-slact="dropdraft" data-id="${esc(t.id)}">✕</button>`
-              : `<button type="button" class="sl-btn sl-btn-amber" style="padding:4px 8px;font-size:11.5px" data-slact="expand" data-id="${esc(t.id)}" title="Phát triển thêm dạng biến thể nâng cao">✨ Mở rộng</button>
+              : `<button type="button" class="sl-btn sl-btn-amber" style="padding:4px 8px;font-size:11.5px" data-slact="expand" data-id="${esc(t.id)}" title="Phát triển thêm biến thể mở rộng">✨ Mở rộng</button>
                  <button type="button" class="sl-btn sl-btn-soft" style="padding:4px 8px;font-size:11.5px" data-slact="toggle" data-id="${esc(t.id)}">${t.enabled === false ? "▶️ Bật" : "⏸️ Tắt"}</button>
                  <button type="button" class="sl-btn sl-btn-red" style="padding:4px 8px;font-size:11.5px" data-slact="delete" data-id="${esc(t.id)}">🗑️</button>`
             }
@@ -24127,13 +24598,15 @@ QUY TẮC BẮT BUỘC:
           <span class="sl-pill">Lớp ${t.grade}</span>
           <span class="sl-pill">${esc(KIND_LABELS[t.kind] || t.kind)}</span>
           <span class="sl-pill">${t.level === "easy" ? "Cơ bản" : t.level === "hard" ? "Nâng cao" : "Vận dụng"}</span>
-          ${hasVis ? `<span class="sl-pill is-vis">🖼️ Có hình vẽ động</span>` : ""}
+          ${visTag ? `<span class="sl-pill is-vis">${visTag}</span>` : ""}
           ${isDraft ? `<span class="sl-pill is-draft">Bản nháp</span>` : ""}
         </div>
         <div class="sl-tpl-body">
           <div><b>Khuôn đề:</b> ${esc(sampleLine)}</div>
           <div style="margin-top:3px;color:#475569"><b>Công thức đáp án:</b> <code>${esc(t.answerExpr || t.answerTemplate)}</code>${t.constraints ? ` · <b>Điều kiện:</b> <code>${esc(t.constraints)}</code>` : ""}</div>
+          ${quickVisHtml}
         </div>
+        <div class="sl-redraw-slot"></div>
         <div class="sl-preview-slot"></div>
       </div>`;
   }
@@ -24143,7 +24616,6 @@ QUY TẮC BẮT BUỘC:
     const adminPage = document.getElementById("page-admin");
     if (!tabBar || !adminPage || document.getElementById("atab-learner")) return;
 
-    // 1. Gắn nút tab mới trên thanh quản trị
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "subtab";
@@ -24151,30 +24623,26 @@ QUY TẮC BẮT BUỘC:
     btn.innerHTML = `🧠 Học hỏi đề mẫu <span class="subtab-count" id="admLearnerCount">${templates.length}</span>`;
     tabBar.appendChild(btn);
 
-    // 2. Gắn khung nội dung #atab-learner
     const pane = document.createElement("div");
     pane.className = "subpane";
     pane.id = "atab-learner";
     const savedKey = localStorage.getItem(LS_KEY_API) || "";
-    let savedModel = localStorage.getItem(LS_KEY_MODEL) || "gemini-3.5-flash-lite";
-if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") savedModel = "gemini-3.5-flash-lite";
 
     pane.innerHTML = `
       <div class="sl-grid">
         <div class="sl-card">
-          <h3>📤 Nạp file đề mẫu để hệ thống học hỏi</h3>
-          <p class="sl-sub">Gửi đề kiểm tra (Ảnh, PDF, Word <code>.docx</code> hoặc dán văn bản). Web sẽ <b>rút trích cấu trúc dạng bài &amp; hình vẽ</b> thành khuôn mẫu biến số động để tự sinh đề mới linh hoạt, không dùng nguyên đề gốc.</p>
+          <h3>📤 Nạp file đề mẫu để học &amp; vẽ mới hình minh họa</h3>
+          <p class="sl-sub">Gửi đề kiểm tra (Ảnh, PDF, Word <code>.docx</code> hoặc dán văn bản). Web <b>không dùng lại ảnh gốc</b> mà tự <b>vẽ lại hình minh họa vector sắc nét chuẩn SGK</b> và biến hóa số liệu động cho từng đề.</p>
 
           <div class="sl-key-box">
-            <div style="font-size:12.5px;font-weight:800;color:#1e3a8a">🔑 Gemini API Key (Chỉ lưu cục bộ trên máy Admin — Không lộ lên GitHub)</div>
+            <div style="font-size:12.5px;font-weight:800;color:#1e3a8a">🔑 Gemini API Key (Tự động lưu cục bộ trên máy Admin — Không lộ lên GitHub)</div>
             <div class="sl-key-row">
-              <input type="password" id="slApiKeyInput" value="${esc(savedKey)}" placeholder="Dán Gemini API Key (để trống nếu dùng chế độ học nhanh ngoại tuyến)">
-              <select id="slModelSelect" title="Chọn mô hình AI">
-  <option value="gemini-3.5-flash-lite" ${savedModel === "gemini-3.5-flash-lite" ? "selected" : ""}>gemini-3.5-flash-lite</option>
-  <option value="gemini-3.5-flash" ${savedModel === "gemini-3.5-flash" ? "selected" : ""}>gemini-3.5-flash</option>
-</select>
+              <input type="password" id="slApiKeyInput" value="${esc(savedKey)}" autocomplete="off" placeholder="Dán Gemini API Key (tự động lưu &amp; quét mô hình)">
+              <select id="slModelSelect" title="Chọn mô hình AI"></select>
+              <button type="button" class="sl-btn sl-btn-soft" id="slScanModelsBtn" title="Cập nhật danh sách mô hình mới nhất từ Google">🔄 Quét mô hình</button>
               <button type="button" class="sl-btn sl-btn-soft" id="slSaveKeyBtn">Lưu Key</button>
             </div>
+            <div id="slKeyMeta" style="margin-top:6px;font-size:11.5px;color:#475569"></div>
           </div>
 
           <div class="sl-form-row">
@@ -24189,15 +24657,15 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
               </select>
             </div>
             <div>
-              <label for="slHintInput">Gợi ý hướng học (tùy chọn)</label>
-              <input id="slHintInput" placeholder="VD: Tập trung dạng toán lời văn, hình học...">
+              <label for="slHintInput">Gợi ý phong cách học &amp; vẽ (tùy chọn)</label>
+              <input id="slHintInput" placeholder="VD: Vẽ sơ đồ đoạn thẳng, hình phẳng sắc nét...">
             </div>
           </div>
 
           <div class="sl-dropzone" id="slDropzone">
             <input type="file" id="slFileInput" accept=".docx,.pdf,.txt,image/png,image/jpeg,image/webp" hidden>
             <b>📁 Bấm chọn hoặc kéo thả file đề mẫu vào đây</b>
-            <small>Hỗ trợ Ảnh chụp đề (.jpg, .png), PDF (.pdf), Word (.docx kèm hình) hoặc .txt</small>
+            <small>Hỗ trợ Ảnh chụp đề (.jpg, .png), PDF (.pdf), Word (.docx) hoặc .txt</small>
           </div>
           <div id="slFileInfo" class="sl-file-info" hidden></div>
 
@@ -24205,18 +24673,18 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
           <textarea id="slRawText" class="sl-textarea" placeholder="VD: Câu 1: Một cửa hàng có 45 kg gạo, đã bán 18 kg gạo. Hỏi cửa hàng còn lại bao nhiêu ki-lô-gam gạo?"></textarea>
 
           <div class="sl-actions">
-            <button type="button" class="sl-btn sl-btn-blue" id="slRunAiLearn">🧠 Học sâu bằng AI (Đọc cả Ảnh/PDF/Word)</button>
+            <button type="button" class="sl-btn sl-btn-blue" id="slRunAiLearn">🧠 Học sâu &amp; Vẽ lại hình đẹp bằng AI</button>
             <button type="button" class="sl-btn sl-btn-teal" id="slRunOfflineLearn">⚡ Học nhanh ngoại tuyến (Không cần Key)</button>
           </div>
           <div id="slStatus" class="sl-status"></div>
         </div>
 
         <div class="sl-card">
-          <h3>📚 Kho khuôn mẫu động đã học (Đồng bộ Firebase)</h3>
-          <p class="sl-sub">Các khuôn mẫu đang bật sẽ tự động được pha trộn khi tạo <b>Bài luyện tập</b> và <b>Đề kiểm tra</b> cùng bộ lọc chống trùng lặp 100%.</p>
+          <h3>📚 Kho khuôn mẫu động &amp; Hình vẽ chuẩn SGK</h3>
+          <p class="sl-sub">Mọi hình vẽ được tạo mới bằng vector (siêu nhẹ trên Firebase, in A4 sắc nét). Bấm <b>🎨 Vẽ lại hình</b> nếu muốn AI tinh chỉnh lại hình của bất kỳ câu nào.</p>
 
           <div class="sl-mix-bar">
-            <span><b>🎛️ Tỷ lệ pha trộn khuôn mẫu đã học:</b></span>
+            <span><b>🎛️ Tỷ lệ pha trộn khi ra đề:</b></span>
             <input type="range" id="slMixRange" min="0" max="100" step="5" value="${mixRatio}">
             <b id="slMixVal" style="color:#1d4ed8">${mixRatio}%</b>
             <button type="button" class="sl-btn sl-btn-soft" style="margin-left:auto;padding:5px 9px;font-size:12px" id="slRefreshCloudBtn">🔄 Tải lại</button>
@@ -24241,12 +24709,10 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     `;
     adminPage.appendChild(pane);
 
-    // Đồng bộ chuyển tab Admin mượt mà
     tabBar.addEventListener("click", (e) => {
       const clicked = e.target.closest(".subtab[data-atab]");
       if (!clicked) return;
-      const target = clicked.dataset.atab;
-      if (target === "learner") {
+      if (clicked.dataset.atab === "learner") {
         tabBar.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b === clicked));
         adminPage.querySelectorAll(".subpane").forEach((p) => p.classList.toggle("active", p.id === "atab-learner"));
         renderTemplatesList();
@@ -24256,24 +24722,67 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
       }
     });
 
-    // Lưu Key cục bộ
-    document.getElementById("slSaveKeyBtn").addEventListener("click", () => {
-      const k = document.getElementById("slApiKeyInput").value.trim();
-      const m = document.getElementById("slModelSelect").value;
-      localStorage.setItem(LS_KEY_API, k);
-      localStorage.setItem(LS_KEY_MODEL, m);
-      setStatus(k ? "✅ Đã lưu API Key riêng trên máy Admin (không lưu vào mã nguồn)." : "ℹ️ Đã xóa API Key cục bộ.", "ok");
+    // Tự động lưu Key, mô hình & quét danh sách mô hình khả dụng
+    const keyInp = document.getElementById("slApiKeyInput");
+    const modelSel = document.getElementById("slModelSelect");
+    const metaEl = document.getElementById("slKeyMeta");
+    let keyScanTimer = null;
+
+    let cachedModels = [];
+    try { cachedModels = JSON.parse(localStorage.getItem(LS_KEY_MODELS_CACHE) || "[]"); } catch (_) {}
+    const initModel = populateModelSelect(cachedModels, localStorage.getItem(LS_KEY_MODEL) || DEFAULT_GEMINI_MODEL);
+    if (metaEl) {
+      metaEl.textContent = savedKey
+        ? `✅ Đã khôi phục Key đã lưu cục bộ (đang chọn: ${initModel}).`
+        : "Chưa nhập API Key (vẫn dùng được chế độ Học nhanh ngoại tuyến).";
+    }
+    if (savedKey) setTimeout(() => refreshGeminiModelsUI(true), 400);
+
+    keyInp.addEventListener("input", () => {
+      const k = keyInp.value.trim();
+      try { localStorage.setItem(LS_KEY_API, k); } catch (_) {}
+      clearTimeout(keyScanTimer);
+      if (!k) {
+        if (metaEl) metaEl.textContent = "ℹ️ Đã xóa API Key cục bộ.";
+        return;
+      }
+      if (metaEl) metaEl.textContent = "✅ Đã tự động lưu Key cục bộ · Đang chuẩn bị quét mô hình...";
+      if (k.length >= 20) keyScanTimer = setTimeout(() => refreshGeminiModelsUI(true), 700);
     });
 
-    // Thanh chỉnh tỷ lệ pha trộn
+    modelSel.addEventListener("change", () => {
+      try { localStorage.setItem(LS_KEY_MODEL, modelSel.value); } catch (_) {}
+      if (metaEl) metaEl.textContent = `✅ Đã tự động lưu mô hình: ${modelSel.value}`;
+    });
+
+    document.getElementById("slScanModelsBtn").addEventListener("click", () => {
+      try { localStorage.setItem(LS_KEY_API, keyInp.value.trim()); } catch (_) {}
+      refreshGeminiModelsUI(false);
+    });
+
+    document.getElementById("slSaveKeyBtn").addEventListener("click", () => {
+      const k = keyInp.value.trim();
+      try {
+        localStorage.setItem(LS_KEY_API, k);
+        if (modelSel.value) localStorage.setItem(LS_KEY_MODEL, modelSel.value);
+      } catch (_) {}
+      if (!k) {
+        if (metaEl) metaEl.textContent = "ℹ️ Đã xóa API Key cục bộ.";
+        setStatus("ℹ️ Đã xóa API Key cục bộ.", "ok");
+        return;
+      }
+      refreshGeminiModelsUI(false);
+    });
+
     const mixRange = document.getElementById("slMixRange");
     mixRange.addEventListener("input", () => {
       mixRatio = Number(mixRange.value) || 0;
       document.getElementById("slMixVal").textContent = mixRatio + "%";
-      localStorage.setItem(LS_KEY_MIX, String(mixRatio));
+      try { localStorage.setItem(LS_KEY_MIX, String(mixRatio)); } catch (_) {}
+      clearTimeout(mixSaveTimer);
+      mixSaveTimer = setTimeout(() => saveMixRatioToCloud(mixRatio), 500);
     });
 
-    // Xử lý chọn / kéo thả file
     const dz = document.getElementById("slDropzone");
     const fi = document.getElementById("slFileInput");
     dz.addEventListener("click", () => fi.click());
@@ -24288,11 +24797,11 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
       fi.value = "";
     });
 
-    // Nút Học sâu bằng AI
+    // Học sâu & tự vẽ lại hình chuẩn SGK
     document.getElementById("slRunAiLearn").addEventListener("click", async () => {
-      const keyVal = document.getElementById("slApiKeyInput").value.trim();
-      if (keyVal) localStorage.setItem(LS_KEY_API, keyVal);
-      localStorage.setItem(LS_KEY_MODEL, document.getElementById("slModelSelect").value);
+      const keyVal = keyInp.value.trim();
+      if (keyVal) try { localStorage.setItem(LS_KEY_API, keyVal); } catch (_) {}
+      if (modelSel.value) try { localStorage.setItem(LS_KEY_MODEL, modelSel.value); } catch (_) {}
 
       const grade = Number(document.getElementById("slGradeSel").value) || 3;
       const hint = document.getElementById("slHintInput").value.trim();
@@ -24306,8 +24815,9 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
           if (uploadedFileState.extractedText) {
             parts.push({ text: "NỘI DUNG FILE ĐỀ MẪU:\n" + uploadedFileState.extractedText.slice(0, 14000) });
           }
-          if (uploadedFileState.mediaImages?.length) {
-            uploadedFileState.mediaImages.forEach((im) => {
+          if (uploadedFileState.refImages?.length) {
+            parts.push({ text: "CÁC HÌNH THAM KHẢO TRONG FILE ĐỀ (chỉ dùng để hiểu ý tưởng và VẼ LẠI MỚI bằng vector chuẩn SGK, không dùng lại ảnh gốc):" });
+            uploadedFileState.refImages.forEach((im) => {
               parts.push({ inlineData: { mimeType: im.mimeType, data: im.base64 } });
             });
           }
@@ -24321,12 +24831,13 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
 
       const btnAi = document.getElementById("slRunAiLearn");
       btnAi.disabled = true;
-      setStatus("⏳ AI đang phân tích cấu trúc câu hỏi, hình vẽ và rút trích thành khuôn mẫu biến số động...", "info");
+      setStatus("⏳ AI đang phân tích dạng đề và vẽ lại toàn bộ hình minh họa vector chuẩn SGK...", "info");
       try {
         const learned = await callGeminiDistiller(parts, grade, hint, false);
         draftTemplates = [...learned, ...draftTemplates];
         renderTemplatesList();
-        setStatus(`✅ Đã học xong <b>${learned.length} khuôn mẫu động</b>! Hãy bấm <b>🎲 Sinh thử</b> bên cột phải rồi bấm <b>💾 Lưu</b> để đưa vào kho sinh đề.`, "ok");
+        const visCount = learned.filter((x) => Boolean(x.visualSpec)).length;
+        setStatus(`✅ Đã học xong <b>${learned.length} dạng bài</b> và vẽ mới <b>${visCount} hình minh họa vector</b>! Kiểm tra ở cột phải (bấm <b>🎨 Vẽ lại hình</b> nếu muốn chỉnh) rồi bấm <b>💾 Lưu</b>.`, "ok");
       } catch (err) {
         setStatus("❌ " + esc(err.message || err), "err");
       } finally {
@@ -24334,35 +24845,33 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
       }
     });
 
-    // Nút Học nhanh ngoại tuyến
     document.getElementById("slRunOfflineLearn").addEventListener("click", () => {
       const grade = Number(document.getElementById("slGradeSel").value) || 3;
       const txt = [uploadedFileState?.extractedText || "", document.getElementById("slRawText").value.trim()].filter(Boolean).join("\n");
       if (!txt) {
-        setStatus("⚠️ Chế độ ngoại tuyến cần file Word (.docx), file .txt hoặc nội dung dán vào ô văn bản. Với file Ảnh/PDF hãy dùng nút Học sâu bằng AI.", "err");
+        setStatus("⚠️ Chế độ ngoại tuyến cần file Word (.docx), .txt hoặc văn bản dán vào ô trên.", "err");
         return;
       }
       const learned = offlineAutoLearnFromText(txt, grade);
       if (!learned.length) {
-        setStatus("⚠️ Không nhận diện được phép tính/số liệu tự động trong đoạn văn này. Hãy dùng chế độ Học sâu bằng AI.", "err");
+        setStatus("⚠️ Không nhận diện được phép tính tự động trong đoạn văn này. Hãy dùng chế độ Học sâu bằng AI.", "err");
         return;
       }
       draftTemplates = [...learned, ...draftTemplates];
       renderTemplatesList();
-      setStatus(`⚡ Đã rút trích nhanh <b>${learned.length} khuôn mẫu động</b> (ngoại tuyến)! Kiểm tra và bấm <b>Lưu</b> ở cột phải.`, "ok");
+      setStatus(`⚡ Đã rút trích nhanh <b>${learned.length} khuôn mẫu</b>! Bạn có thể bấm <b>🎨 Vẽ lại hình</b> nếu muốn AI bổ sung hình vẽ minh họa.`, "ok");
     });
 
     document.getElementById("slRefreshCloudBtn").addEventListener("click", () => loadTemplatesFromCloud());
     document.getElementById("slFilterGrade").addEventListener("change", () => renderTemplatesList());
     document.getElementById("slFilterSearch").addEventListener("input", () => renderTemplatesList());
 
-    // Sự kiện thao tác trên danh sách bản nháp & kho đã lưu
     pane.addEventListener("click", async (e) => {
       if (e.target.id === "slApproveAllBtn") {
         for (const t of draftTemplates) await saveTemplateToCloud(t);
         draftTemplates = [];
         renderTemplatesList();
-        setStatus("✅ Đã lưu toàn bộ khuôn mẫu mới vào Kho học hỏi Firebase!", "ok");
+        setStatus("✅ Đã lưu toàn bộ khuôn mẫu & hình vẽ chuẩn SGK vào Kho Firebase!", "ok");
         return;
       }
       if (e.target.id === "slDiscardDraftBtn") {
@@ -24371,12 +24880,55 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
         return;
       }
 
+      // Thao tác trong hộp "Vẽ lại hình"
+      const rdBtn = e.target.closest("[data-rdact]");
+      if (rdBtn) {
+        const box = rdBtn.closest(".sl-redraw-box");
+        if (!box) return;
+        const tplId = box.dataset.rdId;
+        const isD = box.dataset.rdDraft === "1";
+        const list = isD ? draftTemplates : templates;
+        const tpl = list.find((x) => x.id === tplId);
+        if (!tpl) return;
+
+        const rdAct = rdBtn.dataset.rdact;
+        if (rdAct === "close") {
+          box.remove();
+        } else if (rdAct === "clear") {
+          tpl.visualSpec = null;
+          if (isD) renderTemplatesList();
+          else await saveTemplateToCloud(tpl);
+          setStatus("ℹ️ Đã bỏ hình minh họa khỏi khuôn mẫu này.", "ok");
+        } else if (rdAct === "run") {
+          const note = box.querySelector(".sl-rd-note")?.value.trim() || "";
+          rdBtn.disabled = true;
+          setStatus(`🎨 AI đang vẽ lại hình minh họa chuẩn SGK cho "${esc(tpl.title)}"...`, "info");
+          try {
+            const newVis = await callGeminiRedrawVisual(tpl, note);
+            tpl.visualSpec = newVis;
+            if (isD) renderTemplatesList();
+            else await saveTemplateToCloud(tpl);
+            setStatus(`✅ Đã vẽ lại hình mới cho "${esc(tpl.title)}"! Bạn có thể bấm <b>🎲 Sinh thử</b> để xem hình đổi số liệu tự động.`, "ok");
+          } catch (err) {
+            setStatus("❌ " + esc(err.message || err), "err");
+          } finally {
+            rdBtn.disabled = false;
+          }
+        }
+        return;
+      }
+
       const actBtn = e.target.closest("[data-slact]");
       if (!actBtn) return;
       const act = actBtn.dataset.slact;
       const id = actBtn.dataset.id;
 
-      if (act === "preview") {
+      if (act === "redraw") {
+        const isD = actBtn.dataset.draft === "1";
+        const tpl = (isD ? draftTemplates : templates).find((x) => x.id === id);
+        const slot = actBtn.closest(".sl-tpl-item")?.querySelector(".sl-redraw-slot");
+        if (tpl && slot) slot.innerHTML = slot.innerHTML ? "" : renderRedrawBox(tpl, isD);
+      } else if (act === "preview") {
         const isD = actBtn.dataset.draft === "1";
         const tpl = (isD ? draftTemplates : templates).find((x) => x.id === id);
         const slot = actBtn.closest(".sl-tpl-item")?.querySelector(".sl-preview-slot");
@@ -24407,10 +24959,11 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
         actBtn.disabled = true;
         setStatus(`⏳ Đang phát triển thêm biến thể mở rộng từ "${esc(tpl.title)}"...`, "info");
         try {
+          const cloneForPrompt = { ...tpl, visualSpec: tpl.visualSpec?.type === "imgdata" ? null : tpl.visualSpec };
           const expanded = await callGeminiDistiller(
-            [{ text: "KHUÔN MẪU GỐC CẦN PHÁT TRIỂN THÊM:\n" + JSON.stringify(tpl) }],
+            [{ text: "KHUÔN MẪU GỐC CẦN PHÁT TRIỂN THÊM:\n" + JSON.stringify(cloneForPrompt) }],
             tpl.grade,
-            "Phát triển dạng toán ngược, bài toán 2 bước hoặc đổi tình huống thực tế mới mẻ hơn.",
+            "Phát triển dạng toán ngược, bài toán 2 bước hoặc đổi tình huống thực tế mới mẻ hơn, kèm hình vẽ mới đẹp chuẩn SGK nếu phù hợp.",
             true
           );
           draftTemplates = [...expanded, ...draftTemplates];
@@ -24428,7 +24981,7 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
   async function handleFileSelected(file) {
     const infoEl = document.getElementById("slFileInfo");
     const ext = (file.name.split(".").pop() || "").toLowerCase();
-    setStatus(`⏳ Đang đọc file "${esc(file.name)}"...`, "info");
+    setStatus(`⏳ Đang đọc file tham khảo "${esc(file.name)}"...`, "info");
 
     try {
       if (ext === "docx") {
@@ -24438,22 +24991,23 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
           name: file.name,
           kind: "text",
           extractedText: res.text,
-          mediaImages: res.mediaImages
+          refImages: res.refImages
         };
-        setStatus(`✅ Đã đọc xong file Word: ${res.text.length} ký tự${res.mediaImages.length ? ` + ${res.mediaImages.length} hình ảnh nhúng` : ""}.`, "ok");
+        setStatus(`✅ Đã đọc file Word (${res.text.length} ký tự${res.refImages.length ? ` + ${res.refImages.length} hình tham khảo để AI vẽ lại mới` : ""}).`, "ok");
       } else if (ext === "txt") {
         const txt = await file.text();
-        uploadedFileState = { name: file.name, kind: "text", extractedText: txt, mediaImages: [] };
-        setStatus(`✅ Đã đọc xong file văn bản (${txt.length} ký tự).`, "ok");
+        uploadedFileState = { name: file.name, kind: "text", extractedText: txt, refImages: [] };
+        setStatus(`✅ Đã đọc file văn bản (${txt.length} ký tự).`, "ok");
       } else if (ext === "pdf" || /^image\//.test(file.type)) {
-        const b64 = await fileToBase64(file);
+        const rawUrl = await blobToDataUrl(file);
+        const cIdx = rawUrl.indexOf(",");
         uploadedFileState = {
           name: file.name,
           kind: "binary",
           mimeType: file.type || (ext === "pdf" ? "application/pdf" : "image/png"),
-          base64: b64
+          base64: cIdx >= 0 ? rawUrl.slice(cIdx + 1) : rawUrl
         };
-        setStatus(`✅ Đã nạp file ${ext.toUpperCase()} sẵn sàng để AI đọc cả chữ và hình vẽ.`, "ok");
+        setStatus(`✅ Đã nạp file ${ext.toUpperCase()} làm mẫu tham khảo — bấm <b>🧠 Học sâu &amp; Vẽ lại hình đẹp bằng AI</b> để tạo khuôn mẫu mới.`, "ok");
       } else {
         throw new Error("Định dạng chưa hỗ trợ. Hãy chọn file .docx, .pdf, .png, .jpg hoặc .txt.");
       }
@@ -24494,7 +25048,7 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
 </script>
 <!-- ==================== HẾT MODULE HỌC HỎI & TẠO ĐỀ THÔNG MINH ==================== -->
 </script>
-<!-- ==================== MODULE BẢO MẬT PHIÊN ADMIN & GIÁO VIÊN (1 THIẾT BỊ DUY NHẤT - V2.1) ==================== -->
+<!-- ==================== MODULE BẢO MẬT PHIÊN 1 TÀI KHOẢN / 1 THIẾT BỊ (V3.0) ==================== -->
 <style>
   .asg-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
@@ -24503,6 +25057,7 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     border: 1.5px solid #bfdbfe; font-size: 13px; color: #1e3a8a;
   }
   .asg-bar.is-err { background: #fff1f2; border-color: #fda4af; color: #9f1239; }
+  .asg-bar.is-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
   .asg-bar-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .asg-dot {
     width: 9px; height: 9px; border-radius: 50%; background: #16a34a;
@@ -24518,7 +25073,7 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
   .asg-kick-btn:hover { background: #ffe4e6; }
   .asg-float {
     position: fixed; left: 12px; bottom: 12px; z-index: 9990;
-    display: flex; align-items: center; gap: 8px;
+    display: none !important; align-items: center; gap: 8px;
     padding: 7px 11px; border-radius: 999px;
     background: rgba(255, 255, 255, 0.96); border: 1.5px solid #bfdbfe;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
@@ -24539,7 +25094,7 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
   }
   .asg-overlay {
     position: fixed; inset: 0; z-index: 999999;
-    background: rgba(15, 23, 42, 0.8); backdrop-filter: blur(4px);
+    background: rgba(15, 23, 42, 0.84); backdrop-filter: blur(4px);
     display: flex; align-items: center; justify-content: center; padding: 16px;
   }
   .asg-modal {
@@ -24568,23 +25123,25 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
 
   const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
   const FALLBACK_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
-  const LS_DEVICE_ID = "toanoi_sec_device_id_v2";
-  const LS_TOKEN_PREFIX = "toanoi_sec_session_token_v2_";
+  const LS_DEVICE_ID = "toanoi_sec_device_id_v3";
+  const LS_TOKEN_PREFIX = "toanoi_sec_token_v3_";
+  const SS_LOGIN_INTENT = "toanoi_sec_login_intent_ts";
   const POLL_INTERVAL_MS = 3000;
 
   let isTracking = false;
-  let trackedRole = "";          // "admin" | "teacher"
-  let trackedAccountKey = "";
-  let trackedCompositeKey = "";
-  let activeToken = "";          // Giữ riêng trong bộ nhớ tab này để chống ghi đè ngầm
+  let trackedKey = "";
+  let trackedRole = "";
+  let trackedStorageInfo = null; // { store, key }
+  let manualUserOverride = null;
+  let activeToken = "";
   let lastSessionPayload = null;
-  let syncState = "wait";        // "ok" | "wait" | "err"
+  let syncState = "wait"; // "ok" | "wait" | "err"
   let syncErrorMsg = "";
   let isRegistering = false;
   let isKicking = false;
   let pollTimer = null;
-  let userInteracted = false;
-  let wasLoggedOut = false;
+  let hasInitialCheckDone = false;
+  let sawLoggedOutState = false;
   let floatMinimized = false;
 
   function esc(s) {
@@ -24594,18 +25151,16 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
   function getFbBaseUrl() {
     try {
       const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
-      if (saved) return saved.replace(/\/+$/, "");
+      if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, "");
     } catch (_) {}
-    try {
-      if (typeof DEFAULT_FIREBASE_DB_URL === "string" && DEFAULT_FIREBASE_DB_URL.trim()) {
-        return DEFAULT_FIREBASE_DB_URL.trim().replace(/\/+$/, "");
-      }
-    } catch (_) {}
-    try {
-      if (typeof FB_DB_URL === "string" && FB_DB_URL.trim()) {
-        return FB_DB_URL.trim().replace(/\/+$/, "");
-      }
-    } catch (_) {}
+    const candidates = ["DEFAULT_FIREBASE_DB_URL", "FIREBASE_DB_URL", "FB_DB_URL", "FIREBASE_URL", "FB_URL"];
+    for (const name of candidates) {
+      try {
+        if (typeof window[name] === "string" && /^https?:\/\//i.test(window[name].trim())) {
+          return window[name].trim().replace(/\/+$/, "");
+        }
+      } catch (_) {}
+    }
     return FALLBACK_FB_URL;
   }
 
@@ -24634,61 +25189,136 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     return `${os} · ${br}`;
   }
 
-  function getAppCurrentUser() {
-    try {
-      if (typeof currentUser !== "undefined" && currentUser) return currentUser;
-    } catch (_) {}
-    if (window.currentUser) return window.currentUser;
-    return null;
+  function isGuestValue(val) {
+    const s = String(val || "").toLowerCase().trim();
+    return !s || ["guest", "khach", "khách", "visitor", "anonymous", "none", "null"].includes(s);
   }
 
-  // Nhận diện mọi tài khoản Admin và Giáo viên (chỉ bỏ qua Học sinh & Khách)
-  function getProtectedRole(u) {
+  function normalizeAccountKey(raw) {
+    return String(raw || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9_-]/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_|_$/g, "");
+  }
+
+  function extractIdentity(u) {
     if (!u) return null;
     if (typeof u === "string") {
-      const s = u.trim().toLowerCase();
-      if (!s || ["guest", "khach", "visitor"].includes(s)) return null;
-      return s === "admin" ? "admin" : "teacher";
+      if (isGuestValue(u)) return null;
+      const key = normalizeAccountKey(u);
+      if (!key) return null;
+      return {
+        rawUser: u,
+        key,
+        role: key === "admin" ? "admin" : "account",
+        displayName: u.trim()
+      };
     }
-    if (typeof u !== "object") return null;
+    if (typeof u !== "object" || Array.isArray(u)) return null;
 
-    const role = String(u.role || u.type || u.perm || u.group || "").toLowerCase().trim();
-    const uname = String(u.username || u.user || u.account || u.email || u.phone || u.id || "").toLowerCase().trim();
-
-    if (role === "admin" || role === "superadmin" || u.isAdmin === true || uname === "admin") {
-      return "admin";
-    }
-    if (
-      ["student", "hs", "hocsinh", "học sinh", "pupil", "guest", "visitor", "khach"].includes(role) ||
-      u.isStudent === true ||
-      Boolean(u.studentCode && !u.isTeacher)
-    ) {
+    // Bỏ qua object trông giống cơ sở dữ liệu hoặc cấu hình
+    if (u.users || u.accounts || u.teachers || u.students || u.classes || u.templates || u.questions) {
       return null;
     }
-    if (uname || role || u.name || u.fullName) {
-      return "teacher";
+
+    const roleRaw = String(u.role || u.type || u.perm || u.group || "").toLowerCase().trim();
+    if (["guest", "khach", "khách", "visitor", "anonymous"].includes(roleRaw)) return null;
+
+    const idCand = u.username ?? u.user ?? u.account ?? u.email ?? u.phone ?? u.sdt ?? u.uid ?? u.id ?? u.code ?? "";
+    const nameCand = u.fullName ?? u.name ?? u.displayName ?? idCand;
+    if (isGuestValue(idCand) && isGuestValue(nameCand)) return null;
+
+    const isAdmin = roleRaw === "admin" || roleRaw === "superadmin" || u.isAdmin === true || normalizeAccountKey(idCand) === "admin";
+    const key = normalizeAccountKey(idCand || nameCand);
+    if (!key) return null;
+
+    const role = isAdmin
+      ? "admin"
+      : (["teacher", "gv", "giaovien", "giáo viên", "trial", "pro", "vip", "registered"].includes(roleRaw) || u.isTeacher === true)
+        ? "teacher"
+        : (["parent", "ph", "phuhuynh", "phụ huynh"].includes(roleRaw) ? "parent" : "account");
+
+    return {
+      rawUser: u,
+      key,
+      role,
+      displayName: String(nameCand || idCand || key).trim()
+    };
+  }
+
+  // Tự dò tài khoản đang đăng nhập từ cả biến toàn cục lẫn localStorage/sessionStorage
+  function detectLoggedInUser() {
+    if (manualUserOverride) {
+      const id = extractIdentity(manualUserOverride);
+      if (id) return { ...id, storageInfo: null };
     }
+
+    // 1. Kiểm tra biến toàn cục phổ biến
+    const globalGetters = [
+      () => (typeof currentUser !== "undefined" ? currentUser : null),
+      () => (typeof curUser !== "undefined" ? curUser : null),
+      () => (typeof loggedUser !== "undefined" ? loggedUser : null),
+      () => (typeof loggedInUser !== "undefined" ? loggedInUser : null),
+      () => (typeof authUser !== "undefined" ? authUser : null),
+      () => (typeof activeUser !== "undefined" ? activeUser : null),
+      () => (typeof sessionUser !== "undefined" ? sessionUser : null),
+      () => (typeof currentAccount !== "undefined" ? currentAccount : null),
+      () => (typeof ME !== "undefined" ? ME : null),
+      () => window.currentUser,
+      () => window.curUser,
+      () => window.authUser,
+      () => window.state?.user || window.state?.currentUser,
+      () => window.appState?.user || window.appState?.currentUser,
+      () => window.S?.user || window.S?.currentUser,
+      () => window.AUTH?.user || window.AUTH?.currentUser
+    ];
+
+    for (const getFn of globalGetters) {
+      try {
+        const cand = getFn();
+        const id = extractIdentity(cand);
+        if (id) return { ...id, storageInfo: null };
+      } catch (_) {}
+    }
+
+    // 2. Dự phòng: quét phiên đăng nhập đơn lẻ trong sessionStorage / localStorage
+    const ignoreKeyRe = /toanoi_|fb_url|learned|gemini|backup|templates|counter|quota|users|accounts|teachers|students|classes|history|scores|logs|settings|config|theme|audio/i;
+    const sessionKeyRe = /(session|auth|login|logged|cur_?user|current_?user|user_?info|account|profile|me)$/i;
+
+    for (const store of [sessionStorage, localStorage]) {
+      try {
+        for (let i = 0; i < store.length; i++) {
+          const k = store.key(i);
+          if (!k || ignoreKeyRe.test(k)) continue;
+          const raw = store.getItem(k);
+          if (!raw) continue;
+          const trimmed = raw.trim();
+
+          if (trimmed.startsWith("{") && trimmed.length < 4000) {
+            try {
+              const obj = JSON.parse(trimmed);
+              const hasHint = sessionKeyRe.test(k) || Boolean(obj && (obj.role || obj.isAdmin || obj.username || obj.account));
+              if (!hasHint) continue;
+              const id = extractIdentity(obj);
+              if (id) return { ...id, storageInfo: { store, key: k } };
+            } catch (_) {}
+          } else if (sessionKeyRe.test(k) && trimmed.length >= 2 && trimmed.length <= 60 && !/^https?:/i.test(trimmed)) {
+            const id = extractIdentity(trimmed);
+            if (id) return { ...id, storageInfo: { store, key: k } };
+          }
+        }
+      } catch (_) {}
+    }
+
     return null;
   }
 
-  function getAccountKey(u, role) {
-    if (typeof u === "string") {
-      return u.toLowerCase().trim().replace(/[^a-z0-9_-]/g, "_") || role || "user";
-    }
-    const raw = String(u?.username || u?.user || u?.account || u?.email || u?.phone || u?.id || u?.name || role || "user")
-      .toLowerCase()
-      .trim();
-    return raw.replace(/[^a-z0-9_-]/g, "_") || role || "user";
-  }
-
-  function getDisplayName(u, role) {
-    if (typeof u === "string") return u.trim() || (role === "admin" ? "Admin" : "Giáo viên");
-    const label = String(u?.name || u?.fullName || u?.displayName || u?.username || u?.account || "").trim();
-    return label || (role === "admin" ? "Admin" : "Giáo viên");
-  }
-
-  function sessionUrl(compositeKey, noCache) {
-    const base = `${getFbBaseUrl()}/math_app/active_sessions/${encodeURIComponent(compositeKey)}.json`;
+  function sessionUrl(accountKey, noCache) {
+    const base = `${getFbBaseUrl()}/math_app/active_sessions/${encodeURIComponent(accountKey)}.json`;
     return noCache ? `${base}?_t=${Date.now()}` : base;
   }
 
@@ -24699,32 +25329,57 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} (${pad(d.getDate())}/${pad(d.getMonth() + 1)})`;
   }
 
-  function getStoredLocalToken(compositeKey) {
+  function markLoginIntent() {
+    try { sessionStorage.setItem(SS_LOGIN_INTENT, String(Date.now())); } catch (_) {}
+  }
+
+  function hasFreshLoginIntent() {
     try {
-      return sessionStorage.getItem(LS_TOKEN_PREFIX + compositeKey)
-        || localStorage.getItem(LS_TOKEN_PREFIX + compositeKey)
+      const ts = Number(sessionStorage.getItem(SS_LOGIN_INTENT) || "0");
+      return ts > 0 && (Date.now() - ts) < 12000;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function clearLoginIntent() {
+    try { sessionStorage.removeItem(SS_LOGIN_INTENT); } catch (_) {}
+  }
+
+  function getStoredLocalToken(accountKey) {
+    try {
+      return sessionStorage.getItem(LS_TOKEN_PREFIX + accountKey)
+        || localStorage.getItem(LS_TOKEN_PREFIX + accountKey)
         || "";
     } catch (_) {
       return "";
     }
   }
 
-  function saveStoredLocalToken(compositeKey, token) {
+  function saveStoredLocalToken(accountKey, token) {
     activeToken = token;
-    try { sessionStorage.setItem(LS_TOKEN_PREFIX + compositeKey, token); } catch (_) {}
-    try { localStorage.setItem(LS_TOKEN_PREFIX + compositeKey, token); } catch (_) {}
+    try { sessionStorage.setItem(LS_TOKEN_PREFIX + accountKey, token); } catch (_) {}
+    try { localStorage.setItem(LS_TOKEN_PREFIX + accountKey, token); } catch (_) {}
   }
 
-  function removeStoredLocalToken(compositeKey) {
+  function removeStoredLocalToken(accountKey) {
     activeToken = "";
-    try { sessionStorage.removeItem(LS_TOKEN_PREFIX + compositeKey); } catch (_) {}
-    try { localStorage.removeItem(LS_TOKEN_PREFIX + compositeKey); } catch (_) {}
+    if (!accountKey) return;
+    try { sessionStorage.removeItem(LS_TOKEN_PREFIX + accountKey); } catch (_) {}
+    try { localStorage.removeItem(LS_TOKEN_PREFIX + accountKey); } catch (_) {}
   }
 
-  async function fetchRemoteSession(compositeKey) {
-    const resp = await fetch(sessionUrl(compositeKey, true), { cache: "no-store" });
+  async function fetchRemoteSession(accountKey) {
+    const resp = await fetch(sessionUrl(accountKey, true), { cache: "no-store" });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     return await resp.json();
+  }
+
+  function roleLabelOf(role) {
+    if (role === "admin") return "Admin";
+    if (role === "teacher") return "Giáo viên";
+    if (role === "parent") return "Phụ huynh";
+    return "Tài khoản";
   }
 
   function removeSecurityUI() {
@@ -24732,27 +25387,44 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     document.getElementById("asgFloatBadge")?.remove();
   }
 
-  function renderSecurityUI(role, u, sessionPayload) {
+  function renderMissingVarWarningIfAdminVisible() {
+    const adminPage = document.getElementById("page-admin");
+    if (!adminPage) return;
+    const isVisible = adminPage.offsetParent !== null && getComputedStyle(adminPage).display !== "none";
+    if (!isVisible) return;
+    let bar = document.getElementById("asgSecurityBar");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "asgSecurityBar";
+      adminPage.insertBefore(bar, adminPage.firstChild);
+    }
+    bar.className = "asg-bar is-warn";
+    bar.innerHTML = `
+      <div class="asg-bar-info">
+        <span class="asg-dot is-wait"></span>
+        <span><b>⚠️ Bảo mật 1 thiết bị chưa đọc được biến đăng nhập của web:</b> Hãy gắn 1 dòng <code>window.SessionGuard.onLogin(user)</code> vào hàm đăng nhập trong <code>index.html</code>.</span>
+      </div>`;
+  }
+
+  function renderSecurityUI(info, sessionPayload) {
     if (sessionPayload) lastSessionPayload = sessionPayload;
     const payload = sessionPayload || lastSessionPayload;
     const label = payload?.deviceLabel || getDeviceLabel();
     const timeStr = payload?.loginAt ? ` · ${formatTime(payload.loginAt)}` : "";
-    const roleLabel = role === "admin" ? "Admin" : "Giáo viên";
-    const accName = getDisplayName(u, role);
+    const rLabel = roleLabelOf(info.role);
+    const accName = info.displayName || info.key;
     const dotCls = syncState === "err" ? "is-err" : (syncState === "wait" ? "is-wait" : "");
     const statusText = syncState === "err"
       ? `Lỗi Firebase (${syncErrorMsg})`
       : (syncState === "wait" ? "Đang đồng bộ..." : "Đã bật 1 thiết bị");
 
-    // 1. Thanh bảo mật trong trang Quản trị (dành cho Admin)
-    if (role === "admin") {
+    if (info.role === "admin") {
       const adminPage = document.getElementById("page-admin");
       if (adminPage) {
         let bar = document.getElementById("asgSecurityBar");
         if (!bar) {
           bar = document.createElement("div");
           bar.id = "asgSecurityBar";
-          bar.className = "asg-bar";
           adminPage.insertBefore(bar, adminPage.firstChild);
         }
         bar.className = "asg-bar" + (syncState === "err" ? " is-err" : "");
@@ -24764,20 +25436,14 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
           <button type="button" class="asg-kick-btn" id="asgForceKickOthersBtn">🚪 Đăng xuất mọi máy khác</button>
         `;
         document.getElementById("asgForceKickOthersBtn").onclick = () => {
-          if (trackedCompositeKey) registerNewSession(trackedRole, trackedAccountKey, trackedCompositeKey, getAppCurrentUser(), true);
+          const cur = detectLoggedInUser();
+          if (cur) registerNewSession(cur, true);
         };
       }
-      // Thêm thẻ nhỏ góc dưới trái cho Admin để theo dõi kể cả khi đang ở tab Tạo đề
-      renderFloatBadge(roleLabel, accName, dotCls, statusText);
-      return;
+    } else {
+      document.getElementById("asgSecurityBar")?.remove();
     }
 
-    // 2. Thẻ trạng thái nổi gọn gàng ở góc dưới trái (dành cho Giáo viên)
-    document.getElementById("asgSecurityBar")?.remove();
-    renderFloatBadge(roleLabel, accName, dotCls, statusText);
-  }
-
-  function renderFloatBadge(roleLabel, accName, dotCls, statusText) {
     let fl = document.getElementById("asgFloatBadge");
     if (!fl) {
       fl = document.createElement("div");
@@ -24787,12 +25453,13 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     fl.className = "asg-float" + (syncState === "err" ? " is-err" : "") + (floatMinimized ? " is-mini" : "");
     fl.innerHTML = `
       <span class="asg-dot ${dotCls}" title="${esc(statusText)}"></span>
-      <span class="asg-float-detail"><b>🛡️ ${esc(roleLabel)} (${esc(accName)}):</b> ${esc(statusText)}</span>
-      <button type="button" class="asg-float-btn asg-float-detail" id="asgFloatKickBtn" title="Đăng xuất tài khoản này trên mọi máy khác">Thoát máy khác</button>
+      <span class="asg-float-detail"><b>🛡️ ${esc(rLabel)} (${esc(accName)}):</b> ${esc(statusText)}</span>
+      <button type="button" class="asg-float-btn asg-float-detail" id="asgFloatKickBtn" title="Đăng xuất tài khoản này trên mọi thiết bị khác">Thoát máy khác</button>
       <button type="button" class="asg-float-min" id="asgFloatToggleBtn" title="${floatMinimized ? "Mở rộng" : "Thu gọn"}">${floatMinimized ? "🛡️" : "–"}</button>
     `;
     document.getElementById("asgFloatKickBtn").onclick = () => {
-      if (trackedCompositeKey) registerNewSession(trackedRole, trackedAccountKey, trackedCompositeKey, getAppCurrentUser(), true);
+      const cur = detectLoggedInUser();
+      if (cur) registerNewSession(cur, true);
     };
     document.getElementById("asgFloatToggleBtn").onclick = () => {
       floatMinimized = !floatMinimized;
@@ -24805,26 +25472,27 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     };
   }
 
-  async function registerNewSession(role, accountKey, compositeKey, userObj, showNotice) {
+  async function registerNewSession(info, showNotice) {
     isRegistering = true;
+    clearLoginIntent();
     syncState = "wait";
     syncErrorMsg = "";
-    renderSecurityUI(role, userObj, null);
+    renderSecurityUI(info, null);
 
-    const token = role.slice(0, 3) + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+    const token = "ses_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
     const payload = {
       token,
-      role,
-      account: accountKey,
-      displayName: getDisplayName(userObj, role),
+      role: info.role,
+      account: info.key,
+      displayName: info.displayName,
       deviceId: getDeviceId(),
       deviceLabel: getDeviceLabel(),
       loginAt: Date.now()
     };
-    saveStoredLocalToken(compositeKey, token);
+    saveStoredLocalToken(info.key, token);
 
     try {
-      const resp = await fetch(sessionUrl(compositeKey, false), {
+      const resp = await fetch(sessionUrl(info.key, false), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -24832,14 +25500,14 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       syncState = "ok";
       syncErrorMsg = "";
-      renderSecurityUI(role, userObj, payload);
+      renderSecurityUI(info, payload);
       if (showNotice && typeof showToast === "function") {
-        showToast("Đã cập nhật mã phiên mới — mọi thiết bị/tab khác sẽ tự động đăng xuất!");
+        showToast("Đã cập nhật mã phiên mới — mọi thiết bị khác của tài khoản này sẽ tự động đăng xuất!");
       }
     } catch (e) {
       syncState = "err";
       syncErrorMsg = String(e?.message || "Mạng/Quyền");
-      renderSecurityUI(role, userObj, payload);
+      renderSecurityUI(info, payload);
     } finally {
       isRegistering = false;
     }
@@ -24858,35 +25526,37 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
   }
 
   async function checkRemoteSession() {
-    if (!isTracking || !trackedCompositeKey || isRegistering || isKicking) return;
-    const u = getAppCurrentUser();
-    const curRole = getProtectedRole(u);
-    if (!curRole || !activeToken) return;
+    if (!isTracking || !trackedKey || isRegistering || isKicking || !activeToken) return;
+    const cur = detectLoggedInUser();
+    if (!cur) return;
 
     try {
-      const remote = await fetchRemoteSession(trackedCompositeKey);
+      const remote = await fetchRemoteSession(trackedKey);
       if (syncState !== "ok") {
         syncState = "ok";
         syncErrorMsg = "";
-        renderSecurityUI(trackedRole, u, remote || lastSessionPayload);
+        renderSecurityUI(cur, remote || lastSessionPayload);
       }
       if (remote && remote.token && remote.token !== activeToken) {
-        forceKickUser(trackedRole, trackedAccountKey, trackedCompositeKey, remote);
+        forceKickUser(cur, remote);
       }
     } catch (e) {
       if (e && /^HTTP 40[13]/.test(String(e.message))) {
         syncState = "err";
         syncErrorMsg = String(e.message);
-        renderSecurityUI(trackedRole, u, null);
+        renderSecurityUI(cur, null);
       }
     }
   }
 
-  function clearStoredSession(accountKey, compositeKey) {
-    removeStoredLocalToken(compositeKey);
+  function clearStoredSessions(accountKey) {
+    removeStoredLocalToken(accountKey);
+    if (trackedStorageInfo?.store && trackedStorageInfo?.key) {
+      try { trackedStorageInfo.store.removeItem(trackedStorageInfo.key); } catch (_) {}
+    }
 
-    const skipPattern = /toanoi_|fb_url|users|accounts|students|classes|assignments|learned|backup|templates|counter|quota/i;
-    const sessionKeyHint = /session|cur|user|auth|login|logged/i;
+    const skipPattern = /toanoi_|fb_url|learned|gemini|backup|templates|counter|quota|users|accounts|teachers|students|classes/i;
+    const sessionKeyHint = /session|cur_?user|current_?user|auth|login|logged|account|profile/i;
 
     [localStorage, sessionStorage].forEach((store) => {
       try {
@@ -24899,38 +25569,33 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
           if (raw.trim().startsWith("{")) {
             try {
               const obj = JSON.parse(raw);
-              if (obj && typeof obj === "object" && !Array.isArray(obj)) {
-                const objRole = getProtectedRole(obj);
-                const looksLikeDb = Boolean(obj.users || obj.accounts || obj.students || obj.classes || obj.teachers);
-                if (objRole && !looksLikeDb) {
-                  store.removeItem(k);
-                }
+              const id = extractIdentity(obj);
+              if (id && id.key === accountKey) {
+                store.removeItem(k);
               }
             } catch (_) {}
-          } else if (sessionKeyHint.test(k)) {
-            const norm = raw.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
-            if (!accountKey || norm === accountKey || norm === "admin") {
-              store.removeItem(k);
-            }
+          } else if (sessionKeyHint.test(k) && normalizeAccountKey(raw) === accountKey) {
+            store.removeItem(k);
           }
         }
       } catch (_) {}
     });
   }
 
-  function forceKickUser(role, accountKey, compositeKey, remote) {
+  function forceKickUser(info, remote) {
     if (isKicking) return;
     isKicking = true;
     isTracking = false;
+    manualUserOverride = null;
     stopPolling();
     removeSecurityUI();
 
-    if (role === "admin") {
+    if (info.role === "admin") {
       const adminPage = document.getElementById("page-admin");
       if (adminPage) adminPage.style.display = "none";
     }
 
-    clearStoredSession(accountKey, compositeKey);
+    clearStoredSessions(info.key);
 
     const origConfirm = window.confirm;
     window.confirm = () => true;
@@ -24942,20 +25607,19 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     } catch (_) {}
     window.confirm = origConfirm;
 
-    try {
-      if (typeof currentUser !== "undefined") currentUser = null;
-    } catch (_) {}
+    try { if (typeof currentUser !== "undefined") currentUser = null; } catch (_) {}
+    try { if (typeof curUser !== "undefined") curUser = null; } catch (_) {}
     window.currentUser = null;
 
     if (!document.getElementById("asgKickOverlay")) {
-      const roleTitle = role === "admin" ? "Quản trị (Admin)" : "Giáo viên";
+      const rTitle = roleLabelOf(info.role);
       const ov = document.createElement("div");
       ov.id = "asgKickOverlay";
       ov.className = "asg-overlay";
       ov.innerHTML = `
         <div class="asg-modal">
-          <h3>🔒 Phiên ${esc(roleTitle)} đã tự động đăng xuất</h3>
-          <p>Tài khoản <b>${esc(remote?.displayName || accountKey)}</b> vừa được đăng nhập trên một thiết bị khác. Để bảo mật, mỗi tài khoản chỉ được hoạt động trên 1 thiết bị tại cùng thời điểm.</p>
+          <h3>🔒 Phiên ${esc(rTitle)} đã tự động đăng xuất</h3>
+          <p>Tài khoản <b>${esc(remote?.displayName || info.displayName || info.key)}</b> vừa được đăng nhập trên một thiết bị khác. Để bảo mật, mỗi tài khoản chỉ được đăng nhập trên 1 thiết bị tại cùng thời điểm.</p>
           <div class="asg-meta">
             <div><b>Thiết bị mới đăng nhập:</b> ${esc(remote?.deviceLabel || "Thiết bị khác")}</div>
             ${remote?.loginAt ? `<div><b>Thời điểm:</b> ${esc(formatTime(remote.loginAt))}</div>` : ""}
@@ -24967,18 +25631,24 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
     }
   }
 
-  async function verifySessionOnBoot(role, accountKey, compositeKey, userObj) {
-    const localToken = getStoredLocalToken(compositeKey);
+  async function verifySessionOnBoot(info) {
+    if (hasFreshLoginIntent()) {
+      await registerNewSession(info, false);
+      startPolling();
+      return;
+    }
+
+    const localToken = getStoredLocalToken(info.key);
     syncState = "wait";
-    renderSecurityUI(role, userObj, null);
+    renderSecurityUI(info, null);
 
     try {
-      const remote = await fetchRemoteSession(compositeKey);
+      const remote = await fetchRemoteSession(info.key);
       if (remote && remote.token) {
         if (localToken && localToken === remote.token) {
-          saveStoredLocalToken(compositeKey, localToken);
+          saveStoredLocalToken(info.key, localToken);
           syncState = "ok";
-          renderSecurityUI(role, userObj, remote);
+          renderSecurityUI(info, remote);
           startPolling();
           return;
         }
@@ -24986,85 +25656,137 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
           (localToken && localToken !== remote.token) ||
           (!localToken && remote.deviceId && remote.deviceId !== getDeviceId())
         ) {
-          forceKickUser(role, accountKey, compositeKey, remote);
+          forceKickUser(info, remote);
           return;
         }
       }
-      await registerNewSession(role, accountKey, compositeKey, userObj, false);
+      await registerNewSession(info, false);
       startPolling();
     } catch (e) {
       syncState = "err";
       syncErrorMsg = String(e?.message || "Mạng/Quyền");
-      renderSecurityUI(role, userObj, null);
+      renderSecurityUI(info, null);
       startPolling();
+    }
+  }
+
+  function handleDetectedUser(info, forceFresh) {
+    trackedKey = info.key;
+    trackedRole = info.role;
+    trackedStorageInfo = info.storageInfo || null;
+    isTracking = true;
+    sawLoggedOutState = false;
+
+    const isFresh = Boolean(forceFresh) || hasFreshLoginIntent() || (hasInitialCheckDone && sawLoggedOutState);
+    if (isFresh) {
+      registerNewSession(info, false).then(() => startPolling());
+    } else {
+      verifySessionOnBoot(info);
     }
   }
 
   function watchSessionState() {
     if (isKicking) return;
-    const u = getAppCurrentUser();
-    const curRole = getProtectedRole(u);
-    const curAccountKey = curRole ? getAccountKey(u, curRole) : "";
-    const curCompositeKey = curRole ? `${curRole}_${curAccountKey}` : "";
+    const cur = detectLoggedInUser();
 
-    if (!curRole) {
-      wasLoggedOut = true;
+    if (!cur) {
+      hasInitialCheckDone = true;
+      sawLoggedOutState = true;
       if (isTracking) {
-        const oldComposite = trackedCompositeKey;
+        const oldKey = trackedKey;
         isTracking = false;
+        trackedKey = "";
         trackedRole = "";
-        trackedAccountKey = "";
-        trackedCompositeKey = "";
+        trackedStorageInfo = null;
         lastSessionPayload = null;
         stopPolling();
-        removeStoredLocalToken(oldComposite);
+        removeStoredLocalToken(oldKey);
         removeSecurityUI();
+      } else {
+        renderMissingVarWarningIfAdminVisible();
       }
       return;
     }
 
-    if (!isTracking || curCompositeKey !== trackedCompositeKey) {
-      const isFreshLogin = wasLoggedOut && userInteracted;
+    if (!isTracking || cur.key !== trackedKey) {
+      const wasOut = sawLoggedOutState;
+      trackedKey = cur.key;
+      trackedRole = cur.role;
+      trackedStorageInfo = cur.storageInfo || null;
       isTracking = true;
-      trackedRole = curRole;
-      trackedAccountKey = curAccountKey;
-      trackedCompositeKey = curCompositeKey;
-      wasLoggedOut = false;
+      sawLoggedOutState = false;
 
-      if (isFreshLogin) {
-        registerNewSession(curRole, curAccountKey, curCompositeKey, u, false).then(() => startPolling());
+      if (wasOut || hasFreshLoginIntent()) {
+        registerNewSession(cur, false).then(() => startPolling());
       } else {
-        verifySessionOnBoot(curRole, curAccountKey, curCompositeKey, u);
+        verifySessionOnBoot(cur);
       }
+      hasInitialCheckDone = true;
     }
   }
 
-  function boot() {
-    const markInteracted = () => { userInteracted = true; };
-    document.addEventListener("pointerdown", markInteracted, { once: true, capture: true });
-    document.addEventListener("keydown", markInteracted, { once: true, capture: true });
+  // Cho phép móc trực tiếp nếu cần: window.SessionGuard.onLogin(userObj)
+  window.SessionGuard = {
+    onLogin(userObj) {
+      manualUserOverride = userObj || null;
+      markLoginIntent();
+      const id = extractIdentity(userObj);
+      if (id) {
+        handleDetectedUser({ ...id, storageInfo: null }, true);
+      }
+    },
+    onLogout() {
+      const oldKey = trackedKey;
+      manualUserOverride = null;
+      isTracking = false;
+      trackedKey = "";
+      trackedRole = "";
+      stopPolling();
+      removeStoredLocalToken(oldKey);
+      removeSecurityUI();
+    },
+    checkNow: checkRemoteSession
+  };
 
-    // Nếu tab khác trong cùng trình duyệt đăng nhập mới / bấm "Thoát máy khác" -> kiểm tra ngay
+  function boot() {
+    // Bắt tín hiệu người dùng bấm nút Đăng nhập hoặc Enter trong form đăng nhập
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button, input[type='submit'], a");
+      if (!btn) return;
+      const hint = `${btn.id || ""} ${btn.className || ""} ${btn.textContent || ""}`.toLowerCase();
+      if (/đăng nhập|dang nhap|login|sign\s*in/.test(hint)) {
+        markLoginIntent();
+      }
+    }, true);
+
+    document.addEventListener("submit", (e) => {
+      if (e.target && e.target.querySelector && e.target.querySelector("input[type='password']")) {
+        markLoginIntent();
+      }
+    }, true);
+
+    // Nếu tab khác trong cùng trình duyệt bấm "Thoát máy khác" hoặc đăng nhập mới -> kiểm tra ngay
     window.addEventListener("storage", (e) => {
-      if (isTracking && trackedCompositeKey && e.key === LS_TOKEN_PREFIX + trackedCompositeKey && e.newValue && e.newValue !== activeToken) {
+      if (isTracking && trackedKey && e.key === LS_TOKEN_PREFIX + trackedKey && e.newValue && e.newValue !== activeToken) {
         checkRemoteSession();
       }
     });
 
     setTimeout(() => {
-      const u = getAppCurrentUser();
-      const role = getProtectedRole(u);
-      if (role) {
+      const cur = detectLoggedInUser();
+      hasInitialCheckDone = true;
+      if (cur) {
+        trackedKey = cur.key;
+        trackedRole = cur.role;
+        trackedStorageInfo = cur.storageInfo || null;
         isTracking = true;
-        trackedRole = role;
-        trackedAccountKey = getAccountKey(u, role);
-        trackedCompositeKey = `${role}_${trackedAccountKey}`;
-        verifySessionOnBoot(trackedRole, trackedAccountKey, trackedCompositeKey, u);
+        verifySessionOnBoot(cur);
       } else {
-        wasLoggedOut = true;
+        sawLoggedOutState = true;
+        renderMissingVarWarningIfAdminVisible();
       }
-      setInterval(watchSessionState, 800);
-    }, 350);
+      setInterval(watchSessionState, 700);
+    }, 180);
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") checkRemoteSession();
@@ -25079,6 +25801,1620 @@ if (savedModel === "gemini-2.5-flash" || savedModel === "gemini-2.0-flash") save
   }
 })();
 </script>
-<!-- ==================== HẾT MODULE BẢO MẬT PHIÊN ADMIN & GIÁO VIÊN ==================== -->
+<!-- ==================== HẾT MODULE BẢO MẬT PHIÊN 1 TÀI KHOẢN / 1 THIẾT BỊ ==================== -->
+<!-- ==================== MODULE THÔNG BÁO HẾT HẠN DÙNG THỬ & LIÊN HỆ ĐĂNG KÝ ==================== -->
+<style>
+  .tem-admin-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin: 0 0 12px; padding: 10px 14px; border-radius: 13px;
+    background: linear-gradient(90deg, #fffbeb, #eff6ff);
+    border: 1.5px solid #fde68a; font-size: 13px; color: #78350f;
+  }
+  .tem-admin-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tem-mini-btn {
+    border: 1.5px solid #cbd5e1; background: #ffffff; color: #1e3a8a;
+    border-radius: 9px; padding: 6px 11px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: background .15s, border-color .15s;
+  }
+  .tem-mini-btn:hover { background: #eff6ff; border-color: #60a5fa; }
+  .tem-mini-btn.is-amber { border-color: #f59e0b; background: #fef3c7; color: #92400e; }
+  .tem-mini-btn.is-amber:hover { background: #fde68a; }
+
+  .tem-overlay {
+    position: fixed; inset: 0; z-index: 999998;
+    background: rgba(15, 23, 42, 0.76); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    font-family: inherit;
+  }
+  .tem-modal {
+    width: 100%; max-width: 470px; background: #ffffff; border-radius: 20px;
+    overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.38);
+    border: 2px solid #fde68a; animation: temPop .2s ease-out;
+  }
+  @keyframes temPop {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .tem-head {
+    background: linear-gradient(120deg, #b45309, #d97706, #f59e0b);
+    color: #ffffff; padding: 18px 20px 16px; text-align: center; position: relative;
+  }
+  .tem-badge-icon {
+    width: 48px; height: 48px; margin: 0 auto 8px; border-radius: 14px;
+    background: rgba(255, 255, 255, 0.22); display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+  }
+  .tem-head h3 { margin: 0 0 4px; font-size: 19px; font-weight: 800; color: #ffffff; }
+  .tem-head p { margin: 0; font-size: 13px; color: #fef3c7; }
+  .tem-body { padding: 18px 20px 20px; color: #1e293b; }
+  .tem-acc-pill {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 11px; background: #fff7ed;
+    border: 1px solid #fed7aa; font-size: 12.5px; color: #9a3412; margin-bottom: 12px;
+  }
+  .tem-note {
+    margin: 0 0 13px; font-size: 13.5px; line-height: 1.5; color: #334155;
+  }
+  .tem-contact-card {
+    background: #f8fafc; border: 1.5px solid #dbeafe; border-radius: 14px;
+    padding: 13px 14px; margin-bottom: 14px;
+  }
+  .tem-contact-title {
+    font-size: 13px; font-weight: 800; color: #1e3a8a; margin: 0 0 8px;
+    text-transform: uppercase; letter-spacing: .3px;
+  }
+  .tem-contact-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 0; border-bottom: 1px dashed #e2e8f0; font-size: 13.5px;
+  }
+  .tem-contact-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .tem-contact-row span { color: #64748b; }
+  .tem-contact-row b, .tem-contact-row a { color: #0f172a; font-weight: 800; text-decoration: none; }
+  .tem-contact-row a:hover { color: #1d4ed8; text-decoration: underline; }
+  .tem-btn-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+  }
+  @media (max-width: 440px) { .tem-btn-grid { grid-template-columns: 1fr; } }
+  .tem-btn {
+    border: 0; border-radius: 11px; padding: 10px 12px; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; text-align: center; text-decoration: none; display: inline-flex;
+    align-items: center; justify-content: center; gap: 6px; transition: filter .15s;
+  }
+  .tem-btn:hover { filter: brightness(1.06); }
+  .tem-btn-zalo { background: linear-gradient(110deg, #0068ff, #0284c7); color: #ffffff; grid-column: 1 / -1; }
+  .tem-btn-call { background: linear-gradient(110deg, #0f766e, #10b981); color: #ffffff; }
+  .tem-btn-copy { background: #e0ecff; color: #1e40af; }
+  .tem-btn-out { width: 100%; background: #f1f5f9; color: #475569; border: 1.5px solid #cbd5e1; margin-top: 2px; }
+  .tem-btn-out:hover { background: #e2e8f0; color: #0f172a; }
+  .tem-copy-tip {
+    text-align: center; font-size: 12px; font-weight: 700; color: #047857;
+    min-height: 18px; margin-bottom: 6px;
+  }
+
+  /* Hộp thoại chỉnh sửa thông tin liên hệ dành riêng cho Admin */
+  .tem-edit-card {
+    width: 100%; max-width: 460px; background: #ffffff; border-radius: 18px;
+    padding: 18px 20px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    border: 1.5px solid #bfdbfe;
+  }
+  .tem-edit-card h3 { margin: 0 0 10px; font-size: 17px; color: #1e3a8a; }
+  .tem-field { margin-bottom: 10px; }
+  .tem-field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .tem-field input, .tem-field textarea {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid #cbd5e1;
+    border-radius: 10px; font-size: 13px; font-family: inherit; color: #0f172a;
+  }
+  .tem-field textarea { min-height: 76px; resize: vertical; }
+  .tem-edit-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  @media print {
+    .tem-overlay, .tem-admin-strip { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
+  const FALLBACK_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const LS_CONTACT_CFG = "toanoi_trial_contact_cfg_v1";
+
+  const DEFAULT_CONTACT = {
+    brand: "Toán Ơi ! — Trạm Công Nghệ",
+    owner: "Nguyễn Minh Quân",
+    phone: "0937.707.001",
+    zalo: "0937707001",
+    website: "https://tramkythuat.com",
+    note: "Thời gian dùng thử của tài khoản đã kết thúc. Vui lòng liên hệ Zalo hoặc gọi trực tiếp để đăng ký kích hoạt sử dụng đầy đủ (luyện tập, tạo đề thi Công văn 7991, phiếu bài tập A4, trình chiếu và quản lý học sinh)."
+  };
+
+  let contactCfg = loadLocalContactCfg();
+  let lastAutoPopupTs = 0;
+  let lastNotifiedUserKey = "";
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function digitsOnly(s) {
+    return String(s || "").replace(/\D+/g, "");
+  }
+
+  function getFbBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
+      if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, "");
+    } catch (_) {}
+    return FALLBACK_FB_URL;
+  }
+
+  function loadLocalContactCfg() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_CONTACT_CFG) || "null");
+      if (saved && typeof saved === "object") return { ...DEFAULT_CONTACT, ...saved };
+    } catch (_) {}
+    return { ...DEFAULT_CONTACT };
+  }
+
+  async function syncContactCfgFromCloud() {
+    try {
+      const resp = await fetch(`${getFbBaseUrl()}/math_app/contact_config.json`, { cache: "no-store" });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && typeof data === "object") {
+        contactCfg = { ...DEFAULT_CONTACT, ...data };
+        try { localStorage.setItem(LS_CONTACT_CFG, JSON.stringify(contactCfg)); } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  async function saveContactCfgToCloud(newCfg) {
+    contactCfg = { ...DEFAULT_CONTACT, ...newCfg };
+    try { localStorage.setItem(LS_CONTACT_CFG, JSON.stringify(contactCfg)); } catch (_) {}
+    try {
+      await fetch(`${getFbBaseUrl()}/math_app/contact_config.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...contactCfg, updatedAt: Date.now() })
+      });
+    } catch (_) {}
+  }
+
+  /* ---------------- 1. NHẬN DIỆN TÀI KHOẢN & KIỂM TRA HẾT HẠN DÙNG THỬ ---------------- */
+  function getAppUser() {
+    const getters = [
+      () => (typeof currentUser !== "undefined" ? currentUser : null),
+      () => (typeof curUser !== "undefined" ? curUser : null),
+      () => (typeof authUser !== "undefined" ? authUser : null),
+      () => window.currentUser,
+      () => window.curUser,
+      () => window.state?.user || window.state?.currentUser
+    ];
+    for (const fn of getters) {
+      try {
+        const u = fn();
+        if (u && typeof u === "object") return u;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function isAdminUser(u) {
+    if (!u || typeof u !== "object") return false;
+    const role = String(u.role || u.type || "").toLowerCase().trim();
+    const uname = String(u.username || u.user || u.account || "").toLowerCase().trim();
+    return role === "admin" || role === "superadmin" || u.isAdmin === true || uname === "admin";
+  }
+
+  function parseDateMs(val) {
+    if (val === null || val === undefined || val === "") return null;
+    if (typeof val === "number" && Number.isFinite(val)) {
+      return val < 1e12 ? val * 1000 : val;
+    }
+    const str = String(val).trim();
+    if (!str) return null;
+    if (/^\d{10,13}$/.test(str)) {
+      const n = Number(str);
+      return n < 1e12 ? n * 1000 : n;
+    }
+    // Hỗ trợ định dạng DD/MM/YYYY hoặc DD-MM-YYYY (hết hạn vào cuối ngày đó)
+    const vnMatch = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+    if (vnMatch) {
+      const d = new Date(Number(vnMatch[3]), Number(vnMatch[2]) - 1, Number(vnMatch[1]), 23, 59, 59, 999);
+      return Number.isFinite(d.getTime()) ? d.getTime() : null;
+    }
+    // Hỗ trợ YYYY-MM-DD (hết hạn vào cuối ngày đó)
+    const isoDateOnly = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (isoDateOnly) {
+      const d = new Date(Number(isoDateOnly[1]), Number(isoDateOnly[2]) - 1, Number(isoDateOnly[3]), 23, 59, 59, 999);
+      return Number.isFinite(d.getTime()) ? d.getTime() : null;
+    }
+    const parsed = Date.parse(str);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+
+  function fmtDateVN(ms) {
+    if (!ms) return "";
+    const d = new Date(ms);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+
+  function inspectUserExpiration(u) {
+    if (!u || typeof u !== "object" || isAdminUser(u)) return null;
+
+    const roleStr = String(u.role || u.type || u.plan || u.tier || "").toLowerCase();
+    const statusStr = String(u.status || u.state || u.accountStatus || "").toLowerCase();
+    const accountName = String(u.username || u.account || u.email || u.phone || u.name || u.fullName || "").trim();
+    const displayName = String(u.fullName || u.name || u.displayName || accountName || "Tài khoản dùng thử").trim();
+
+    // Tài khoản vĩnh viễn / đã kích hoạt không giới hạn
+    if (u.lifetime === true || statusStr === "permanent" || roleStr === "lifetime") return null;
+
+    // 1. Cờ báo hết hạn trực tiếp
+    if (
+      u.trialExpired === true || u.isExpired === true || u.expired === true ||
+      ["expired", "trial_expired", "hethan", "het_han"].includes(statusStr)
+    ) {
+      const expMs = parseDateMs(u.trialEnd || u.trialExpiresAt || u.expireAt || u.expiresAt || u.endDate || u.validUntil || u.hanSuDung);
+      return { accountName, displayName, expiredAtText: expMs ? fmtDateVN(expMs) : "" };
+    }
+
+    // 2. Mốc ngày hết hạn rõ ràng
+    const expFields = ["trialEnd", "trialEndAt", "trialExpiresAt", "trialExpireAt", "expireAt", "expiresAt", "expiredAt", "endDate", "validUntil", "expDate", "hanSuDung", "ngayHetHan"];
+    for (const f of expFields) {
+      const ms = parseDateMs(u[f]);
+      if (ms && Date.now() > ms) {
+        return { accountName, displayName, expiredAtText: fmtDateVN(ms) };
+      }
+    }
+
+    // 3. Tài khoản đang gắn nhãn dùng thử + có ngày tạo/bắt đầu
+    const isTrialAcc = Boolean(
+      u.isTrial === true || u.trial === true ||
+      /trial|dung\s*thu|dungthu|dùng\s*thử/.test(roleStr) ||
+      /trial|dung\s*thu|dungthu|dùng\s*thử/.test(statusStr)
+    );
+    if (isTrialAcc) {
+      const startMs = parseDateMs(u.trialStart || u.trialStartAt || u.startDate || u.createdAt || u.registeredAt);
+      const days = Number(u.trialDays || u.days || 3);
+      if (startMs && Number.isFinite(days) && days > 0) {
+        const endMs = startMs + days * 86400000;
+        if (Date.now() > endMs) {
+          return { accountName, displayName, expiredAtText: fmtDateVN(endMs) };
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function isExpiredMessageText(msg) {
+    const s = String(msg || "").toLowerCase().trim();
+    if (!s || s.length > 260) return false;
+    return /(hết\s*(?:hạn|thời\s*gian)\s*(?:dùng\s*thử|trải\s*nghiệm|sử\s*dụng)?|tài\s*khoản.*hết\s*hạn|dùng\s*thử\s*đã\s*hết|trial\s*(?:has\s*)?expired)/i.test(s);
+  }
+
+  /* ---------------- 2. HIỂN THỊ HỘP THOẠI THÔNG BÁO HẾT HẠN & LIÊN HỆ ---------------- */
+  function performLogoutAndReload() {
+    const origConfirm = window.confirm;
+    window.confirm = () => true;
+    try {
+      if (typeof doLogout === "function") doLogout();
+      else if (typeof logoutUser === "function") logoutUser();
+      else if (typeof handleLogout === "function") handleLogout();
+      else if (typeof logout === "function") logout();
+    } catch (_) {}
+    window.confirm = origConfirm;
+    try { if (typeof currentUser !== "undefined") currentUser = null; } catch (_) {}
+    window.currentUser = null;
+    location.reload();
+  }
+
+  async function copyToClipboard(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        return true;
+      } catch (__) {
+        return false;
+      }
+    }
+  }
+
+  function showTrialExpiredModal(opts = {}) {
+    if (document.getElementById("temModalOverlay")) return;
+
+    const cfg = contactCfg || DEFAULT_CONTACT;
+    const locked = Boolean(opts.locked);
+    const isPreview = Boolean(opts.isPreview);
+    const accName = String(opts.accountName || opts.displayName || "").trim();
+    const expText = String(opts.expiredAtText || "").trim();
+    const customMsg = String(opts.customMsg || "").trim();
+
+    const phoneDigits = digitsOnly(cfg.phone || cfg.zalo || "0937707001");
+    const zaloDigits = digitsOnly(cfg.zalo || cfg.phone || "0937707001");
+    const zaloUrl = `https://zalo.me/${zaloDigits}`;
+    const webUrl = cfg.website ? (/^https?:\/\//i.test(cfg.website) ? cfg.website : `https://${cfg.website}`) : "";
+    const webLabel = String(cfg.website || "").replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+
+    const regSampleText = `Chào ${cfg.owner}, mình muốn đăng ký sử dụng tiếp tài khoản ứng dụng Toán Ơi !${accName ? ` (Tài khoản: ${accName})` : ""}.`;
+
+    const ov = document.createElement("div");
+    ov.id = "temModalOverlay";
+    ov.className = "tem-overlay";
+    ov.innerHTML = `
+      <div class="tem-modal" role="dialog" aria-modal="true" aria-labelledby="temModalTitle">
+        <div class="tem-head">
+          <div class="tem-badge-icon">⏳</div>
+          <h3 id="temModalTitle">Tài khoản đã hết hạn dùng thử</h3>
+          <p>${isPreview ? "Chế độ xem trước của Admin" : esc(cfg.brand)}</p>
+        </div>
+        <div class="tem-body">
+          ${(accName || expText) ? `
+            <div class="tem-acc-pill">
+              <span>👤 Tài khoản: <b>${esc(accName || "Đang sử dụng")}</b></span>
+              ${expText ? `<span>📅 Hết hạn: <b>${esc(expText)}</b></span>` : ""}
+            </div>` : ""}
+          <p class="tem-note">${esc(customMsg || cfg.note)}</p>
+
+          <div class="tem-contact-card">
+            <div class="tem-contact-title">📞 Thông tin liên hệ đăng ký sử dụng</div>
+            <div class="tem-contact-row">
+              <span>Phụ trách hỗ trợ</span>
+              <b>${esc(cfg.owner)}</b>
+            </div>
+            <div class="tem-contact-row">
+              <span>Điện thoại / Zalo</span>
+              <a href="tel:${esc(phoneDigits)}">${esc(cfg.phone)}</a>
+            </div>
+            ${webUrl ? `
+              <div class="tem-contact-row">
+                <span>Website</span>
+                <a href="${esc(webUrl)}" target="_blank" rel="noopener">${esc(webLabel)}</a>
+              </div>` : ""}
+          </div>
+
+          <div class="tem-copy-tip" id="temCopyTip"></div>
+
+          <div class="tem-btn-grid">
+            <a class="tem-btn tem-btn-zalo" id="temZaloBtn" href="${esc(zaloUrl)}" target="_blank" rel="noopener">
+              💬 Nhắn Zalo đăng ký ngay (${esc(cfg.phone)})
+            </a>
+            <a class="tem-btn tem-btn-call" href="tel:${esc(phoneDigits)}">📞 Gọi trực tiếp</a>
+            <button type="button" class="tem-btn tem-btn-copy" id="temCopyBtn">📋 Sao chép SĐT</button>
+          </div>
+
+          ${locked
+            ? `<button type="button" class="tem-btn tem-btn-out" id="temLogoutBtn">🚪 Đăng xuất / Đổi tài khoản khác</button>`
+            : `<button type="button" class="tem-btn tem-btn-out" id="temCloseBtn">Đóng thông báo</button>`
+          }
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(ov);
+
+    const tipEl = document.getElementById("temCopyTip");
+    document.getElementById("temZaloBtn").addEventListener("click", async () => {
+      await copyToClipboard(regSampleText);
+      if (tipEl) tipEl.textContent = "✅ Đã chép sẵn tin nhắn đăng ký — bạn chỉ cần dán (Ctrl+V) vào Zalo!";
+    });
+
+    document.getElementById("temCopyBtn").addEventListener("click", async () => {
+      const ok = await copyToClipboard(`${cfg.phone} - ${regSampleText}`);
+      if (tipEl) tipEl.textContent = ok ? `✅ Đã sao chép SĐT ${cfg.phone} và nội dung đăng ký!` : `SĐT liên hệ: ${cfg.phone}`;
+    });
+
+    const closeBtn = document.getElementById("temCloseBtn");
+    if (closeBtn) closeBtn.onclick = () => ov.remove();
+
+    const logoutBtn = document.getElementById("temLogoutBtn");
+    if (logoutBtn) logoutBtn.onclick = () => performLogoutAndReload();
+
+    if (!locked) {
+      ov.addEventListener("click", (e) => {
+        if (e.target === ov) ov.remove();
+      });
+    }
+  }
+
+  /* ---------------- 3. THANH CÀI ĐẶT & XEM THỬ TRONG TRANG QUẢN TRỊ (ADMIN) ---------------- */
+  function openContactEditorModal() {
+    if (document.getElementById("temEditOverlay")) return;
+    const cfg = contactCfg || DEFAULT_CONTACT;
+    const ov = document.createElement("div");
+    ov.id = "temEditOverlay";
+    ov.className = "tem-overlay";
+    ov.innerHTML = `
+      <div class="tem-edit-card" role="dialog" aria-modal="true">
+        <h3>⚙️ Cài đặt thông tin liên hệ khi hết hạn dùng thử</h3>
+        <div class="tem-field">
+          <label for="temEdOwner">Tên người phụ trách / Đơn vị</label>
+          <input id="temEdOwner" value="${esc(cfg.owner)}">
+        </div>
+        <div class="tem-field">
+          <label for="temEdPhone">Số điện thoại hiển thị</label>
+          <input id="temEdPhone" value="${esc(cfg.phone)}" placeholder="VD: 0937.707.001">
+        </div>
+        <div class="tem-field">
+          <label for="temEdZalo">Số Zalo nhận tin nhắn đăng ký (chỉ số)</label>
+          <input id="temEdZalo" value="${esc(cfg.zalo)}" placeholder="VD: 0937707001">
+        </div>
+        <div class="tem-field">
+          <label for="temEdWeb">Website / Link giới thiệu</label>
+          <input id="temEdWeb" value="${esc(cfg.website)}" placeholder="https://tramkythuat.com">
+        </div>
+        <div class="tem-field">
+          <label for="temEdNote">Nội dung thông báo &amp; hướng dẫn đăng ký</label>
+          <textarea id="temEdNote">${esc(cfg.note)}</textarea>
+        </div>
+        <div class="tem-edit-foot">
+          <button type="button" class="tem-mini-btn" id="temEdCancel">Hủy</button>
+          <button type="button" class="tem-mini-btn is-amber" id="temEdSave">💾 Lưu &amp; Đồng bộ Firebase</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+    document.getElementById("temEdCancel").onclick = () => ov.remove();
+    ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
+
+    document.getElementById("temEdSave").onclick = async () => {
+      const btn = document.getElementById("temEdSave");
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+      await saveContactCfgToCloud({
+        owner: document.getElementById("temEdOwner").value.trim() || DEFAULT_CONTACT.owner,
+        phone: document.getElementById("temEdPhone").value.trim() || DEFAULT_CONTACT.phone,
+        zalo: digitsOnly(document.getElementById("temEdZalo").value) || digitsOnly(document.getElementById("temEdPhone").value) || DEFAULT_CONTACT.zalo,
+        website: document.getElementById("temEdWeb").value.trim(),
+        note: document.getElementById("temEdNote").value.trim() || DEFAULT_CONTACT.note
+      });
+      ov.remove();
+      if (typeof showToast === "function") {
+        showToast("Đã lưu thông tin liên hệ hết hạn dùng thử lên Firebase!");
+      }
+    };
+  }
+
+  function mountAdminStripIfNeeded() {
+    const adminPage = document.getElementById("page-admin");
+    if (!adminPage || document.getElementById("temAdminStrip")) return;
+    const u = getAppUser();
+    if (!isAdminUser(u)) return;
+
+    const strip = document.createElement("div");
+    strip.id = "temAdminStrip";
+    strip.className = "tem-admin-strip";
+    strip.innerHTML = `
+      <div><b>⏳ Thông báo hết hạn dùng thử:</b> Tự bật bảng liên hệ đăng ký (<b>${esc(contactCfg.owner)} – ${esc(contactCfg.phone)}</b>) khi tài khoản hết hạn.</div>
+      <div class="tem-admin-actions">
+        <button type="button" class="tem-mini-btn" id="temPreviewBtn">👁️ Xem thử thông báo</button>
+        <button type="button" class="tem-mini-btn is-amber" id="temEditCfgBtn">⚙️ Sửa thông tin liên hệ</button>
+      </div>
+    `;
+    const secBar = document.getElementById("asgSecurityBar");
+    if (secBar && secBar.parentNode === adminPage) {
+      secBar.insertAdjacentElement("afterend", strip);
+    } else {
+      adminPage.insertBefore(strip, adminPage.firstChild);
+    }
+    document.getElementById("temPreviewBtn").onclick = () => {
+      showTrialExpiredModal({
+        locked: false,
+        isPreview: true,
+        accountName: "gv_dungthu_01",
+        expiredAtText: fmtDateVN(Date.now())
+      });
+    };
+    document.getElementById("temEditCfgBtn").onclick = () => openContactEditorModal();
+  }
+
+  /* ---------------- 4. TỰ BẮT LỖI HẾT HẠN KHI ĐĂNG NHẬP & KHI ĐANG SỬ DỤNG ---------------- */
+  function triggerFromMessage(msg) {
+    const u = getAppUser();
+    if (isAdminUser(u)) return;
+    if (Date.now() - lastAutoPopupTs < 2500) return;
+    lastAutoPopupTs = Date.now();
+
+    // Thử lấy tên tài khoản người dùng vừa nhập trên ô đăng nhập (nếu có)
+    const loginInput = document.querySelector("input[id*='user' i], input[id*='login' i], input[id*='account' i], input[placeholder*='tài khoản' i]");
+    const typedAcc = loginInput ? String(loginInput.value || "").trim() : "";
+
+    showTrialExpiredModal({
+      locked: false,
+      accountName: typedAcc,
+      customMsg: contactCfg.note
+    });
+  }
+
+  function installMessageHooks() {
+    // 1. Bắt qua showToast nếu web có hàm này
+    if (typeof window.showToast === "function" && !window.showToast.__temWrapped) {
+      const origToast = window.showToast;
+      const wrapped = function (msg, ...rest) {
+        if (isExpiredMessageText(msg)) triggerFromMessage(msg);
+        return origToast.apply(this, [msg, ...rest]);
+      };
+      wrapped.__temWrapped = true;
+      window.showToast = wrapped;
+    }
+
+    // 2. Bắt qua window.alert
+    if (!window.alert.__temWrapped) {
+      const origAlert = window.alert;
+      const wrappedAlert = function (msg) {
+        if (isExpiredMessageText(msg)) {
+          triggerFromMessage(msg);
+          return;
+        }
+        return origAlert.apply(this, arguments);
+      };
+      wrappedAlert.__temWrapped = true;
+      window.alert = wrappedAlert;
+    }
+
+    // 3. Theo dõi dòng báo lỗi hiển thị trên form đăng nhập (bỏ qua khu vực Admin & bảng danh sách)
+    const obs = new MutationObserver((mutations) => {
+      if (document.getElementById("temModalOverlay")) return;
+      const u = getAppUser();
+      if (isAdminUser(u)) return;
+
+      for (const m of mutations) {
+        const targetEl = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+        if (!targetEl) continue;
+        if (targetEl.closest("#page-admin, #temModalOverlay, #temEditOverlay, table, tbody, tr")) continue;
+
+        const txt = (targetEl.textContent || "").trim();
+        if (txt.length >= 10 && txt.length <= 220 && isExpiredMessageText(txt)) {
+          const style = getComputedStyle(targetEl);
+          if (style.display !== "none" && style.visibility !== "hidden") {
+            triggerFromMessage(txt);
+            break;
+          }
+        }
+      }
+    });
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  function pollExpiredAccount() {
+    const u = getAppUser();
+    if (isAdminUser(u)) {
+      mountAdminStripIfNeeded();
+      return;
+    }
+    const exp = inspectUserExpiration(u);
+    if (exp) {
+      const key = `${exp.accountName}_${exp.expiredAtText}`;
+      if (!document.getElementById("temModalOverlay") && key !== lastNotifiedUserKey) {
+        lastNotifiedUserKey = key;
+        showTrialExpiredModal({
+          locked: true,
+          accountName: exp.accountName || exp.displayName,
+          expiredAtText: exp.expiredAtText
+        });
+      }
+    } else {
+      lastNotifiedUserKey = "";
+    }
+  }
+
+  window.TrialExpireModal = {
+    show: showTrialExpiredModal,
+    editContact: openContactEditorModal,
+    reloadConfig: syncContactCfgFromCloud
+  };
+
+  function boot() {
+    syncContactCfgFromCloud();
+    installMessageHooks();
+    setTimeout(() => {
+      pollExpiredAccount();
+      setInterval(pollExpiredAccount, 1500);
+    }, 450);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT MODULE THÔNG BÁO HẾT HẠN DÙNG THỬ ==================== -->
+<!-- ==================== PHÓNG TO Ô VUÔNG ĐIỀN DẤU / ĐIỀN SỐ (CAO x2, RỘNG x2) ==================== -->
+<style>
+  :root {
+    --math-blank-size: 1.65em; /* Cao gấp 2, rộng gấp 2 so với ký tự □ mặc định */
+  }
+  .math-blank-box {
+    position: relative;
+    display: inline-block;
+    width: var(--math-blank-size);
+    height: var(--math-blank-size);
+    border: 1.8px solid #0f172a;
+    border-radius: 4px;
+    background: #ffffff;
+    vertical-align: middle;
+    margin: 0.08em 0.28em;
+    box-sizing: border-box;
+    line-height: 1;
+  }
+  .math-blank-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  @media print {
+    .math-blank-box {
+      border-color: #000000 !important;
+      background: #ffffff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const HAS_BOX_RE = /[□◻⬜]/;
+  const SPLIT_BOX_RE = /([□◻⬜])/g;
+  const REPLACE_BOX_RE = /[□◻⬜]/g;
+  const SKIP_TAGS = new Set([
+    "SCRIPT", "STYLE", "TEXTAREA", "INPUT", "SELECT",
+    "OPTION", "CODE", "PRE", "SVG", "TITLE", "NOSCRIPT"
+  ]);
+
+  let pendingFrame = false;
+
+  function upgradeBoxesInNode(root) {
+    if (!root || (root.nodeType !== 1 && root.nodeType !== 9)) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const targets = [];
+    let n;
+
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue || !HAS_BOX_RE.test(n.nodeValue)) continue;
+      const p = n.parentElement;
+      if (!p || SKIP_TAGS.has(p.tagName)) continue;
+      if (p.closest(".math-blank-box, [contenteditable='true']")) continue;
+      targets.push(n);
+    }
+
+    for (const textNode of targets) {
+      const parent = textNode.parentNode;
+      if (!parent) continue;
+      const parts = textNode.nodeValue.split(SPLIT_BOX_RE);
+      const frag = document.createDocumentFragment();
+      for (const part of parts) {
+        if (!part) continue;
+        if (HAS_BOX_RE.test(part) && part.length === 1) {
+          const box = document.createElement("span");
+          box.className = "math-blank-box";
+          box.setAttribute("aria-label", "ô trống");
+          const sr = document.createElement("span");
+          sr.className = "math-blank-sr";
+          sr.textContent = part;
+          box.appendChild(sr);
+          frag.appendChild(box);
+        } else {
+          frag.appendChild(document.createTextNode(part));
+        }
+      }
+      parent.replaceChild(frag, textNode);
+    }
+  }
+
+  function scheduleScan() {
+    if (pendingFrame) return;
+    pendingFrame = true;
+    requestAnimationFrame(() => {
+      pendingFrame = false;
+      upgradeBoxesInNode(document.body);
+    });
+  }
+
+  // Phóng to ô vuông an toàn trong HTML của cửa sổ In A4 và file Word (.doc)
+  function enlargeSquaresInHtml(html, forWord) {
+    const replacement = forWord
+      ? '<span style="font-size:200%;line-height:1;vertical-align:-2pt;">&nbsp;&#9633;&nbsp;</span>'
+      : '<span class="math-blank-box" style="display:inline-block;width:1.65em;height:1.65em;border:1.8px solid #000000;border-radius:4px;background:#ffffff;vertical-align:middle;margin:0.08em 0.28em;box-sizing:border-box;"></span>';
+
+    const chunks = String(html).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)/gi);
+    for (let i = 0; i < chunks.length; i += 2) {
+      if (chunks[i] && HAS_BOX_RE.test(chunks[i])) {
+        chunks[i] = chunks[i].replace(REPLACE_BOX_RE, replacement);
+      }
+    }
+    return chunks.join("");
+  }
+
+  // Tự động áp dụng cho cửa sổ in A4 mở bằng window.open()
+  const origOpen = window.open;
+  if (typeof origOpen === "function") {
+    window.open = function () {
+      const win = origOpen.apply(this, arguments);
+      try {
+        if (win && win.document && typeof win.document.write === "function") {
+          const origWrite = win.document.write.bind(win.document);
+          win.document.write = function (markup) {
+            if (typeof markup === "string" && HAS_BOX_RE.test(markup)) {
+              return origWrite(enlargeSquaresInHtml(markup, false));
+            }
+            return origWrite.apply(win.document, arguments);
+          };
+        }
+      } catch (_) {}
+      return win;
+    };
+  }
+
+  // Tự động áp dụng cho file Word (.doc) xuất ra từ web
+  if (typeof window.Blob === "function") {
+    const OrigBlob = window.Blob;
+    window.Blob = class extends OrigBlob {
+      constructor(parts, options) {
+        try {
+          const mime = String(options?.type || "").toLowerCase();
+          if (Array.isArray(parts) && mime.includes("msword")) {
+            parts = parts.map((p) =>
+              typeof p === "string" && HAS_BOX_RE.test(p) ? enlargeSquaresInHtml(p, true) : p
+            );
+          }
+        } catch (_) {}
+        super(parts, options);
+      }
+    };
+  }
+
+  function boot() {
+    upgradeBoxesInNode(document.body);
+    const obs = new MutationObserver(() => scheduleScan());
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT PHÓNG TO Ô VUÔNG ĐIỀN DẤU / ĐIỀN SỐ ==================== -->
+<!-- ==================== MODULE THÔNG BÁO KHI ĐĂNG NHẬP & HỘP THƯ 2 CHIỀU (ADMIN <-> TÀI KHOẢN) ==================== -->
+<style>
+  .anm-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
+  @media (max-width: 960px) { .anm-grid { grid-template-columns: 1fr; } }
+  .anm-card { background: #ffffff; border: 1.5px solid #dbe7ff; border-radius: 16px; padding: 16px; }
+  .anm-card h3 { margin: 0 0 6px; font-size: 17px; color: #1b348c; }
+  .anm-sub { margin: 0 0 12px; font-size: 13px; color: #475569; line-height: 1.45; }
+  .anm-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 560px) { .anm-row { grid-template-columns: 1fr; } }
+  .anm-lbl { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .anm-inp, .anm-sel, .anm-ta {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid #cbd5e1;
+    border-radius: 10px; font-size: 13px; font-family: inherit; background: #fff; color: #0f172a;
+  }
+  .anm-ta { min-height: 96px; resize: vertical; }
+  .anm-quick-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .anm-chip {
+    border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; border-radius: 999px;
+    padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .anm-chip:hover { background: #dbeafe; }
+  .anm-checks { display: flex; gap: 14px; flex-wrap: wrap; margin: 8px 0 12px; font-size: 12.5px; color: #334155; font-weight: 600; }
+  .anm-checks label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  .anm-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .anm-btn {
+    border: 0; border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 800;
+    cursor: pointer; color: #fff; transition: filter .15s;
+  }
+  .anm-btn:hover { filter: brightness(1.06); }
+  .anm-btn:disabled { opacity: .6; cursor: wait; }
+  .anm-btn-blue { background: linear-gradient(110deg, #1d4ed8, #2563eb); }
+  .anm-btn-teal { background: linear-gradient(110deg, #0f766e, #0d9488); }
+  .anm-btn-soft { background: #e2e8f0; color: #1e293b; }
+  .anm-btn-red { background: #dc2626; }
+  .anm-status { margin-top: 10px; padding: 8px 11px; border-radius: 10px; font-size: 12.5px; display: none; }
+  .anm-status.show { display: block; }
+  .anm-status.ok { background: #ecfdf5; border: 1px solid #86efac; color: #065f46; }
+  .anm-status.err { background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; }
+  .anm-list { display: grid; gap: 10px; max-height: 620px; overflow-y: auto; padding-right: 2px; }
+  .anm-item { border: 1.5px solid #dbe7ff; border-radius: 13px; padding: 11px 12px; background: #fbfdff; }
+  .anm-item.tone-warn { border-color: #fcd34d; background: #fffdf5; }
+  .anm-item.tone-urgent { border-color: #fca5a5; background: #fff8f8; }
+  .anm-item-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .anm-item-title { font-size: 14px; font-weight: 800; color: #1e3a8a; }
+  .anm-pills { display: flex; flex-wrap: wrap; gap: 5px; margin: 5px 0 7px; }
+  .anm-pill { font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #e0ecff; color: #1e40af; }
+  .anm-pill.is-read { background: #dcfce7; color: #166534; }
+  .anm-pill.is-reply { background: #fef3c7; color: #92400e; }
+  .anm-body-preview {
+    font-size: 12.5px; color: #334155; line-height: 1.45; white-space: pre-wrap;
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 9px; padding: 7px 9px;
+  }
+  .anm-replies-box {
+    margin-top: 8px; padding: 8px 10px; border-radius: 9px;
+    background: #fffbeb; border: 1px solid #fde68a; font-size: 12px;
+  }
+  .anm-reply-row { padding: 5px 0; border-bottom: 1px dashed #fcd34d; }
+  .anm-reply-row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+  /* Hộp thoại thông báo phía Người dùng (khi đăng nhập) */
+  .anm-overlay {
+    position: fixed; inset: 0; z-index: 999997;
+    background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    font-family: inherit;
+  }
+  .anm-modal {
+    width: 100%; max-width: 470px; background: #ffffff; border-radius: 20px;
+    overflow: hidden; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    border: 2px solid #bfdbfe; animation: anmPop .2s ease-out;
+  }
+  .anm-modal.tone-warn { border-color: #fcd34d; }
+  .anm-modal.tone-urgent { border-color: #fca5a5; }
+  @keyframes anmPop {
+    from { opacity: 0; transform: translateY(10px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .anm-mhead {
+    background: linear-gradient(120deg, #1d4ed8, #2563eb); color: #fff;
+    padding: 16px 20px; text-align: center;
+  }
+  .anm-modal.tone-warn .anm-mhead { background: linear-gradient(120deg, #b45309, #d97706); }
+  .anm-modal.tone-urgent .anm-mhead { background: linear-gradient(120deg, #b91c1c, #dc2626); }
+  .anm-mhead h3 { margin: 0 0 3px; font-size: 18px; font-weight: 800; color: #fff; }
+  .anm-mhead small { font-size: 12px; opacity: .92; }
+  .anm-mbody { padding: 16px 20px 18px; color: #1e293b; }
+  .anm-mcontent {
+    font-size: 14px; line-height: 1.55; white-space: pre-wrap;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+    padding: 12px 14px; margin-bottom: 12px; color: #0f172a;
+  }
+  .anm-contact-mini {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 11px; background: #eff6ff; border: 1px solid #bfdbfe;
+    font-size: 12.5px; color: #1e3a8a; margin-bottom: 12px;
+  }
+  .anm-contact-mini a {
+    background: #0068ff; color: #fff; text-decoration: none; font-weight: 800;
+    padding: 5px 10px; border-radius: 8px; font-size: 12px;
+  }
+  .anm-reply-form {
+    background: #f8fafc; border: 1.5px dashed #cbd5e1; border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 12px;
+  }
+  .anm-reply-form label { display: block; font-size: 12px; font-weight: 800; color: #334155; margin-bottom: 5px; }
+  .anm-reply-form input, .anm-reply-form textarea {
+    width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1.5px solid #cbd5e1;
+    border-radius: 9px; font-size: 13px; font-family: inherit; margin-bottom: 7px; background: #fff;
+  }
+  .anm-reply-form textarea { min-height: 58px; resize: vertical; margin-bottom: 0; }
+  .anm-mfoot { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+  .anm-bell {
+    position: fixed; right: 14px; bottom: 56px; z-index: 9985;
+    border: 1.5px solid #93c5fd; background: #ffffff; color: #1e3a8a;
+    border-radius: 999px; padding: 7px 12px; font-size: 12.5px; font-weight: 800;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .anm-bell:hover { background: #eff6ff; }
+  .anm-bell-dot {
+    background: #dc2626; color: #fff; font-size: 11px; font-weight: 800;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  @media print {
+    .anm-overlay, .anm-bell { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
+  const FALLBACK_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const LS_READ_PREFIX = "toanoi_notice_read_v1_";
+  const LS_CONTACT_CFG = "toanoi_trial_contact_cfg_v1";
+  const DEFAULT_CONTACT = { owner: "Nguyễn Minh Quân", phone: "0937.707.001", zalo: "0937707001" };
+
+  let notices = [];
+  let knownAccounts = []; // [{ key, label }]
+  let activeModalNoticeId = "";
+  let lastCheckedUserKey = "";
+  let userPollTimer = null;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function normalizeKey(raw) {
+    return String(raw || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9_-]/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_|_$/g, "");
+  }
+
+  function getFbBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
+      if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, "");
+    } catch (_) {}
+    return FALLBACK_FB_URL;
+  }
+
+  function getContactInfo() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_CONTACT_CFG) || "null");
+      if (saved && typeof saved === "object") return { ...DEFAULT_CONTACT, ...saved };
+    } catch (_) {}
+    return { ...DEFAULT_CONTACT };
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return "";
+    const d = new Date(ts);
+    const p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getHours())}:${p(d.getMinutes())} · ${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+
+  /* ---------------- 1. NHẬN DIỆN TÀI KHOẢN ĐANG ĐĂNG NHẬP ---------------- */
+  function detectUser() {
+    const getters = [
+      () => (typeof currentUser !== "undefined" ? currentUser : null),
+      () => (typeof curUser !== "undefined" ? curUser : null),
+      () => (typeof authUser !== "undefined" ? authUser : null),
+      () => window.currentUser,
+      () => window.curUser,
+      () => window.state?.user || window.state?.currentUser
+    ];
+    for (const fn of getters) {
+      try {
+        const u = fn();
+        if (!u || typeof u !== "object") continue;
+        const roleRaw = String(u.role || u.type || u.perm || "").toLowerCase().trim();
+        const idRaw = String(u.username || u.user || u.account || u.email || u.id || u.name || "").trim();
+        if (!idRaw && !roleRaw) continue;
+        const key = normalizeKey(idRaw);
+        if (!key || ["guest", "khach", "visitor"].includes(key)) continue;
+
+        const isAdmin = roleRaw === "admin" || roleRaw === "superadmin" || u.isAdmin === true || key === "admin";
+        const role = isAdmin
+          ? "admin"
+          : (["teacher", "gv", "giaovien", "giáo viên", "trial", "pro", "vip", "registered"].includes(roleRaw) || u.isTeacher === true)
+            ? "teacher"
+            : (["parent", "ph", "phuhuynh", "phụ huynh"].includes(roleRaw)
+              ? "parent"
+              : (["student", "hs", "hocsinh", "học sinh"].includes(roleRaw) ? "student" : "other"));
+
+        return {
+          key,
+          role,
+          isAdmin,
+          username: idRaw,
+          displayName: String(u.fullName || u.name || u.displayName || idRaw).trim()
+        };
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  /* ---------------- 2. ĐỒNG BỘ FIREBASE (REST API NHẸ NHÀNG) ---------------- */
+  async function loadNoticesFromCloud() {
+    try {
+      const resp = await fetch(`${getFbBaseUrl()}/math_app/admin_notices.json?_t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) return notices;
+      const data = await resp.json();
+      if (data && typeof data === "object") {
+        notices = Object.values(data).filter(Boolean).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      } else {
+        notices = [];
+      }
+    } catch (_) {}
+    updateAdminNoticeUI();
+    return notices;
+  }
+
+  async function saveNoticeToCloud(ntc) {
+    const resp = await fetch(`${getFbBaseUrl()}/math_app/admin_notices/${encodeURIComponent(ntc.id)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(ntc)
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    notices = [ntc, ...notices.filter((x) => x.id !== ntc.id)];
+    updateAdminNoticeUI();
+  }
+
+  async function deleteNoticeFromCloud(id) {
+    notices = notices.filter((x) => x.id !== id);
+    updateAdminNoticeUI();
+    try {
+      await fetch(`${getFbBaseUrl()}/math_app/admin_notices/${encodeURIComponent(id)}.json`, { method: "DELETE" });
+    } catch (_) {}
+  }
+
+  async function markNoticeRead(noticeId, userInfo) {
+    if (!noticeId || !userInfo?.key) return;
+    try { localStorage.setItem(`${LS_READ_PREFIX}${userInfo.key}_${noticeId}`, "1"); } catch (_) {}
+    const found = notices.find((x) => x.id === noticeId);
+    if (found) {
+      found.reads = found.reads || {};
+      found.reads[userInfo.key] = { name: userInfo.displayName || userInfo.username, at: Date.now() };
+    }
+    try {
+      await fetch(`${getFbBaseUrl()}/math_app/admin_notices/${encodeURIComponent(noticeId)}/reads/${encodeURIComponent(userInfo.key)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: userInfo.displayName || userInfo.username, username: userInfo.username, at: Date.now() })
+      });
+    } catch (_) {}
+  }
+
+  async function sendUserReply(noticeId, userInfo, replyText, phoneText) {
+    const payload = {
+      name: userInfo.displayName || userInfo.username,
+      username: userInfo.username,
+      text: String(replyText || "").trim(),
+      phone: String(phoneText || "").trim(),
+      at: Date.now()
+    };
+    const resp = await fetch(`${getFbBaseUrl()}/math_app/admin_notices/${encodeURIComponent(noticeId)}/replies/${encodeURIComponent(userInfo.key)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const found = notices.find((x) => x.id === noticeId);
+    if (found) {
+      found.replies = found.replies || {};
+      found.replies[userInfo.key] = payload;
+    }
+    await markNoticeRead(noticeId, userInfo);
+  }
+
+  /* ---------------- 3. QUÉT GỢI Ý TÊN TÀI KHOẢN CHO ADMIN ---------------- */
+  async function scanKnownAccounts() {
+    const map = new Map();
+    const addAcc = (username, label) => {
+      const u = String(username || "").trim();
+      const k = normalizeKey(u);
+      if (!k || k === "admin" || k.length < 2) return;
+      if (!map.has(k)) map.set(k, { key: k, username: u, label: label ? `${u} (${label})` : u });
+    };
+
+    // 1. Đọc từ các phiên hoạt động trên Firebase
+    try {
+      const resp = await fetch(`${getFbBaseUrl()}/math_app/active_sessions.json`);
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && typeof data === "object") {
+          Object.values(data).forEach((s) => {
+            if (s && s.account && s.role !== "admin") addAcc(s.account, s.displayName || s.role);
+          });
+        }
+      }
+    } catch (_) {}
+
+    // 2. Quét nhẹ các dòng bảng danh sách tài khoản trong trang Quản trị
+    try {
+      document.querySelectorAll("#page-admin table tbody tr").forEach((tr) => {
+        const cells = Array.from(tr.querySelectorAll("td")).map((td) => (td.textContent || "").trim());
+        for (const c of cells.slice(0, 4)) {
+          if (/^[a-zA-Z0-9._@-]{3,40}$/.test(c) && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(c)) {
+            addAcc(c, cells[1] && cells[1] !== c ? cells[1].slice(0, 28) : "");
+            break;
+          }
+        }
+      });
+    } catch (_) {}
+
+    knownAccounts = Array.from(map.values());
+    const dl = document.getElementById("anmAccountDatalist");
+    if (dl) {
+      dl.innerHTML = knownAccounts
+        .map((a) => `<option value="${esc(a.username)}">${esc(a.label)}</option>`)
+        .join("");
+    }
+    return knownAccounts;
+  }
+
+  /* ---------------- 4. HIỂN THỊ THÔNG BÁO PHÍA NGƯỜI DÙNG KHI ĐĂNG NHẬP ---------------- */
+  function noticeMatchesUser(ntc, u) {
+    if (!ntc || !u || u.isAdmin) return false;
+    if (ntc.targetType === "all") return true;
+    if (ntc.targetType === "user") return Boolean(ntc.targetKey && ntc.targetKey === u.key);
+    return ntc.targetType === u.role;
+  }
+
+  function isNoticeReadByUser(ntc, u) {
+    if (!ntc || !u) return true;
+    if (ntc.reads && ntc.reads[u.key]) return true;
+    try {
+      if (localStorage.getItem(`${LS_READ_PREFIX}${u.key}_${ntc.id}`) === "1") return true;
+    } catch (_) {}
+    return false;
+  }
+
+  function renderUserInboxBell(u) {
+    const existing = document.getElementById("anmUserBell");
+    if (!u || u.isAdmin) {
+      existing?.remove();
+      return;
+    }
+    const mine = notices.filter((n) => noticeMatchesUser(n, u));
+    if (!mine.length) {
+      existing?.remove();
+      return;
+    }
+    const unreadCount = mine.filter((n) => !isNoticeReadByUser(n, u)).length;
+    let btn = existing;
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.id = "anmUserBell";
+      btn.type = "button";
+      btn.className = "anm-bell";
+      document.body.appendChild(btn);
+    }
+    btn.innerHTML = `🔔 Thông báo từ Admin ${unreadCount > 0 ? `<span class="anm-bell-dot">${unreadCount}</span>` : `(${mine.length})`}`;
+    btn.onclick = () => {
+      const next = mine.find((n) => !isNoticeReadByUser(n, u)) || mine[0];
+      if (next) openUserNoticeModal(next, u, false);
+    };
+  }
+
+  function openUserNoticeModal(ntc, userInfo, isPreview = false) {
+    if (!ntc) return;
+    document.getElementById("anmNoticeOverlay")?.remove();
+    activeModalNoticeId = ntc.id;
+
+    const cfg = getContactInfo();
+    const zaloDigits = String(cfg.zalo || cfg.phone || "0937707001").replace(/\D+/g, "");
+    const toneCls = ntc.tone === "urgent" ? "tone-urgent" : (ntc.tone === "warn" ? "tone-warn" : "");
+    const icon = ntc.tone === "urgent" ? "🚨" : (ntc.tone === "warn" ? "⏳" : "📨");
+    const prevReply = (!isPreview && userInfo?.key && ntc.replies?.[userInfo.key]) ? ntc.replies[userInfo.key] : null;
+
+    const ov = document.createElement("div");
+    ov.id = "anmNoticeOverlay";
+    ov.className = "anm-overlay";
+    ov.innerHTML = `
+      <div class="anm-modal ${toneCls}" role="dialog" aria-modal="true">
+        <div class="anm-mhead">
+          <h3>${icon} ${esc(ntc.title || "Thông báo từ Quản trị viên")}</h3>
+          <small>${isPreview ? "Chế độ xem trước của Admin" : `Gửi lúc ${fmtTime(ntc.createdAt)}`}</small>
+        </div>
+        <div class="anm-mbody">
+          <div class="anm-mcontent">${esc(ntc.body)}</div>
+
+          ${ntc.includeContact ? `
+            <div class="anm-contact-mini">
+              <span>📞 Liên hệ trực tiếp: <b>${esc(cfg.owner)} – ${esc(cfg.phone)}</b></span>
+              <a href="https://zalo.me/${esc(zaloDigits)}" target="_blank" rel="noopener">💬 Nhắn Zalo</a>
+            </div>` : ""}
+
+          ${ntc.allowReply ? `
+            <div class="anm-reply-form">
+              <label for="anmReplyPhone">💬 Phản hồi nhanh cho Admin (không bắt buộc):</label>
+              <input type="text" id="anmReplyPhone" value="${esc(prevReply?.phone || "")}" placeholder="SĐT / Zalo của bạn (để Admin chủ động liên hệ lại)">
+              <textarea id="anmReplyText" placeholder="Nhập lời nhắn hoặc yêu cầu hỗ trợ gửi lại Admin...">${esc(prevReply?.text || "")}</textarea>
+              <div id="anmReplyMsg" style="font-size:12px;margin-top:5px;font-weight:700;color:#047857"></div>
+            </div>` : ""}
+
+          <div class="anm-mfoot">
+            ${ntc.allowReply ? `<button type="button" class="anm-btn anm-btn-teal" id="anmSendReplyBtn">📩 Gửi phản hồi cho Admin</button>` : ""}
+            <button type="button" class="anm-btn anm-btn-blue" id="anmDismissBtn">Đã hiểu &amp; Đóng</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    const closeModal = async () => {
+      ov.remove();
+      activeModalNoticeId = "";
+      if (!isPreview && userInfo) {
+        await markNoticeRead(ntc.id, userInfo);
+        renderUserInboxBell(userInfo);
+        // Nếu còn thông báo chưa đọc khác, hiện tiếp thông báo kế
+        const nextUnread = notices.find((x) => x.id !== ntc.id && noticeMatchesUser(x, userInfo) && !isNoticeReadByUser(x, userInfo));
+        if (nextUnread) setTimeout(() => openUserNoticeModal(nextUnread, userInfo, false), 250);
+      }
+    };
+
+    document.getElementById("anmDismissBtn").onclick = closeModal;
+
+    const sendBtn = document.getElementById("anmSendReplyBtn");
+    if (sendBtn) {
+      sendBtn.onclick = async () => {
+        const phone = document.getElementById("anmReplyPhone")?.value.trim() || "";
+        const text = document.getElementById("anmReplyText")?.value.trim() || "";
+        const msgEl = document.getElementById("anmReplyMsg");
+        if (!phone && !text) {
+          if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "Vui lòng nhập lời nhắn hoặc SĐT/Zalo trước khi gửi."; }
+          return;
+        }
+        if (isPreview) {
+          if (msgEl) { msgEl.style.color = "#047857"; msgEl.textContent = "✅ (Xem thử) Phản hồi của người dùng sẽ được gửi thẳng về tab Quản trị."; }
+          return;
+        }
+        sendBtn.disabled = true;
+        try {
+          await sendUserReply(ntc.id, userInfo, text, phone);
+          if (msgEl) { msgEl.style.color = "#047857"; msgEl.textContent = "✅ Đã gửi phản hồi thành công tới Admin!"; }
+          setTimeout(closeModal, 900);
+        } catch (err) {
+          if (msgEl) { msgEl.style.color = "#b91c1c"; msgEl.textContent = "❌ Không gửi được phản hồi, vui lòng thử lại."; }
+          sendBtn.disabled = false;
+        }
+      };
+    }
+  }
+
+  async function checkUserNotices(u) {
+    if (!u || u.isAdmin) {
+      document.getElementById("anmUserBell")?.remove();
+      return;
+    }
+    await loadNoticesFromCloud();
+    renderUserInboxBell(u);
+
+    if (document.getElementById("anmNoticeOverlay")) return;
+    const unread = notices.find((n) => noticeMatchesUser(n, u) && !isNoticeReadByUser(n, u));
+    if (unread) {
+      openUserNoticeModal(unread, u, false);
+    }
+  }
+
+  /* ---------------- 5. GIAO DIỆN QUẢN TRỊ "📨 THÔNG BÁO TK" ---------------- */
+  function setAdminStatus(msg, type = "ok") {
+    const el = document.getElementById("anmStatus");
+    if (!el) return;
+    el.className = `anm-status show ${type}`;
+    el.innerHTML = msg;
+  }
+
+  function targetLabelOf(ntc) {
+    if (ntc.targetType === "all") return "📢 Tất cả tài khoản";
+    if (ntc.targetType === "teacher") return "👩‍🏫 Tất cả Giáo viên";
+    if (ntc.targetType === "parent") return "👨‍👩‍👧 Tất cả Phụ huynh";
+    if (ntc.targetType === "student") return "🎒 Tất cả Học sinh";
+    return `👤 TK: ${ntc.targetDisplay || ntc.targetKey}`;
+  }
+
+  function updateAdminNoticeUI() {
+    const countEl = document.getElementById("admNoticeCount");
+    const totalReplies = notices.reduce((acc, n) => acc + (n.replies ? Object.keys(n.replies).length : 0), 0);
+    if (countEl) countEl.textContent = totalReplies > 0 ? `${notices.length} · 💬${totalReplies}` : String(notices.length);
+
+    const listEl = document.getElementById("anmSentList");
+    if (!listEl) return;
+
+    if (!notices.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:24px 12px;color:#64748b;font-size:13px">Chưa có thông báo nào được gửi. Hãy soạn thông báo ở cột trái để liên hệ với tài khoản khi họ đăng nhập!</div>`;
+      return;
+    }
+
+    listEl.innerHTML = notices.map((n) => {
+      const readsList = n.reads ? Object.values(n.reads) : [];
+      const repliesList = n.replies ? Object.entries(n.replies) : [];
+      const toneCls = n.tone === "urgent" ? "tone-urgent" : (n.tone === "warn" ? "tone-warn" : "");
+
+      return `
+        <div class="anm-item ${toneCls}">
+          <div class="anm-item-head">
+            <div class="anm-item-title">${esc(n.title)}</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button type="button" class="anm-btn anm-btn-soft" style="padding:4px 8px;font-size:11.5px" data-anmact="preview" data-id="${esc(n.id)}">👁️ Xem thử</button>
+              <button type="button" class="anm-btn anm-btn-red" style="padding:4px 8px;font-size:11.5px" data-anmact="delete" data-id="${esc(n.id)}">🗑️ Thu hồi</button>
+            </div>
+          </div>
+          <div class="anm-pills">
+            <span class="anm-pill">${esc(targetLabelOf(n))}</span>
+            <span class="anm-pill">${esc(fmtTime(n.createdAt))}</span>
+            <span class="anm-pill is-read">👁️ Đã xem: ${readsList.length}</span>
+            ${repliesList.length ? `<span class="anm-pill is-reply">💬 Phản hồi: ${repliesList.length}</span>` : ""}
+          </div>
+          <div class="anm-body-preview">${esc(n.body)}</div>
+          ${readsList.length ? `<div style="margin-top:6px;font-size:11.5px;color:#475569"><b>Đã đọc bởi:</b> ${readsList.map((r) => esc(r.username || r.name)).join(", ")}</div>` : ""}
+          ${repliesList.length ? `
+            <div class="anm-replies-box">
+              <b style="color:#92400e">📩 Phản hồi / SĐT người dùng gửi lại:</b>
+              ${repliesList.map(([k, r]) => `
+                <div class="anm-reply-row">
+                  <div><b>${esc(r.name || r.username || k)}</b> (${esc(r.username || k)}) · <span style="color:#64748b">${esc(fmtTime(r.at))}</span></div>
+                  ${r.phone ? `<div style="color:#1d4ed8"><b>📞 SĐT/Zalo:</b> ${esc(r.phone)} <a href="https://zalo.me/${esc(String(r.phone).replace(/\D+/g, ""))}" target="_blank" rel="noopener" style="margin-left:6px;font-weight:800">[Mở Zalo]</a></div>` : ""}
+                  ${r.text ? `<div style="color:#1e293b;margin-top:2px">${esc(r.text)}</div>` : ""}
+                </div>`).join("")}
+            </div>` : ""}
+        </div>`;
+    }).join("");
+  }
+
+  function mountAdminNoticeTab() {
+    const tabBar = document.getElementById("adminSubtabs");
+    const adminPage = document.getElementById("page-admin");
+    if (!tabBar || !adminPage || document.getElementById("atab-notices")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "subtab";
+    btn.dataset.atab = "notices";
+    btn.innerHTML = `📨 Thông báo TK <span class="subtab-count" id="admNoticeCount">${notices.length}</span>`;
+    tabBar.appendChild(btn);
+
+    const pane = document.createElement("div");
+    pane.className = "subpane";
+    pane.id = "atab-notices";
+    pane.innerHTML = `
+      <div class="anm-grid">
+        <div class="anm-card">
+          <h3>✉️ Gửi thông báo liên hệ tới tài khoản</h3>
+          <p class="anm-sub">Không cần SĐT khi đăng ký — thông báo sẽ <b>tự bật lên ngay khi tài khoản đăng nhập</b>, kèm tùy chọn để người dùng nhắn lại SĐT/Zalo cho Admin.</p>
+
+          <div class="anm-quick-chips">
+            <button type="button" class="anm-chip" data-tpl="renew">⏳ Nhắc sắp hết hạn dùng thử</button>
+            <button type="button" class="anm-chip" data-tpl="askzalo">📞 Hỏi thăm &amp; xin Zalo hỗ trợ</button>
+            <button type="button" class="anm-chip" data-tpl="update">✨ Thông báo tính năng mới</button>
+          </div>
+
+          <div class="anm-row">
+            <div>
+              <label class="anm-lbl" for="anmTargetType">Đối tượng nhận thông báo</label>
+              <select id="anmTargetType" class="anm-sel">
+                <option value="user">1 tài khoản cụ thể</option>
+                <option value="teacher">Tất cả Giáo viên</option>
+                <option value="parent">Tất cả Phụ huynh</option>
+                <option value="all">Tất cả tài khoản</option>
+                <option value="student">Tất cả Học sinh</option>
+              </select>
+            </div>
+            <div>
+              <label class="anm-lbl" for="anmTone">Mức độ hiển thị</label>
+              <select id="anmTone" class="anm-sel">
+                <option value="info">📘 Thông báo thường</option>
+                <option value="warn">📙 Nhắc nhở / Gia hạn</option>
+                <option value="urgent">📕 Quan trọng / Khẩn</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="anmUserTargetWrap" style="margin-bottom:10px">
+            <label class="anm-lbl" for="anmTargetUser">Tên đăng nhập tài khoản nhận (nhập hoặc chọn từ gợi ý)</label>
+            <div style="display:flex;gap:6px">
+              <input id="anmTargetUser" class="anm-inp" list="anmAccountDatalist" placeholder="VD: gv_hoa, phuhuynh01...">
+              <button type="button" class="anm-btn anm-btn-soft" id="anmScanAccBtn" style="white-space:nowrap;padding:7px 10px;font-size:12px">🔄 Quét TK</button>
+            </div>
+            <datalist id="anmAccountDatalist"></datalist>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label class="anm-lbl" for="anmTitle">Tiêu đề thông báo</label>
+            <input id="anmTitle" class="anm-inp" placeholder="VD: Thông báo gia hạn tài khoản Toán Ơi !">
+          </div>
+
+          <div>
+            <label class="anm-lbl" for="anmBody">Nội dung lời nhắn gửi tới tài khoản</label>
+            <textarea id="anmBody" class="anm-ta" placeholder="Nhập nội dung muốn trao đổi với giáo viên / phụ huynh..."></textarea>
+          </div>
+
+          <div class="anm-checks">
+            <label><input type="checkbox" id="anmIncContact" checked> Đính kèm SĐT / nút nhắn Zalo của Admin</label>
+            <label><input type="checkbox" id="anmAllowReply" checked> Cho phép người dùng gửi lại phản hồi / SĐT</label>
+          </div>
+
+          <div class="anm-actions">
+            <button type="button" class="anm-btn anm-btn-blue" id="anmSendBtn">🚀 Gửi thông báo ngay</button>
+            <button type="button" class="anm-btn anm-btn-soft" id="anmPreviewDraftBtn">👁️ Xem thử trước khi gửi</button>
+          </div>
+          <div id="anmStatus" class="anm-status"></div>
+        </div>
+
+        <div class="anm-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+            <h3 style="margin:0">📬 Lịch sử gửi &amp; Phản hồi từ người dùng</h3>
+            <button type="button" class="anm-btn anm-btn-soft" style="padding:5px 10px;font-size:12px" id="anmReloadBtn">🔄 Làm mới</button>
+          </div>
+          <p class="anm-sub">Theo dõi ai đã đọc thông báo và nhận trực tiếp SĐT/Zalo hoặc lời nhắn họ gửi lại.</p>
+          <div id="anmSentList" class="anm-list"></div>
+        </div>
+      </div>
+    `;
+    adminPage.appendChild(pane);
+
+    tabBar.addEventListener("click", (e) => {
+      const clicked = e.target.closest(".subtab[data-atab]");
+      if (!clicked) return;
+      if (clicked.dataset.atab === "notices") {
+        tabBar.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b === clicked));
+        adminPage.querySelectorAll(".subpane").forEach((p) => p.classList.toggle("active", p.id === "atab-notices"));
+        scanKnownAccounts();
+        loadNoticesFromCloud();
+      } else {
+        btn.classList.remove("active");
+        pane.classList.remove("active");
+      }
+    });
+
+    const targetSel = document.getElementById("anmTargetType");
+    const targetWrap = document.getElementById("anmUserTargetWrap");
+    targetSel.addEventListener("change", () => {
+      targetWrap.hidden = targetSel.value !== "user";
+    });
+
+    // Mẫu tin nhắn soạn sẵn
+    pane.addEventListener("click", async (e) => {
+      const chip = e.target.closest(".anm-chip");
+      if (chip) {
+        const k = chip.dataset.tpl;
+        const titleEl = document.getElementById("anmTitle");
+        const bodyEl = document.getElementById("anmBody");
+        const toneEl = document.getElementById("anmTone");
+        if (k === "renew") {
+          toneEl.value = "warn";
+          titleEl.value = "Thông báo sắp hết hạn dùng thử Toán Ơi !";
+          bodyEl.value = "Chào thầy/cô và phụ huynh,\nTài khoản dùng thử của bạn sắp kết thúc. Nếu thấy ứng dụng hữu ích, vui lòng nhắn Zalo hoặc để lại SĐT bên dưới để Admin hỗ trợ kích hoạt sử dụng lâu dài nhé!";
+        } else if (k === "askzalo") {
+          toneEl.value = "info";
+          titleEl.value = "Hỗ trợ sử dụng ứng dụng Toán Ơi !";
+          bodyEl.value = "Chào bạn,\nTrong quá trình sử dụng Toán Ơi ! nếu cần hướng dẫn tạo đề kiểm tra Công văn 7991, in phiếu A4 hoặc thêm tính năng theo nhu cầu lớp học, bạn cứ nhắn lại lời nhắn hoặc SĐT Zalo ở khung bên dưới để Admin hỗ trợ trực tiếp nhé.";
+        } else if (k === "update") {
+          toneEl.value = "info";
+          titleEl.value = "Cập nhật tính năng mới trên Toán Ơi !";
+          bodyEl.value = "Toán Ơi ! vừa cập nhật thêm nhiều cải tiến mới giúp tạo đề thi, phiếu bài tập và luyện tập linh hoạt hơn. Chúc thầy/cô và các em học tập thật hiệu quả!";
+        }
+        return;
+      }
+
+      const actBtn = e.target.closest("[data-anmact]");
+      if (actBtn) {
+        const id = actBtn.dataset.id;
+        const ntc = notices.find((x) => x.id === id);
+        if (actBtn.dataset.anmact === "preview" && ntc) {
+          openUserNoticeModal(ntc, null, true);
+        } else if (actBtn.dataset.anmact === "delete") {
+          if (confirm("Thu hồi và xóa thông báo này?")) {
+            await deleteNoticeFromCloud(id);
+            setAdminStatus("ℹ️ Đã thu hồi thông báo.", "ok");
+          }
+        }
+      }
+    });
+
+    document.getElementById("anmScanAccBtn").onclick = async () => {
+      const list = await scanKnownAccounts();
+      setAdminStatus(`🔄 Đã quét được <b>${list.length} tài khoản</b> vào danh sách gợi ý.`, "ok");
+    };
+
+    document.getElementById("anmReloadBtn").onclick = () => loadNoticesFromCloud();
+
+    const buildDraftNotice = () => {
+      const targetType = targetSel.value;
+      const targetDisplay = document.getElementById("anmTargetUser").value.trim();
+      const targetKey = targetType === "user" ? normalizeKey(targetDisplay) : "";
+      const title = document.getElementById("anmTitle").value.trim();
+      const body = document.getElementById("anmBody").value.trim();
+      return {
+        id: "ntc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        targetType,
+        targetKey,
+        targetDisplay,
+        title: title || "Thông báo từ Quản trị viên",
+        body,
+        tone: document.getElementById("anmTone").value || "info",
+        includeContact: document.getElementById("anmIncContact").checked,
+        allowReply: document.getElementById("anmAllowReply").checked,
+        createdAt: Date.now()
+      };
+    };
+
+    document.getElementById("anmPreviewDraftBtn").onclick = () => {
+      const ntc = buildDraftNotice();
+      if (!ntc.body) {
+        setAdminStatus("⚠️ Hãy nhập nội dung lời nhắn trước khi xem thử.", "err");
+        return;
+      }
+      openUserNoticeModal(ntc, null, true);
+    };
+
+    document.getElementById("anmSendBtn").onclick = async () => {
+      const ntc = buildDraftNotice();
+      if (ntc.targetType === "user" && !ntc.targetKey) {
+        setAdminStatus("⚠️ Vui lòng nhập tên đăng nhập tài khoản cần gửi.", "err");
+        return;
+      }
+      if (!ntc.body) {
+        setAdminStatus("⚠️ Vui lòng nhập nội dung thông báo.", "err");
+        return;
+      }
+      const sBtn = document.getElementById("anmSendBtn");
+      sBtn.disabled = true;
+      try {
+        await saveNoticeToCloud(ntc);
+        document.getElementById("anmTitle").value = "";
+        document.getElementById("anmBody").value = "";
+        setAdminStatus(`✅ Đã gửi thông báo tới <b>${esc(targetLabelOf(ntc))}</b>! Tài khoản sẽ thấy ngay khi đăng nhập.`, "ok");
+      } catch (err) {
+        setAdminStatus(`❌ Lỗi gửi lên Firebase (${esc(err.message || err)}).`, "err");
+      } finally {
+        sBtn.disabled = false;
+      }
+    };
+  }
+
+  /* ---------------- 6. KHỞI CHẠY & THEO DÕI ĐĂNG NHẬP ---------------- */
+  function watchLoginForNotices() {
+    const u = detectUser();
+    if (!u) {
+      lastCheckedUserKey = "";
+      document.getElementById("anmUserBell")?.remove();
+      return;
+    }
+    if (u.isAdmin) {
+      mountAdminNoticeTab();
+      if (lastCheckedUserKey !== "admin") {
+        lastCheckedUserKey = "admin";
+        loadNoticesFromCloud();
+      }
+      return;
+    }
+    if (u.key !== lastCheckedUserKey) {
+      lastCheckedUserKey = u.key;
+      checkUserNotices(u);
+    }
+  }
+
+  function boot() {
+    mountAdminNoticeTab();
+    setTimeout(() => {
+      watchLoginForNotices();
+      setInterval(watchLoginForNotices, 1200);
+      // Kiểm tra định kỳ nhẹ mỗi 45 giây nếu người dùng đang mở web sẵn khi Admin vừa gửi tin
+      userPollTimer = setInterval(() => {
+        const u = detectUser();
+        if (u && !u.isAdmin) checkUserNotices(u);
+      }, 45000);
+    }, 500);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        const u = detectUser();
+        if (u && !u.isAdmin) checkUserNotices(u);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT MODULE THÔNG BÁO KHI ĐĂNG NHẬP ==================== -->
 </body>
 </html>
