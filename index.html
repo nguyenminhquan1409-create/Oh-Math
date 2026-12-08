@@ -29730,5 +29730,1285 @@ ${JSON.stringify(safeTpl)}`;
 })();
 </script>
 <!-- ==================== HẾT ĐỒNG BỘ IN TẤT CẢ MÃ ĐỀ CHUẨN A4 ==================== -->
+<!-- ==================== MODULE CỐ ĐỊNH THANH MENU & KHO KIỂM DUYỆT TOÀN BỘ HÌNH ẢNH ĐỀ (V2) ==================== -->
+<style>
+  /* 1. Cố định thanh menu trên cùng khi cuộn */
+  html {
+    scroll-padding-top: 84px;
+  }
+  .toanoi-sticky-topbar {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 9200 !important;
+    transition: box-shadow 0.2s ease, border-radius 0.2s ease;
+  }
+  .toanoi-sticky-topbar.is-scrolled {
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24) !important;
+  }
+
+  /* 2. Giao diện Kho kiểm duyệt toàn bộ hình ảnh (Có sẵn + Tự học) */
+  .vig-wrap {
+    background: #ffffff;
+    border: 1.5px solid #dbe7ff;
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .vig-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .vig-head h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    color: #1b348c;
+  }
+  .vig-sub {
+    margin: 0;
+    font-size: 13px;
+    color: #475569;
+    line-height: 1.45;
+  }
+  .vig-stats {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .vig-stat-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #eff6ff;
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+  }
+  .vig-stat-chip.is-green { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+  .vig-stat-chip.is-red { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+
+  .vig-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #dbe7ff;
+    margin-bottom: 12px;
+  }
+  .vig-toolbar select,
+  .vig-toolbar input[type="text"] {
+    min-height: 36px;
+    padding: 6px 10px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 12.5px;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .vig-bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: #fff7ed;
+    border: 1.5px solid #fed7aa;
+    font-size: 12.5px;
+    color: #9a3412;
+  }
+  .vig-bulk-bar[hidden] { display: none; }
+  .vig-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #ffffff;
+    transition: filter 0.15s;
+    white-space: nowrap;
+  }
+  .vig-btn:hover { filter: brightness(1.06); }
+  .vig-btn:disabled { opacity: 0.6; cursor: wait; }
+  .vig-btn-blue { background: linear-gradient(110deg, #1d4ed8, #2563eb); }
+  .vig-btn-teal { background: linear-gradient(110deg, #0f766e, #0d9488); }
+  .vig-btn-amber { background: linear-gradient(110deg, #d97706, #f59e0b); }
+  .vig-btn-red { background: #dc2626; }
+  .vig-btn-soft { background: #e2e8f0; color: #1e293b; }
+  .vig-status {
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    display: none;
+  }
+  .vig-status.show { display: block; }
+  .vig-status.ok { background: #ecfdf5; border: 1px solid #86efac; color: #065f46; }
+  .vig-status.err { background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; }
+
+  .vig-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+    gap: 12px;
+  }
+  .vig-card {
+    display: flex;
+    flex-direction: column;
+    border: 1.5px solid #dbe7ff;
+    border-radius: 14px;
+    background: #fbfdff;
+    overflow: hidden;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .vig-card.is-selected {
+    border-color: #f97316;
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.16);
+  }
+  .vig-card.is-blocked {
+    border-color: #fca5a5;
+    background: #fff8f8;
+    opacity: 0.72;
+  }
+  .vig-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px 6px;
+    border-bottom: 1px solid #eef2ff;
+  }
+  .vig-chk-lbl {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #1e3a8a;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .vig-chk-lbl span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .vig-stage {
+    min-height: 148px;
+    max-height: 220px;
+    padding: 10px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .vig-stage svg,
+  .vig-stage img {
+    max-width: 100%;
+    max-height: 192px;
+    width: auto;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    object-fit: contain;
+  }
+  .vig-stage .pic-scene,
+  .vig-stage .pic-compare,
+  .vig-stage .pic-op-scene {
+    transform: scale(0.88);
+    transform-origin: center;
+    margin: 0 auto;
+  }
+  .vig-stage-err {
+    padding: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px dashed #fca5a5;
+    border-radius: 10px;
+  }
+  .vig-meta {
+    padding: 8px 11px;
+    font-size: 12px;
+    color: #334155;
+    border-top: 1px solid #eef2ff;
+    flex: 1;
+  }
+  .vig-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .vig-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #e0ecff;
+    color: #1e40af;
+  }
+  .vig-pill.is-builtin { background: #dcfce7; color: #166534; }
+  .vig-pill.is-learned { background: #f3e8ff; color: #6b21a8; }
+  .vig-pill.is-warn { background: #fef3c7; color: #92400e; }
+  .vig-pill.is-bad { background: #fee2e2; color: #b91c1c; }
+  .vig-prompt {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.4;
+    color: #475569;
+  }
+  .vig-actions {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    padding: 8px 11px 10px;
+    border-top: 1px solid #eef2ff;
+    background: #f8fafc;
+  }
+  .vig-actions .vig-btn {
+    padding: 5px 8px;
+    font-size: 11.5px;
+  }
+
+  .vig-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999995;
+    background: rgba(15, 23, 42, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .vig-zoom-card {
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    border: 2px solid #bfdbfe;
+  }
+  .vig-zoom-stage {
+    padding: 14px;
+    margin: 10px 0 12px;
+    border-radius: 12px;
+    border: 1.5px solid #e2e8f0;
+    background: #f8fafc;
+    text-align: center;
+  }
+  .vig-zoom-stage svg,
+  .vig-zoom-stage img {
+    max-width: 100%;
+    height: auto;
+    max-height: 420px;
+    display: block;
+    margin: 0 auto;
+  }
+
+  @media print {
+    .toanoi-sticky-topbar {
+      position: static !important;
+      box-shadow: none !important;
+    }
+    .vig-overlay { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
+  const DEFAULT_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const LS_KEY_TPLS = "toanoi_learned_templates_cache_v1";
+  const LS_DISABLED_VIS = "toanoi_disabled_builtin_visuals_v1";
+
+  const VIS_TYPE_LABELS = {
+    pic_item: "🍎 Đồ vật minh họa (Lớp 1–2)",
+    count: "🔢 Đếm đồ vật",
+    compare_count: "⚖️ So sánh hai nhóm",
+    add_visual: "➕ Phép cộng minh họa",
+    sub_visual: "➖ Phép trừ minh họa",
+    clock: "🕒 Đồng hồ",
+    bar: "📊 Biểu đồ cột",
+    shape: "🔷 Hình phẳng",
+    "3d": "🧊 Hình khối 3D",
+    ruler: "📏 Thước đo độ dài",
+    measure: "📏 Đo lường",
+    fraction: "🥧 Hình phân số",
+    angle: "📐 Góc & đo góc",
+    numberline: "📈 Tia số",
+    number_line: "📈 Tia số",
+    counting_scene: "🍎 Tranh đếm vector",
+    segment_diagram: "📐 Sơ đồ đoạn thẳng",
+    fraction_visual: "🥧 Hình phân số động",
+    rawsvg: "🎨 Hình vẽ vector (SVG)",
+    imgdata: "📷 Ảnh mẫu cũ"
+  };
+
+  let allLearnedTemplates = [];
+  let builtinItems = [];         // Danh sách hình có sẵn quét từ web
+  let knownPicIds = [];          // Danh sách ID đồ vật đếm hợp lệ để tự thay thế khi chặn 1 đồ vật
+  let disabledMap = loadDisabledLocal();
+  let selectedKeys = new Set();  // Format: "learned:<id>" hoặc "builtin:<key>"
+  let stickyTargetEl = null;
+  let isPreviewRendering = false;
+  let builtinScanned = false;
+  let origVisualSvgFn = null;
+  let origMakeQuestionFn = null;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function getFbBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
+      if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, "");
+    } catch (_) {}
+    return DEFAULT_FB_URL;
+  }
+
+  function loadDisabledLocal() {
+    try {
+      const d = JSON.parse(localStorage.getItem(LS_DISABLED_VIS) || "{}");
+      if (d && typeof d === "object" && !Array.isArray(d)) return d;
+    } catch (_) {}
+    return {};
+  }
+
+  function saveDisabledLocal() {
+    try { localStorage.setItem(LS_DISABLED_VIS, JSON.stringify(disabledMap)); } catch (_) {}
+  }
+
+  /* ==================== PHẦN 1: CỐ ĐỊNH THANH MENU ĐẦU TRANG ==================== */
+  function findMainTopBar() {
+    const navKeywords = ["chương trình", "luyện tập", "toán iq", "trình chiếu", "bài tập", "đề thi", "tiến độ", "quản trị"];
+    const candidates = Array.from(document.querySelectorAll("header, nav, .topbar, .navbar, .app-header, .header, div")).filter((el) => {
+      if (el === document.body || el === document.documentElement) return false;
+      if (el.closest("#page-admin, .vig-overlay, .tem-overlay, .asg-overlay, .anm-overlay")) return false;
+      const rect = el.getBoundingClientRect();
+      if (rect.height < 36 || rect.height > 230 || rect.width < 280) return false;
+      const txt = (el.textContent || "").toLowerCase();
+      if (!/toán\s*ơi/i.test(txt)) return false;
+      const hits = navKeywords.filter((kw) => txt.includes(kw)).length;
+      return hits >= 3;
+    });
+    if (!candidates.length) return null;
+    const innermost = candidates.filter((el) => !candidates.some((other) => other !== el && el.contains(other)));
+    return innermost[0] || candidates[candidates.length - 1];
+  }
+
+  function enableStickyTopBar() {
+    const bar = findMainTopBar();
+    if (!bar) return false;
+    stickyTargetEl = bar;
+    bar.classList.add("toanoi-sticky-topbar");
+
+    let parent = bar.parentElement;
+    while (parent && parent !== document.documentElement) {
+      const cs = getComputedStyle(parent);
+      if (cs.overflowX === "hidden") parent.style.setProperty("overflow-x", "clip", "important");
+      if (cs.overflowY === "hidden") parent.style.setProperty("overflow-y", "visible", "important");
+      parent = parent.parentElement;
+    }
+    if (getComputedStyle(document.documentElement).overflowX === "hidden") {
+      document.documentElement.style.setProperty("overflow-x", "clip", "important");
+    }
+
+    const updateScrollShadow = () => {
+      if (!stickyTargetEl) return;
+      stickyTargetEl.classList.toggle("is-scrolled", window.scrollY > 8);
+    };
+    window.removeEventListener("scroll", updateScrollShadow);
+    window.addEventListener("scroll", updateScrollShadow, { passive: true });
+    updateScrollShadow();
+    return true;
+  }
+
+  /* ==================== PHẦN 2: ĐỊNH DANH & CHẶN HÌNH CÓ SẴN KHI RA ĐỀ ==================== */
+  function svgStructureHash(svg) {
+    const s = String(svg || "");
+    const tags = (s.match(/<\/?[a-z]+/gi) || []).join(",");
+    const vb = (s.match(/viewBox=["']([^"']+)["']/i) || ["", ""])[1];
+    const words = s
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\d+(?:[.,]\d+)?/g, "#")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 100);
+    const sig = `${vb}|${tags.slice(0, 180)}|${words}`;
+    let h = 2166136261;
+    for (let i = 0; i < sig.length; i++) {
+      h ^= sig.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+  }
+
+  function getBuiltinVisualKey(v) {
+    if (!v || typeof v !== "object" || !v.type) return "";
+    if (v.type === "rawsvg" && v.svg) {
+      return `braw_${svgStructureHash(v.svg)}`;
+    }
+    const sub = v.shape || v.kind || v.solid || v.mode || v.figure || "";
+    if (sub) {
+      return `btype_${String(v.type).toLowerCase()}_${String(sub).toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`;
+    }
+    return `btype_${String(v.type).toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`;
+  }
+
+  function isHardBlockedVisual(v) {
+    if (!v || typeof v !== "object" || !v.type) return false;
+    const exactKey = getBuiltinVisualKey(v);
+    const baseKey = `btype_${String(v.type).toLowerCase().replace(/[^a-z0-9_-]/g, "_")}`;
+    return Boolean((exactKey && disabledMap[exactKey]) || disabledMap[baseKey]);
+  }
+
+  function discoverPicIdsQuick() {
+    if (knownPicIds.length) return knownPicIds;
+    if (typeof window.getPicEntry !== "function") return [];
+
+    const candSet = new Set([
+      "apple", "chick", "duck", "star", "flower", "candy", "pencil", "book", "ball", "balloon",
+      "fish", "cat", "dog", "bird", "butterfly", "bee", "rabbit", "frog", "bear", "car",
+      "bus", "boat", "plane", "cube", "block", "orange", "banana", "pear", "mango", "strawberry",
+      "watermelon", "grape", "carrot", "tomato", "leaf", "tree", "house", "cake", "cupcake", "cookie",
+      "egg", "hat", "bag", "pen", "ruler", "eraser", "heart", "sun", "cloud", "mushroom",
+      "gift", "kite", "coin", "marble", "crab", "turtle", "panda", "elephant", "lion", "monkey",
+      "pig", "cow", "sheep", "hen", "owl", "penguin", "whale", "dolphin", "ant", "snail",
+      "pineapple", "cherry", "peach", "lemon", "corn", "pumpkin", "bread", "lollipop", "umbrella", "flag",
+      "lantern", "trophy", "robot", "rocket", "train", "bike", "truck", "ship", "chair", "lamp"
+    ]);
+
+    // Quét trực tiếp các ID nằm gần hàm getPicEntry trong script của web
+    try {
+      const allCode = Array.from(document.scripts).map((s) => s.textContent || "").join("\n");
+      const pos = allCode.indexOf("function getPicEntry");
+      if (pos >= 0) {
+        const chunk = allCode.slice(Math.max(0, pos - 9000), pos + 3500);
+        const idRe = /(?:id\s*:\s*|['"])([a-z][a-z0-9_-]{1,24})['"]\s*(?::|,|\})/gi;
+        let m;
+        while ((m = idRe.exec(chunk))) candSet.add(m[1]);
+      }
+    } catch (_) {}
+
+    const found = [];
+    const seen = new Set();
+    for (const id of candSet) {
+      try {
+        const entry = window.getPicEntry(id);
+        if (entry && entry.id === id && !seen.has(id)) {
+          seen.add(id);
+          found.push(id);
+        }
+      } catch (_) {}
+    }
+    knownPicIds = found;
+    return found;
+  }
+
+  function installVisualBlockHooks() {
+    // 1. Bọc hàm visualSvg(v) để ẩn hình bị Admin chặn & đổi đồ vật thay thế nếu 1 icon bị chặn
+    if (typeof window.visualSvg === "function" && !window.visualSvg.__vigWrapped) {
+      origVisualSvgFn = window.visualSvg;
+      const wrapped = function (v) {
+        if (isPreviewRendering || !v || typeof v !== "object") {
+          return origVisualSvgFn.apply(this, arguments);
+        }
+        if (isHardBlockedVisual(v)) return "";
+
+        if (v.item && disabledMap[`pic_${v.item}`]) {
+          const allPics = discoverPicIdsQuick();
+          const alt = allPics.find((id) => !disabledMap[`pic_${id}`]);
+          if (!alt) return "";
+          return origVisualSvgFn.call(this, { ...v, item: alt });
+        }
+        return origVisualSvgFn.apply(this, arguments);
+      };
+      wrapped.__vigWrapped = true;
+      window.visualSvg = wrapped;
+    }
+
+    // 2. Bọc hàm makeQuestion để tự sinh lại câu khác nếu câu vừa sinh rơi vào hình đã bị Admin chặn
+    if (typeof window.makeQuestion === "function" && !window.makeQuestion.__vigWrapped) {
+      origMakeQuestionFn = window.makeQuestion;
+      const wrappedMake = function () {
+        if (isPreviewRendering || !Object.keys(disabledMap).length) {
+          return origMakeQuestionFn.apply(this, arguments);
+        }
+        let lastQ = null;
+        for (let attempt = 0; attempt < 8; attempt++) {
+          const q = origMakeQuestionFn.apply(this, arguments);
+          lastQ = q;
+          if (!q || !q.visual || !isHardBlockedVisual(q.visual)) {
+            return q;
+          }
+        }
+        if (lastQ && lastQ.visual && isHardBlockedVisual(lastQ.visual)) {
+          return { ...lastQ, visual: null };
+        }
+        return lastQ;
+      };
+      wrappedMake.__vigWrapped = true;
+      window.makeQuestion = wrappedMake;
+    }
+  }
+
+  /* ==================== PHẦN 3: QUÉT TOÀN BỘ HÌNH CÓ SẴN TRONG WEB ==================== */
+  function callRawVisualSvg(v) {
+    const fn = origVisualSvgFn || window.visualSvg;
+    if (typeof fn !== "function") return "";
+    isPreviewRendering = true;
+    try {
+      return String(fn(v) || "");
+    } catch (_) {
+      return "";
+    } finally {
+      isPreviewRendering = false;
+    }
+  }
+
+  function scanAllBuiltinVisuals(force = false) {
+    if (builtinScanned && !force) return builtinItems;
+    builtinScanned = true;
+
+    const map = new Map(); // key -> item
+    const addItem = (item) => {
+      if (!item || !item.key || !item.html || !item.html.trim()) return;
+      if (!map.has(item.key)) map.set(item.key, item);
+    };
+
+    // A. Quét toàn bộ bộ đồ vật minh họa (getPicEntry + picImgHtml)
+    const picIds = discoverPicIdsQuick();
+    if (picIds.length && typeof window.getPicEntry === "function") {
+      for (const id of picIds) {
+        try {
+          const entry = window.getPicEntry(id);
+          const html = typeof window.picImgHtml === "function"
+            ? `<div style="display:flex;align-items:center;justify-content:center;gap:10px;padding:8px">${window.picImgHtml(id, "pic-img")}${window.picImgHtml(id, "pic-img")}${window.picImgHtml(id, "pic-img")}</div>`
+            : callRawVisualSvg({ type: "count", n: 3, item: id });
+          addItem({
+            source: "builtin",
+            key: `pic_${id}`,
+            title: `Đồ vật: ${entry?.noun || entry?.name || id}`,
+            visType: "pic_item",
+            grade: "1–2",
+            prompt: `Hình đồ vật "${entry?.noun || id}" dùng cho các bài tập Đếm, So sánh, Cộng và Trừ trực quan (Lớp 1–2).`,
+            html,
+            sampleVisual: { type: "count", n: 3, item: id }
+          });
+        } catch (_) {}
+      }
+    }
+
+    // B. Quét tất cả các nhánh v.type === '...' trong hàm visualSvg gốc
+    const rawFn = origVisualSvgFn || window.visualSvg;
+    if (typeof rawFn === "function") {
+      const code = rawFn.toString();
+      const typeSet = new Set();
+      const typeRe = /v\.type\s*===\s*['"]([^'"]+)['"]|case\s+['"]([^'"]+)['"]\s*:/g;
+      let m;
+      while ((m = typeRe.exec(code))) {
+        const t = m[1] || m[2];
+        if (t && t !== "rawsvg" && t !== "imgdata") typeSet.add(t);
+      }
+
+      // Quét thêm các loại hình shape bên trong visualSvg nếu có
+      const shapeSet = new Set();
+      const shapeRe = /v\.shape\s*===\s*['"]([^'"]+)['"]|shape\s*===\s*['"]([^'"]+)['"]/g;
+      while ((m = shapeRe.exec(code))) {
+        const sh = m[1] || m[2];
+        if (sh) shapeSet.add(sh);
+      }
+
+      const defaultSamples = {
+        count: { type: "count", n: 5, item: picIds[0] || "apple" },
+        compare_count: { type: "compare_count", a: 4, b: 6, item: picIds[1] || "chick", labelA: "Nhóm A", labelB: "Nhóm B" },
+        add_visual: { type: "add_visual", a: 3, b: 4, item: picIds[0] || "apple" },
+        sub_visual: { type: "sub_visual", a: 6, b: 2, item: picIds[0] || "apple" },
+        clock: { type: "clock", h: 3, m: 30 },
+        bar: { type: "bar", labels: ["Tổ 1", "Tổ 2", "Tổ 3", "Tổ 4"], values: [6, 9, 5, 8] },
+        fraction: { type: "fraction", num: 3, den: 4 },
+        ruler: { type: "ruler", len: 7, unit: "cm" },
+        measure: { type: "measure", len: 8, unit: "cm" },
+        angle: { type: "angle", deg: 60 },
+        numberline: { type: "numberline", start: 0, step: 1, highlight: 5 },
+        number_line: { type: "number_line", start: 0, step: 1, highlight: 5 }
+      };
+
+      for (const t of typeSet) {
+        if (t === "shape" && shapeSet.size) {
+          for (const sh of shapeSet) {
+            const sample = { type: "shape", shape: sh };
+            const html = callRawVisualSvg(sample);
+            if (html) {
+              addItem({
+                source: "builtin",
+                key: getBuiltinVisualKey(sample),
+                title: `Hình phẳng: ${sh}`,
+                visType: "shape",
+                grade: "1–5",
+                prompt: `Hình vẽ sẵn loại "${sh}" của hệ thống.`,
+                html,
+                sampleVisual: sample
+              });
+            }
+          }
+          continue;
+        }
+        const sample = defaultSamples[t] || { type: t, a: 4, b: 3, n: 5, h: 3, m: 15, val: 6 };
+        const html = callRawVisualSvg(sample);
+        if (html) {
+          addItem({
+            source: "builtin",
+            key: getBuiltinVisualKey(sample),
+            title: VIS_TYPE_LABELS[t] || `Hình hệ thống: ${t}`,
+            visType: t,
+            grade: "1–5",
+            prompt: `Kiểu hình có sẵn "${t}" được dùng trong bài tập và đề kiểm tra.`,
+            html,
+            sampleVisual: sample
+          });
+        }
+      }
+    }
+
+    // C. Lấy mẫu trực tiếp từ bộ sinh câu hỏi gốc makeQuestion (Lớp 1–5) để thu trọn mọi hình vẽ SVG có sẵn khác
+    const mkFn = origMakeQuestionFn || window.makeQuestion;
+    if (typeof mkFn === "function") {
+      const kinds = ["addsub", "muldiv", "number", "geometry", "3d", "measure", "clock", "timecalc", "fraction", "decimal", "percent", "bar", "probability", "angle", "word"];
+      isPreviewRendering = true;
+      try {
+        for (let g = 1; g <= 5; g++) {
+          for (const k of kinds) {
+            for (let tries = 0; tries < 3; tries++) {
+              try {
+                const q = mkFn({ grade: g, kind: k, title: `Ôn tập ${k}` }, "medium");
+                if (!q || !q.visual || q._fromLearned) continue;
+                const key = getBuiltinVisualKey(q.visual);
+                if (!key || map.has(key)) continue;
+                const html = callRawVisualSvg(q.visual);
+                if (!html || !/<svg|<img|pic-scene|pic-compare|pic-op-scene/i.test(html)) continue;
+                const t = q.visual.type || "rawsvg";
+                addItem({
+                  source: "builtin",
+                  key,
+                  title: `${VIS_TYPE_LABELS[t] || t} (Lớp ${g} · ${k})`,
+                  visType: t,
+                  grade: String(g),
+                  prompt: String(q.prompt || "").replace(/<[^>]+>/g, " ").trim(),
+                  html,
+                  sampleVisual: q.visual
+                });
+              } catch (_) {}
+            }
+          }
+        }
+      } finally {
+        isPreviewRendering = false;
+      }
+    }
+
+    builtinItems = Array.from(map.values());
+    return builtinItems;
+  }
+
+  /* ==================== PHẦN 4: ĐỒNG BỘ FIREBASE (HÌNH TỰ HỌC & DANH SÁCH CHẶN HÌNH CÓ SẴN) ==================== */
+  async function loadDisabledFromCloud() {
+    try {
+      const resp = await fetch(`${getFbBaseUrl()}/math_app/disabled_visuals.json?_t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) return disabledMap;
+      const data = await resp.json();
+      disabledMap = (data && typeof data === "object" && !Array.isArray(data)) ? data : {};
+      saveDisabledLocal();
+    } catch (_) {}
+    return disabledMap;
+  }
+
+  async function setBuiltinDisabled(item, shouldDisable) {
+    const url = `${getFbBaseUrl()}/math_app/disabled_visuals/${encodeURIComponent(item.key)}.json`;
+    if (shouldDisable) {
+      const payload = { key: item.key, title: item.title, visType: item.visType, disabledAt: Date.now() };
+      const resp = await fetch(url, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      disabledMap[item.key] = payload;
+    } else {
+      const resp = await fetch(url, { method: "DELETE" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      delete disabledMap[item.key];
+    }
+    saveDisabledLocal();
+  }
+
+  async function loadLearnedTemplates(fromCloud = true) {
+    try {
+      const cached = JSON.parse(localStorage.getItem(LS_KEY_TPLS) || "[]");
+      if (Array.isArray(cached)) allLearnedTemplates = cached;
+    } catch (_) {}
+    if (fromCloud) {
+      try {
+        const resp = await fetch(`${getFbBaseUrl()}/math_app/learned_templates.json?_t=${Date.now()}`, { cache: "no-store" });
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data && typeof data === "object") {
+            allLearnedTemplates = Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
+          } else if (data === null) {
+            allLearnedTemplates = [];
+          }
+          try { localStorage.setItem(LS_KEY_TPLS, JSON.stringify(allLearnedTemplates)); } catch (_) {}
+        }
+      } catch (_) {}
+    }
+  }
+
+  async function stripLearnedVisualOnly(tplId) {
+    const tpl = allLearnedTemplates.find((x) => x.id === tplId);
+    if (!tpl) return;
+    const updated = { ...tpl, visualSpec: null };
+    const resp = await fetch(`${getFbBaseUrl()}/math_app/learned_templates/${encodeURIComponent(tplId)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(updated)
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    allLearnedTemplates = allLearnedTemplates.map((x) => (x.id === tplId ? updated : x));
+    selectedKeys.delete(`learned:${tplId}`);
+    try { localStorage.setItem(LS_KEY_TPLS, JSON.stringify(allLearnedTemplates)); } catch (_) {}
+  }
+
+  async function deleteLearnedTemplate(tplId) {
+    const resp = await fetch(`${getFbBaseUrl()}/math_app/learned_templates/${encodeURIComponent(tplId)}.json`, { method: "DELETE" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    allLearnedTemplates = allLearnedTemplates.filter((x) => x.id !== tplId);
+    selectedKeys.delete(`learned:${tplId}`);
+    try { localStorage.setItem(LS_KEY_TPLS, JSON.stringify(allLearnedTemplates)); } catch (_) {}
+  }
+
+  function notifyLearnerReload() {
+    try {
+      if (window.SmartExamLearner && typeof window.SmartExamLearner.reload === "function") {
+        window.SmartExamLearner.reload();
+      }
+    } catch (_) {}
+  }
+
+  /* ==================== PHẦN 5: DỰNG DỮ LIỆU GỘP & GIAO DIỆN QUẢN TRỊ ==================== */
+  function sanitizeSvg(svgStr) {
+    const clean = String(svgStr || "")
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/\son\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
+    const m = clean.match(/<svg[\s\S]*<\/svg>/i);
+    return m ? m[0] : "";
+  }
+
+  function renderLearnedPreview(tpl) {
+    isPreviewRendering = true;
+    try {
+      if (window.SmartExamLearner && typeof window.SmartExamLearner.instantiateTemplate === "function") {
+        const q = window.SmartExamLearner.instantiateTemplate(tpl);
+        if (q && q.visual) {
+          if (q.visual.type === "rawsvg" && q.visual.svg) return { html: q.visual.svg, prompt: q.prompt || "" };
+          if (q.visual.type === "imgdata" && q.visual.src) return { html: `<img src="${q.visual.src}" alt="Ảnh mẫu">`, prompt: q.prompt || "" };
+          const built = callRawVisualSvg(q.visual);
+          if (built) return { html: built, prompt: q.prompt || "" };
+        }
+      }
+    } catch (_) {
+    } finally {
+      isPreviewRendering = false;
+    }
+
+    const vs = tpl.visualSpec;
+    const fallbackPrompt = (Array.isArray(tpl.promptVariants) && tpl.promptVariants[0]) || tpl.promptTemplate || "";
+    if (vs?.type === "rawsvg" && vs.svgTemplate) {
+      const sample = sanitizeSvg(String(vs.svgTemplate).replace(/\{[^}]+\}/g, "5"));
+      if (sample) return { html: sample, prompt: fallbackPrompt, warn: true };
+    }
+    if (vs?.type === "imgdata" && vs.src) {
+      return { html: `<img src="${vs.src}" alt="Ảnh mẫu">`, prompt: fallbackPrompt };
+    }
+    return { html: `<div class="vig-stage-err">⚠️ Hình bị lỗi dựng — nên xóa khỏi kho.</div>`, prompt: fallbackPrompt, warn: true };
+  }
+
+  function buildUnifiedGalleryItems() {
+    const learnedEntries = allLearnedTemplates
+      .filter((t) => t && t.visualSpec && typeof t.visualSpec === "object")
+      .map((t) => {
+        const prev = renderLearnedPreview(t);
+        return {
+          uid: `learned:${t.id}`,
+          source: "learned",
+          id: t.id,
+          tpl: t,
+          title: t.title || "Khuôn mẫu có hình",
+          visType: t.visualSpec?.type || "rawsvg",
+          grade: String(t.grade || ""),
+          prompt: prev.prompt,
+          html: prev.html,
+          warn: Boolean(prev.warn),
+          blocked: t.enabled === false
+        };
+      });
+
+    const builtinEntries = builtinItems.map((b) => ({
+      uid: `builtin:${b.key}`,
+      source: "builtin",
+      key: b.key,
+      builtinObj: b,
+      title: b.title,
+      visType: b.visType,
+      grade: b.grade,
+      prompt: b.prompt,
+      html: b.html,
+      warn: false,
+      blocked: Boolean(disabledMap[b.key])
+    }));
+
+    return [...builtinEntries, ...learnedEntries];
+  }
+
+  function setVigStatus(msg, type = "ok") {
+    const el = document.getElementById("vigStatus");
+    if (!el) return;
+    el.className = `vig-status show ${type}`;
+    el.innerHTML = msg;
+  }
+
+  function openZoomModal(item) {
+    document.getElementById("vigZoomOverlay")?.remove();
+    const isBuiltin = item.source === "builtin";
+
+    const ov = document.createElement("div");
+    ov.id = "vigZoomOverlay";
+    ov.className = "vig-overlay";
+    ov.innerHTML = `
+      <div class="vig-zoom-card" role="dialog" aria-modal="true">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <h3 style="margin:0;font-size:16px;color:#1e3a8a">${esc(item.title)}</h3>
+          <button type="button" class="vig-btn vig-btn-soft" id="vigZoomClose">Đóng</button>
+        </div>
+        <div style="margin-top:6px;font-size:12.5px;color:#475569">
+          <b>Nguồn:</b> ${isBuiltin ? "📦 Hình có sẵn trên web" : "🧠 Hình tự học từ đề mẫu"} · <b>Lớp:</b> ${esc(item.grade)}
+          <div style="margin-top:3px">${esc(item.prompt)}</div>
+        </div>
+        <div class="vig-zoom-stage" id="vigZoomStage">${item.html}</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+          ${isBuiltin
+            ? (item.blocked
+                ? `<button type="button" class="vig-btn vig-btn-teal" id="vigZoomRestore">✅ Khôi phục dùng lại trong đề</button>`
+                : `<button type="button" class="vig-btn vig-btn-red" id="vigZoomBlock">🚫 Ẩn hình này khỏi đề</button>`)
+            : `<button type="button" class="vig-btn vig-btn-soft" id="vigZoomReroll">🎲 Đổi số kiểm tra</button>
+               <button type="button" class="vig-btn vig-btn-amber" id="vigZoomStrip">🖼️ Xóa riêng hình</button>
+               <button type="button" class="vig-btn vig-btn-red" id="vigZoomDel">❌ Xóa cả câu mẫu</button>`}
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+
+    ov.querySelector("#vigZoomClose").onclick = () => ov.remove();
+    ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
+
+    if (isBuiltin) {
+      const btnBlock = ov.querySelector("#vigZoomBlock");
+      const btnRestore = ov.querySelector("#vigZoomRestore");
+      if (btnBlock) {
+        btnBlock.onclick = async () => {
+          try {
+            await setBuiltinDisabled(item.builtinObj, true);
+            ov.remove();
+            updateGalleryUI();
+            setVigStatus(`✅ Đã ẩn hình có sẵn "${esc(item.title)}" khỏi đề thi & bài tập!`, "ok");
+          } catch (e) { setVigStatus(`❌ Lỗi Firebase (${esc(e.message || e)}).`, "err"); }
+        };
+      }
+      if (btnRestore) {
+        btnRestore.onclick = async () => {
+          try {
+            await setBuiltinDisabled(item.builtinObj, false);
+            ov.remove();
+            updateGalleryUI();
+            setVigStatus(`✅ Đã khôi phục hình "${esc(item.title)}"!`, "ok");
+          } catch (e) { setVigStatus(`❌ Lỗi Firebase (${esc(e.message || e)}).`, "err"); }
+        };
+      }
+    } else {
+      ov.querySelector("#vigZoomReroll").onclick = () => {
+        const next = renderLearnedPreview(item.tpl);
+        const st = ov.querySelector("#vigZoomStage");
+        if (st) st.innerHTML = next.html;
+      };
+      ov.querySelector("#vigZoomStrip").onclick = async () => {
+        if (!confirm(`Xóa riêng hình khỏi "${item.title}" (giữ lại câu chữ)?`)) return;
+        try {
+          await stripLearnedVisualOnly(item.id);
+          ov.remove();
+          notifyLearnerReload();
+          updateGalleryUI();
+          setVigStatus(`✅ Đã xóa riêng hình khỏi "${esc(item.title)}"!`, "ok");
+        } catch (e) { setVigStatus(`❌ Lỗi Firebase (${esc(e.message || e)}).`, "err"); }
+      };
+      ov.querySelector("#vigZoomDel").onclick = async () => {
+        if (!confirm(`Xóa hoàn toàn khuôn mẫu "${item.title}" khỏi kho đề?`)) return;
+        try {
+          await deleteLearnedTemplate(item.id);
+          ov.remove();
+          notifyLearnerReload();
+          updateGalleryUI();
+          setVigStatus(`✅ Đã xóa hoàn toàn "${esc(item.title)}"!`, "ok");
+        } catch (e) { setVigStatus(`❌ Lỗi Firebase (${esc(e.message || e)}).`, "err"); }
+      };
+    }
+  }
+
+  function updateGalleryUI() {
+    const unified = buildUnifiedGalleryItems();
+    const builtinCount = unified.filter((x) => x.source === "builtin").length;
+    const learnedCount = unified.filter((x) => x.source === "learned").length;
+    const blockedCount = unified.filter((x) => x.blocked).length;
+
+    const tabCnt = document.getElementById("admVisualCount");
+    if (tabCnt) tabCnt.textContent = String(unified.length);
+
+    const statsEl = document.getElementById("vigStats");
+    if (statsEl) {
+      statsEl.innerHTML = `
+        <span class="vig-stat-chip is-green">📦 Hình có sẵn: ${builtinCount}</span>
+        <span class="vig-stat-chip">🧠 Hình tự học: ${learnedCount}</span>
+        <span class="vig-stat-chip is-red">🚫 Đang ẩn / tắt: ${blockedCount}</span>
+      `;
+    }
+
+    const grid = document.getElementById("vigGrid");
+    if (!grid) return;
+
+    const fSrc = document.getElementById("vigFilterSource")?.value || "all";
+    const fGrade = document.getElementById("vigFilterGrade")?.value || "all";
+    const fKw = (document.getElementById("vigFilterSearch")?.value || "").toLowerCase().trim();
+
+    const filtered = unified.filter((item) => {
+      if (fSrc === "builtin" && item.source !== "builtin") return false;
+      if (fSrc === "learned" && item.source !== "learned") return false;
+      if (fSrc === "blocked" && !item.blocked) return false;
+      if (fGrade !== "all" && !String(item.grade).includes(fGrade)) return false;
+      if (fKw && !`${item.title} ${item.prompt} ${item.visType}`.toLowerCase().includes(fKw)) return false;
+      return true;
+    });
+
+    const validUids = new Set(unified.map((x) => x.uid));
+    for (const u of [...selectedKeys]) {
+      if (!validUids.has(u)) selectedKeys.delete(u);
+    }
+
+    const bulkBar = document.getElementById("vigBulkBar");
+    const bulkCnt = document.getElementById("vigSelectedCount");
+    if (bulkBar && bulkCnt) {
+      bulkBar.hidden = selectedKeys.size === 0;
+      bulkCnt.textContent = String(selectedKeys.size);
+    }
+
+    const summaryEl = document.getElementById("vigSummaryText");
+    if (summaryEl) summaryEl.innerHTML = `Hiển thị <b>${filtered.length}</b> / <b>${unified.length}</b> hình`;
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:28px 12px;color:#64748b;font-size:13px">Không có hình ảnh nào khớp bộ lọc hiện tại.</div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map((item) => {
+      const isBuiltin = item.source === "builtin";
+      const isChecked = selectedKeys.has(item.uid);
+
+      return `
+        <div class="vig-card ${isChecked ? "is-selected" : ""} ${item.blocked ? "is-blocked" : ""}" data-vig-uid="${esc(item.uid)}">
+          <div class="vig-card-top">
+            <label class="vig-chk-lbl" title="${esc(item.title)}">
+              <input type="checkbox" data-vig-chk="${esc(item.uid)}" ${isChecked ? "checked" : ""}>
+              <span>${esc(item.title)}</span>
+            </label>
+            <span class="vig-pill">Lớp ${esc(item.grade || "1–5")}</span>
+          </div>
+
+          <div class="vig-stage" data-vigact="zoom" data-uid="${esc(item.uid)}" title="Bấm để phóng to kiểm tra chi tiết">
+            ${item.html}
+          </div>
+
+          <div class="vig-meta">
+            <div class="vig-pills">
+              <span class="vig-pill ${isBuiltin ? "is-builtin" : "is-learned"}">${isBuiltin ? "📦 Hình có sẵn" : "🧠 Tự học từ đề"}</span>
+              <span class="vig-pill">${esc(VIS_TYPE_LABELS[item.visType] || item.visType)}</span>
+              ${item.blocked ? `<span class="vig-pill is-bad">🚫 Đang ẩn khỏi đề</span>` : ""}
+              ${item.warn ? `<span class="vig-pill is-warn">⚠️ Lỗi hiển thị</span>` : ""}
+            </div>
+            <div class="vig-prompt" title="${esc(item.prompt)}">${esc(item.prompt)}</div>
+          </div>
+
+          <div class="vig-actions">
+            ${isBuiltin
+              ? (item.blocked
+                  ? `<button type="button" class="vig-btn vig-btn-teal" data-vigact="restore" data-uid="${esc(item.uid)}">✅ Khôi phục dùng lại</button>`
+                  : `<button type="button" class="vig-btn vig-btn-red" data-vigact="block" data-uid="${esc(item.uid)}" title="Ẩn hình này khỏi các đề mới sinh (đồng bộ Firebase)">🚫 Ẩn khỏi đề</button>`)
+              : `<button type="button" class="vig-btn vig-btn-soft" data-vigact="reroll" data-uid="${esc(item.uid)}">🎲 Đổi số</button>
+                 <button type="button" class="vig-btn vig-btn-amber" data-vigact="strip" data-uid="${esc(item.uid)}">🖼️ Xóa hình</button>
+                 <button type="button" class="vig-btn vig-btn-red" data-vigact="delete" data-uid="${esc(item.uid)}">❌ Xóa cả câu</button>`}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function mountAdminVisualTab() {
+    const tabBar = document.getElementById("adminSubtabs");
+    const adminPage = document.getElementById("page-admin");
+    if (!tabBar || !adminPage || document.getElementById("atab-visuals")) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "subtab";
+    btn.dataset.atab = "visuals";
+    btn.innerHTML = `🖼️ Kho hình ảnh đề <span class="subtab-count" id="admVisualCount">...</span>`;
+    tabBar.appendChild(btn);
+
+    const pane = document.createElement("div");
+    pane.className = "subpane";
+    pane.id = "atab-visuals";
+    pane.innerHTML = `
+      <div class="vig-wrap">
+        <div class="vig-head">
+          <div>
+            <h3>🖼️ Kho kiểm duyệt toàn bộ hình ảnh dùng trong đề</h3>
+            <p class="vig-sub">Gồm cả <b>📦 Hình có sẵn trên web</b> (có thể <b>🚫 Ẩn khỏi đề</b> hoặc khôi phục) lẫn <b>🧠 Hình tự học từ đề mẫu</b> (có thể <b>🖼️ Xóa hình</b> hoặc <b>❌ Xóa cả câu</b>). Bấm vào hình để phóng to xem kỹ.</p>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button type="button" class="vig-btn vig-btn-soft" id="vigSelectAllBtn">☑️ Chọn tất cả đang lọc</button>
+            <button type="button" class="vig-btn vig-btn-blue" id="vigReloadBtn">🔄 Quét lại toàn bộ hình</button>
+          </div>
+        </div>
+
+        <div id="vigStats" class="vig-stats"></div>
+
+        <div class="vig-toolbar">
+          <select id="vigFilterSource">
+            <option value="all">Tất cả nguồn hình (Có sẵn + Tự học)</option>
+            <option value="builtin">📦 Chỉ hình có sẵn trên web</option>
+            <option value="learned">🧠 Chỉ hình tự học từ đề mẫu</option>
+            <option value="blocked">🚫 Hình đang bị ẩn / tắt</option>
+          </select>
+          <select id="vigFilterGrade">
+            <option value="all">Tất cả khối lớp</option>
+            <option value="1">Lớp 1</option>
+            <option value="2">Lớp 2</option>
+            <option value="3">Lớp 3</option>
+            <option value="4">Lớp 4</option>
+            <option value="5">Lớp 5</option>
+          </select>
+          <input type="text" id="vigFilterSearch" placeholder="🔎 Tìm tên hình, đồ vật, loại bài..." style="flex:1;min-width:180px">
+          <span id="vigSummaryText" style="font-size:12px;color:#475569"></span>
+        </div>
+
+        <div id="vigBulkBar" class="vig-bulk-bar" hidden>
+          <span>Đã chọn <b id="vigSelectedCount">0</b> hình ảnh</span>
+          <div style="display:flex;gap:7px;flex-wrap:wrap">
+            <button type="button" class="vig-btn vig-btn-red" id="vigBulkRemoveBtn">🚫 Ẩn / Xóa các hình đã chọn</button>
+            <button type="button" class="vig-btn vig-btn-teal" id="vigBulkRestoreBtn">✅ Khôi phục hình có sẵn đã chọn</button>
+            <button type="button" class="vig-btn vig-btn-soft" id="vigClearSelBtn">Bỏ chọn</button>
+          </div>
+        </div>
+
+        <div id="vigStatus" class="vig-status"></div>
+        <div id="vigGrid" class="vig-grid"></div>
+      </div>
+    `;
+    adminPage.appendChild(pane);
+
+    async function refreshEverything(rescanBuiltin) {
+      await Promise.all([loadDisabledFromCloud(), loadLearnedTemplates(true)]);
+      scanAllBuiltinVisuals(rescanBuiltin);
+      updateGalleryUI();
+    }
+
+    tabBar.addEventListener("click", (e) => {
+      const clicked = e.target.closest(".subtab[data-atab]");
+      if (!clicked) return;
+      if (clicked.dataset.atab === "visuals") {
+        tabBar.querySelectorAll(".subtab").forEach((b) => b.classList.toggle("active", b === clicked));
+        adminPage.querySelectorAll(".subpane").forEach((p) => p.classList.toggle("active", p.id === "atab-visuals"));
+        refreshEverything(false);
+      } else {
+        btn.classList.remove("active");
+        pane.classList.remove("active");
+      }
+    });
+
+    pane.querySelector("#vigFilterSource").addEventListener("change", updateGalleryUI);
+    pane.querySelector("#vigFilterGrade").addEventListener("change", updateGalleryUI);
+    pane.querySelector("#vigFilterSearch").addEventListener("input", updateGalleryUI);
+    pane.querySelector("#vigReloadBtn").addEventListener("click", () => refreshEverything(true));
+
+    pane.querySelector("#vigSelectAllBtn").addEventListener("click", () => {
+      pane.querySelectorAll("[data-vig-chk]").forEach((c) => selectedKeys.add(c.dataset.vigChk));
+      updateGalleryUI();
+    });
+    pane.querySelector("#vigClearSelBtn").addEventListener("click", () => {
+      selectedKeys.clear();
+      updateGalleryUI();
+    });
+
+    pane.querySelector("#vigBulkRemoveBtn").addEventListener("click", async () => {
+      const uids = [...selectedKeys];
+      if (!uids.length) return;
+      if (!confirm(`Ẩn khỏi đề (với hình có sẵn) và xóa hình (với mẫu tự học) cho ${uids.length} mục đã chọn?`)) return;
+      const b = pane.querySelector("#vigBulkRemoveBtn");
+      b.disabled = true;
+      try {
+        const unified = buildUnifiedGalleryItems();
+        let learnedChanged = false;
+        for (const uid of uids) {
+          const it = unified.find((x) => x.uid === uid);
+          if (!it) continue;
+          if (it.source === "builtin") {
+            await setBuiltinDisabled(it.builtinObj, true);
+          } else {
+            await stripLearnedVisualOnly(it.id);
+            learnedChanged = true;
+          }
+          selectedKeys.delete(uid);
+        }
+        if (learnedChanged) notifyLearnerReload();
+        updateGalleryUI();
+        setVigStatus(`✅ Đã xử lý xong ${uids.length} hình ảnh và đồng bộ lên Firebase!`, "ok");
+      } catch (err) {
+        setVigStatus(`❌ Lỗi cập nhật Firebase (${esc(err.message || err)}).`, "err");
+      } finally {
+        b.disabled = false;
+      }
+    });
+
+    pane.querySelector("#vigBulkRestoreBtn").addEventListener("click", async () => {
+      const uids = [...selectedKeys].filter((u) => u.startsWith("builtin:"));
+      if (!uids.length) {
+        setVigStatus("ℹ️ Hãy chọn các hình có sẵn đang bị ẩn để khôi phục.", "ok");
+        return;
+      }
+      const b = pane.querySelector("#vigBulkRestoreBtn");
+      b.disabled = true;
+      try {
+        const unified = buildUnifiedGalleryItems();
+        for (const uid of uids) {
+          const it = unified.find((x) => x.uid === uid);
+          if (it?.builtinObj) await setBuiltinDisabled(it.builtinObj, false);
+          selectedKeys.delete(uid);
+        }
+        updateGalleryUI();
+        setVigStatus(`✅ Đã khôi phục ${uids.length} hình có sẵn!`, "ok");
+      } catch (err) {
+        setVigStatus(`❌ Lỗi Firebase (${esc(err.message || err)}).`, "err");
+      } finally {
+        b.disabled = false;
+      }
+    });
+
+    pane.addEventListener("change", (e) => {
+      const chk = e.target.closest("[data-vig-chk]");
+      if (!chk) return;
+      if (chk.checked) selectedKeys.add(chk.dataset.vigChk);
+      else selectedKeys.delete(chk.dataset.vigChk);
+      updateGalleryUI();
+    });
+
+    pane.addEventListener("click", async (e) => {
+      const actEl = e.target.closest("[data-vigact]");
+      if (!actEl) return;
+      const act = actEl.dataset.vigact;
+      const uid = actEl.dataset.uid;
+      const item = buildUnifiedGalleryItems().find((x) => x.uid === uid);
+      if (!item) return;
+
+      if (act === "zoom") {
+        openZoomModal(item);
+      } else if (act === "block" && item.source === "builtin") {
+        try {
+          await setBuiltinDisabled(item.builtinObj, true);
+          updateGalleryUI();
+          setVigStatus(`✅ Đã ẩn hình có sẵn "${esc(item.title)}" khỏi đề thi & bài tập!`, "ok");
+        } catch (err) { setVigStatus(`❌ Lỗi Firebase (${esc(err.message || err)}).`, "err"); }
+      } else if (act === "restore" && item.source === "builtin") {
+        try {
+          await setBuiltinDisabled(item.builtinObj, false);
+          updateGalleryUI();
+          setVigStatus(`✅ Đã khôi phục hình "${esc(item.title)}"!`, "ok");
+        } catch (err) { setVigStatus(`❌ Lỗi Firebase (${esc(err.message || err)}).`, "err"); }
+      } else if (act === "reroll" && item.source === "learned") {
+        const card = actEl.closest(".vig-card");
+        const next = renderLearnedPreview(item.tpl);
+        const st = card?.querySelector(".vig-stage");
+        const pr = card?.querySelector(".vig-prompt");
+        if (st) st.innerHTML = next.html;
+        if (pr && next.prompt) pr.textContent = next.prompt;
+      } else if (act === "strip" && item.source === "learned") {
+        if (!confirm(`Xóa riêng hình minh họa khỏi "${item.title}" (giữ lại câu chữ)?`)) return;
+        try {
+          await stripLearnedVisualOnly(item.id);
+          notifyLearnerReload();
+          updateGalleryUI();
+          setVigStatus(`✅ Đã xóa riêng hình khỏi "${esc(item.title)}"!`, "ok");
+        } catch (err) { setVigStatus(`❌ Lỗi Firebase (${esc(err.message || err)}).`, "err"); }
+      } else if (act === "delete" && item.source === "learned") {
+        if (!confirm(`Xóa hoàn toàn khuôn mẫu "${item.title}" khỏi kho đề?`)) return;
+        try {
+          await deleteLearnedTemplate(item.id);
+          notifyLearnerReload();
+          updateGalleryUI();
+          setVigStatus(`✅ Đã xóa hoàn toàn khuôn mẫu "${esc(item.title)}"!`, "ok");
+        } catch (err) { setVigStatus(`❌ Lỗi Firebase (${esc(err.message || err)}).`, "err"); }
+      }
+    });
+  }
+
+  function boot() {
+    enableStickyTopBar();
+    installVisualBlockHooks();
+    loadDisabledFromCloud();
+    mountAdminVisualTab();
+
+    let tries = 0;
+    const retryTimer = setInterval(() => {
+      tries++;
+      if (!stickyTargetEl) enableStickyTopBar();
+      installVisualBlockHooks();
+      mountAdminVisualTab();
+      if (tries >= 12) clearInterval(retryTimer);
+    }, 600);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT MODULE CỐ ĐỊNH THANH MENU & KHO KIỂM DUYỆT TOÀN BỘ HÌNH ẢNH ĐỀ ==================== -->
 </body>
 </html>
