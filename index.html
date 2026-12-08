@@ -26433,41 +26433,56 @@ ${JSON.stringify(safeTpl)}`;
 })();
 </script>
 <!-- ==================== HẾT MODULE THÔNG BÁO HẾT HẠN DÙNG THỬ ==================== -->
-<!-- ==================== PHÓNG TO Ô VUÔNG ĐIỀN DẤU / ĐIỀN SỐ (CAO x2, RỘNG x2) ==================== -->
-<style>
+
+<!-- ==================== PHÓNG TO Ô VUÔNG ĐIỀN DẤU / ĐIỀN SỐ (CAO x2, RỘNG x2 - V2 CHUẨN IN A4) ==================== -->
+<style id="mathBlankBoxStyle">
   :root {
-    --math-blank-size: 1.65em; /* Cao gấp 2, rộng gấp 2 so với ký tự □ mặc định */
+    --math-blank-size: 1.75em; /* Cao gấp 2, rộng gấp 2 so với ký tự □ mặc định */
   }
   .math-blank-box {
-    position: relative;
-    display: inline-block;
-    width: var(--math-blank-size);
-    height: var(--math-blank-size);
-    border: 1.8px solid #0f172a;
-    border-radius: 4px;
-    background: #ffffff;
-    vertical-align: middle;
-    margin: 0.08em 0.28em;
-    box-sizing: border-box;
-    line-height: 1;
+    position: relative !important;
+    display: inline-block !important;
+    width: var(--math-blank-size, 1.75em) !important;
+    height: var(--math-blank-size, 1.75em) !important;
+    min-width: var(--math-blank-size, 1.75em) !important;
+    min-height: var(--math-blank-size, 1.75em) !important;
+    border: 1.8px solid #0f172a !important;
+    border-radius: 4px !important;
+    background: #ffffff !important;
+    vertical-align: middle !important;
+    margin: 0.08em 0.3em !important;
+    box-sizing: border-box !important;
+    line-height: 1 !important;
   }
   .math-blank-sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
   }
   @media print {
     .math-blank-box {
-      border-color: #000000 !important;
+      display: inline-block !important;
+      width: 1.75em !important;
+      height: 1.75em !important;
+      min-width: 1.75em !important;
+      min-height: 1.75em !important;
+      border: 1.8px solid #000000 !important;
+      border-radius: 4px !important;
       background: #ffffff !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
+      vertical-align: middle !important;
+      margin: 0.08em 0.3em !important;
+      box-sizing: border-box !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .math-blank-sr {
+      display: none !important;
     }
   }
 </style>
@@ -26476,24 +26491,39 @@ ${JSON.stringify(safeTpl)}`;
 (function () {
   "use strict";
 
-  const HAS_BOX_RE = /[□◻⬜]/;
-  const SPLIT_BOX_RE = /([□◻⬜])/g;
-  const REPLACE_BOX_RE = /[□◻⬜]/g;
+  const TEXT_BOX_RE = /[□◻⬜☐▢▭▯]/;
+  const SPLIT_TEXT_BOX_RE = /([□◻⬜☐▢▭▯])/g;
+  const HTML_BOX_RE = /[□◻⬜☐▢▭▯]|&#(?:9633|9744|9723|11036);|&#x(?:25a1|2610|25fb|2b1c);|&(?:squ|square|Square);/i;
+  const HTML_BOX_REPLACE_RE = /[□◻⬜☐▢▭▯]|&#(?:9633|9744|9723|11036);|&#x(?:25a1|2610|25fb|2b1c);|&(?:squ|square|Square);/gi;
   const SKIP_TAGS = new Set([
     "SCRIPT", "STYLE", "TEXTAREA", "INPUT", "SELECT",
     "OPTION", "CODE", "PRE", "SVG", "TITLE", "NOSCRIPT"
   ]);
 
+  const PRINT_BOX_STYLE_TAG = `<style id="mathBlankBoxPrintStyle">.math-blank-box{display:inline-block!important;width:1.75em!important;height:1.75em!important;min-width:1.75em!important;min-height:1.75em!important;border:1.8px solid #000!important;border-radius:4px!important;background:#fff!important;vertical-align:middle!important;margin:0.08em 0.3em!important;box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.math-blank-sr{display:none!important}</style>`;
+  const PRINT_BOX_SPAN = `<span class="math-blank-box" style="display:inline-block!important;width:1.75em!important;height:1.75em!important;min-width:1.75em!important;min-height:1.75em!important;border:1.8px solid #000000!important;border-radius:4px!important;background:#ffffff!important;vertical-align:middle!important;margin:0.08em 0.3em!important;box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;"></span>`;
+
   let pendingFrame = false;
 
-  function upgradeBoxesInNode(root) {
+  function ensurePrintCssInDoc(doc) {
+    if (!doc || !doc.head || doc.getElementById("mathBlankBoxPrintStyle")) return;
+    try {
+      const st = doc.createElement("style");
+      st.id = "mathBlankBoxPrintStyle";
+      st.textContent = `.math-blank-box{display:inline-block!important;width:1.75em!important;height:1.75em!important;min-width:1.75em!important;min-height:1.75em!important;border:1.8px solid #000!important;border-radius:4px!important;background:#fff!important;vertical-align:middle!important;margin:0.08em 0.3em!important;box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.math-blank-sr{display:none!important}`;
+      doc.head.appendChild(st);
+    } catch (_) {}
+  }
+
+  function upgradeBoxesInNode(root, forPrintDoc = false) {
     if (!root || (root.nodeType !== 1 && root.nodeType !== 9)) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    const doc = root.nodeType === 9 ? root : (root.ownerDocument || document);
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     const targets = [];
     let n;
 
     while ((n = walker.nextNode())) {
-      if (!n.nodeValue || !HAS_BOX_RE.test(n.nodeValue)) continue;
+      if (!n.nodeValue || !TEXT_BOX_RE.test(n.nodeValue)) continue;
       const p = n.parentElement;
       if (!p || SKIP_TAGS.has(p.tagName)) continue;
       if (p.closest(".math-blank-box, [contenteditable='true']")) continue;
@@ -26503,21 +26533,25 @@ ${JSON.stringify(safeTpl)}`;
     for (const textNode of targets) {
       const parent = textNode.parentNode;
       if (!parent) continue;
-      const parts = textNode.nodeValue.split(SPLIT_BOX_RE);
-      const frag = document.createDocumentFragment();
+      const parts = textNode.nodeValue.split(SPLIT_TEXT_BOX_RE);
+      const frag = doc.createDocumentFragment();
       for (const part of parts) {
         if (!part) continue;
-        if (HAS_BOX_RE.test(part) && part.length === 1) {
-          const box = document.createElement("span");
+        if (part.length === 1 && TEXT_BOX_RE.test(part)) {
+          const box = doc.createElement("span");
           box.className = "math-blank-box";
           box.setAttribute("aria-label", "ô trống");
-          const sr = document.createElement("span");
-          sr.className = "math-blank-sr";
-          sr.textContent = part;
-          box.appendChild(sr);
+          if (forPrintDoc) {
+            box.style.cssText = "display:inline-block!important;width:1.75em!important;height:1.75em!important;min-width:1.75em!important;min-height:1.75em!important;border:1.8px solid #000000!important;border-radius:4px!important;background:#ffffff!important;vertical-align:middle!important;margin:0.08em 0.3em!important;box-sizing:border-box!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;";
+          } else {
+            const sr = doc.createElement("span");
+            sr.className = "math-blank-sr";
+            sr.textContent = part;
+            box.appendChild(sr);
+          }
           frag.appendChild(box);
         } else {
-          frag.appendChild(document.createTextNode(part));
+          frag.appendChild(doc.createTextNode(part));
         }
       }
       parent.replaceChild(frag, textNode);
@@ -26529,65 +26563,198 @@ ${JSON.stringify(safeTpl)}`;
     pendingFrame = true;
     requestAnimationFrame(() => {
       pendingFrame = false;
-      upgradeBoxesInNode(document.body);
+      upgradeBoxesInNode(document.body, false);
     });
   }
 
-  // Phóng to ô vuông an toàn trong HTML của cửa sổ In A4 và file Word (.doc)
   function enlargeSquaresInHtml(html, forWord) {
-    const replacement = forWord
-      ? '<span style="font-size:200%;line-height:1;vertical-align:-2pt;">&nbsp;&#9633;&nbsp;</span>'
-      : '<span class="math-blank-box" style="display:inline-block;width:1.65em;height:1.65em;border:1.8px solid #000000;border-radius:4px;background:#ffffff;vertical-align:middle;margin:0.08em 0.28em;box-sizing:border-box;"></span>';
+    // Dọn ký tự ẩn của bản màn hình để tránh lặp đôi ô vuông khi truyền HTML sang cửa sổ in
+    let clean = String(html).replace(/<span[^>]*class=["'][^"']*math-blank-sr[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, "");
 
-    const chunks = String(html).split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)/gi);
+    const replacement = forWord
+      ? '<span style="font-size:210%;line-height:1;vertical-align:-3pt;">&nbsp;&#9633;&nbsp;</span>'
+      : PRINT_BOX_SPAN;
+
+    const chunks = clean.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)/gi);
+    let changed = false;
     for (let i = 0; i < chunks.length; i += 2) {
-      if (chunks[i] && HAS_BOX_RE.test(chunks[i])) {
-        chunks[i] = chunks[i].replace(REPLACE_BOX_RE, replacement);
+      if (chunks[i] && HTML_BOX_RE.test(chunks[i])) {
+        chunks[i] = chunks[i].replace(HTML_BOX_REPLACE_RE, replacement);
+        changed = true;
       }
     }
-    return chunks.join("");
+    let out = chunks.join("");
+
+    if (!forWord && (changed || /math-blank-box/i.test(out)) && !/mathBlankBoxPrintStyle/i.test(out)) {
+      if (/<\/head>/i.test(out)) {
+        out = out.replace(/<\/head>/i, `${PRINT_BOX_STYLE_TAG}</head>`);
+      } else {
+        out = PRINT_BOX_STYLE_TAG + out;
+      }
+    }
+    return out;
   }
 
-  // Tự động áp dụng cho cửa sổ in A4 mở bằng window.open()
-  const origOpen = window.open;
-  if (typeof origOpen === "function") {
-    window.open = function () {
-      const win = origOpen.apply(this, arguments);
-      try {
-        if (win && win.document && typeof win.document.write === "function") {
-          const origWrite = win.document.write.bind(win.document);
-          win.document.write = function (markup) {
-            if (typeof markup === "string" && HAS_BOX_RE.test(markup)) {
-              return origWrite(enlargeSquaresInHtml(markup, false));
+  // Bọc đồng bộ mọi cửa sổ / iframe in (cả write, writeln, open và print)
+  function wrapChildDocument(doc) {
+    if (!doc) return;
+    try {
+      if (typeof doc.write === "function" && !doc.write.__mathBoxWrapped) {
+        const origWrite = doc.write.bind(doc);
+        const wFn = function () {
+          const args = Array.from(arguments).map((a) =>
+            typeof a === "string" && (HTML_BOX_RE.test(a) || /math-blank-box/i.test(a))
+              ? enlargeSquaresInHtml(a, false)
+              : a
+          );
+          return origWrite.apply(doc, args);
+        };
+        wFn.__mathBoxWrapped = true;
+        doc.write = wFn;
+      }
+      if (typeof doc.writeln === "function" && !doc.writeln.__mathBoxWrapped) {
+        const origWriteln = doc.writeln.bind(doc);
+        const wlFn = function () {
+          const args = Array.from(arguments).map((a) =>
+            typeof a === "string" && (HTML_BOX_RE.test(a) || /math-blank-box/i.test(a))
+              ? enlargeSquaresInHtml(a, false)
+              : a
+          );
+          return origWriteln.apply(doc, args);
+        };
+        wlFn.__mathBoxWrapped = true;
+        doc.writeln = wlFn;
+      }
+      if (typeof doc.open === "function" && !doc.open.__mathBoxWrapped) {
+        const origOpen = doc.open.bind(doc);
+        const oFn = function () {
+          const res = origOpen.apply(doc, arguments);
+          wrapChildDocument(doc);
+          return res;
+        };
+        oFn.__mathBoxWrapped = true;
+        doc.open = oFn;
+      }
+    } catch (_) {}
+  }
+
+  function patchPrintWindow(win) {
+    if (!win) return;
+    try {
+      if (win.document) wrapChildDocument(win.document);
+      if (typeof win.print === "function" && !win.print.__mathBoxWrapped) {
+        const origWinPrint = win.print.bind(win);
+        const pFn = function () {
+          try {
+            if (win.document && win.document.body) {
+              ensurePrintCssInDoc(win.document);
+              upgradeBoxesInNode(win.document.body, true);
             }
-            return origWrite.apply(win.document, arguments);
-          };
-        }
-      } catch (_) {}
+          } catch (_) {}
+          return origWinPrint();
+        };
+        pFn.__mathBoxWrapped = true;
+        win.print = pFn;
+      }
+    } catch (_) {}
+  }
+
+  // 1. Bắt in trực tiếp trên trang hiện tại (window.print & Ctrl + P)
+  if (typeof window.print === "function" && !window.print.__mathBoxMainWrapped) {
+    const origMainPrint = window.print.bind(window);
+    const mpFn = function () {
+      try { upgradeBoxesInNode(document.body, false); } catch (_) {}
+      return origMainPrint();
+    };
+    mpFn.__mathBoxMainWrapped = true;
+    window.print = mpFn;
+  }
+  window.addEventListener("beforeprint", () => {
+    try { upgradeBoxesInNode(document.body, false); } catch (_) {}
+  });
+
+  // 2. Bắt in qua cửa sổ mới (window.open)
+  const origOpen = window.open;
+  if (typeof origOpen === "function" && !origOpen.__mathBoxV2Wrapped) {
+    const openFn = function () {
+      const win = origOpen.apply(this, arguments);
+      patchPrintWindow(win);
       return win;
     };
+    openFn.__mathBoxV2Wrapped = true;
+    window.open = openFn;
   }
 
-  // Tự động áp dụng cho file Word (.doc) xuất ra từ web
-  if (typeof window.Blob === "function") {
+  // 3. Bắt in qua iframe ẩn (srcdoc và contentDocument.write / contentWindow.print)
+  try {
+    const srcdocDesc = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, "srcdoc");
+    if (srcdocDesc && typeof srcdocDesc.set === "function" && !srcdocDesc.set.__mathBoxWrapped) {
+      const origSet = srcdocDesc.set;
+      const newSet = function (val) {
+        const nextVal = typeof val === "string" && (HTML_BOX_RE.test(val) || /math-blank-box/i.test(val))
+          ? enlargeSquaresInHtml(val, false)
+          : val;
+        return origSet.call(this, nextVal);
+      };
+      newSet.__mathBoxWrapped = true;
+      Object.defineProperty(HTMLIFrameElement.prototype, "srcdoc", {
+        configurable: true,
+        enumerable: srcdocDesc.enumerable,
+        get: srcdocDesc.get,
+        set: newSet
+      });
+    }
+  } catch (_) {}
+
+  const origAppend = Node.prototype.appendChild;
+  if (typeof origAppend === "function" && !origAppend.__mathBoxWrapped) {
+    const appFn = function (child) {
+      const res = origAppend.call(this, child);
+      try {
+        if (child && child.nodeType === 1 && child.tagName === "IFRAME") {
+          patchPrintWindow(child.contentWindow);
+          child.addEventListener("load", () => {
+            try {
+              if (child.contentDocument && child.contentDocument.body) {
+                ensurePrintCssInDoc(child.contentDocument);
+                upgradeBoxesInNode(child.contentDocument.body, true);
+              }
+            } catch (_) {}
+          });
+        }
+      } catch (_) {}
+      return res;
+    };
+    appFn.__mathBoxWrapped = true;
+    Node.prototype.appendChild = appFn;
+  }
+
+  // 4. Bắt xuất file Word (.doc) và in qua Blob HTML
+  if (typeof window.Blob === "function" && !window.Blob.__mathBoxV2Wrapped) {
     const OrigBlob = window.Blob;
-    window.Blob = class extends OrigBlob {
+    class MathBoxBlob extends OrigBlob {
       constructor(parts, options) {
         try {
           const mime = String(options?.type || "").toLowerCase();
-          if (Array.isArray(parts) && mime.includes("msword")) {
+          const isWord = mime.includes("msword");
+          const isHtml = mime.includes("text/html");
+          if (Array.isArray(parts) && (isWord || isHtml)) {
             parts = parts.map((p) =>
-              typeof p === "string" && HAS_BOX_RE.test(p) ? enlargeSquaresInHtml(p, true) : p
+              typeof p === "string" && (HTML_BOX_RE.test(p) || /math-blank-box/i.test(p))
+                ? enlargeSquaresInHtml(p, isWord)
+                : p
             );
           }
         } catch (_) {}
         super(parts, options);
       }
-    };
+    }
+    MathBoxBlob.__mathBoxV2Wrapped = true;
+    window.Blob = MathBoxBlob;
   }
 
   function boot() {
-    upgradeBoxesInNode(document.body);
+    upgradeBoxesInNode(document.body, false);
     const obs = new MutationObserver(() => scheduleScan());
     obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
@@ -27416,5 +27583,2152 @@ ${JSON.stringify(safeTpl)}`;
 })();
 </script>
 <!-- ==================== HẾT MODULE THÔNG BÁO KHI ĐĂNG NHẬP ==================== -->
+<!-- ==================== MODULE CHỌN SỐ LƯỢNG CÂU HỎI TOÁN IQ & XEN KẼ CHỦ ĐỀ (V2.0) ==================== -->
+<style>
+  .iq-picker-box {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin: 10px 0; padding: 10px 14px; border-radius: 14px;
+    background: linear-gradient(95deg, #f5f3ff, #eff6ff);
+    border: 1.5px solid #c4b5fd; font-size: 13px; color: #1e1b4b;
+  }
+  .iq-picker-title {
+    display: flex; align-items: center; gap: 7px; font-weight: 800; color: #5b21b6;
+  }
+  .iq-picker-controls {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .iq-picker-controls label {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 700; color: #334155; cursor: pointer;
+  }
+  .iq-picker-controls select {
+    min-height: 34px; padding: 4px 8px; border: 1.5px solid #a78bfa; border-radius: 9px;
+    background: #ffffff; color: #1e293b; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .iq-picker-badge {
+    padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    background: #ede9fe; color: #6d28d9;
+  }
+  .iq-picker-badge.is-off { background: #e2e8f0; color: #475569; }
+
+  /* Thẻ câu IQ đồng bộ giao diện liền mạch với câu bài tập gốc */
+  .iq-q-card {
+    margin: 0 0 12px; padding: 13px 16px; border-radius: 14px;
+    background: #ffffff; border: 1.5px solid #dbe7ff;
+    page-break-inside: avoid; break-inside: avoid;
+  }
+  .iq-q-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 7px; flex-wrap: wrap;
+  }
+  .iq-q-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 999px;
+    background: #eef4ff; color: #1d4ed8; font-size: 12px; font-weight: 800;
+  }
+  .iq-q-prompt { font-size: 15px; line-height: 1.55; color: #0f172a; margin-bottom: 6px; }
+  .iq-q-vis {
+    text-align: center; margin: 8px 0; padding: 8px;
+    border-radius: 12px; background: #ffffff; border: 1px solid #e2e8f0;
+  }
+  .iq-q-vis svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+  .iq-q-opts {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 8px;
+  }
+  @media (max-width: 640px) { .iq-q-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .iq-q-opt {
+    padding: 6px 10px; border-radius: 9px; border: 1px solid #cbd5e1; background: #f8fafc;
+    font-size: 13.5px; color: #0f172a;
+  }
+  .iq-q-workline {
+    margin-top: 8px; color: #64748b; font-size: 13px; line-height: 1.85;
+  }
+  .iq-ans-row {
+    font-size: 13px; line-height: 1.55; color: #1e293b; margin: 4px 0;
+  }
+  .iq-ans-fallback {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: #f8fafc; border: 1px dashed #cbd5e1; page-break-inside: avoid; break-inside: avoid;
+  }
+
+  @media print {
+    .iq-picker-box { display: none !important; }
+    .iq-q-card { border-color: #cbd5e1 !important; box-shadow: none !important; }
+    .iq-q-pill { background: #f1f5f9 !important; color: #0f172a !important; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const LS_CFG_KEY = "toanoi_iq_picker_cfg_v2";
+  const DEFAULT_CFG = {
+    examCount: 0,
+    worksheetCount: 0,
+    format: "auto",        // "auto" | "mcq" | "fill"
+    scoring: "auto",       // "auto" | "0.5" | "1" | "none"
+    interleaveTopics: true // Xen kẽ các câu bài tập để không liền kề cùng chủ đề
+  };
+
+  let cfg = loadCfg();
+  let isMutating = false;
+  let mountTimer = null;
+  let processTimer = null;
+  let lastExportSnapshot = null; // Lưu bộ IQ vừa chèn gần nhất để đồng bộ In A4 / Word
+
+  function loadCfg() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_CFG_KEY) || "null");
+      if (saved && typeof saved === "object") return { ...DEFAULT_CFG, ...saved };
+    } catch (_) {}
+    return { ...DEFAULT_CFG };
+  }
+
+  function saveCfg() {
+    try { localStorage.setItem(LS_CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function rand(a, b) {
+    const mn = Math.ceil(a), mx = Math.floor(b);
+    return Math.floor(Math.random() * (Math.max(mn, mx) - mn + 1)) + mn;
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildNumericOptions(correctNum, unit = "") {
+    const n = Number(correctNum);
+    const set = new Set([n]);
+    const deltas = n <= 12 ? [-3, -2, -1, 1, 2, 3, 4] : [-10, -5, -3, -2, -1, 1, 2, 3, 5, 10];
+    let guard = 0;
+    while (set.size < 4 && guard < 60) {
+      guard++;
+      const cand = n + pick(deltas);
+      if (cand > 0 && cand !== n) set.add(cand);
+    }
+    let fallback = n + 1;
+    while (set.size < 4) set.add(fallback++);
+    return shuffle([...set]).map((v) => (unit ? `${v} ${unit}` : String(v)));
+  }
+
+  /* ==================== 1. BỘ SINH CÂU HỎI TOÁN IQ ĐỘNG (LỚP 1–5) ==================== */
+  function genIqSequence(grade) {
+    if (grade === 1) {
+      const step = pick([2, 3, 5]);
+      const start = rand(1, 9);
+      const seq = [0, 1, 2, 3, 4].map((i) => start + i * step);
+      const ans = start + 5 * step;
+      return {
+        iqType: "iq_seq",
+        pill: "Tư duy quy luật",
+        prompt: `Tìm số thích hợp điền vào dấu ? trong dãy số sau: ${seq.join(", ")}, ?`,
+        answer: String(ans),
+        options: buildNumericOptions(ans),
+        explanation: `Mỗi số đứng sau hơn số đứng trước ${step} đơn vị. Số cần tìm là: ${seq[4]} + ${step} = ${ans}.`,
+        svg: ""
+      };
+    }
+    if (grade === 2) {
+      if (Math.random() < 0.5) {
+        const step = pick([4, 6, 7, 8, 9]);
+        const start = rand(5, 25);
+        const seq = [0, 1, 2, 3, 4].map((i) => start + i * step);
+        const ans = start + 5 * step;
+        return {
+          iqType: "iq_seq",
+          pill: "Tư duy quy luật",
+          prompt: `Quan sát quy luật và tìm số thích hợp thay cho dấu ?: ${seq.join(", ")}, ?`,
+          answer: String(ans),
+          options: buildNumericOptions(ans),
+          explanation: `Mỗi số liên tiếp tăng thêm ${step} đơn vị. Số cần tìm là: ${seq[4]} + ${step} = ${ans}.`,
+          svg: ""
+        };
+      }
+      const start = rand(2, 12);
+      const seq = [start];
+      for (let i = 1; i <= 5; i++) seq.push(seq[i - 1] + i);
+      const ans = seq.pop();
+      return {
+        iqType: "iq_seq",
+        pill: "Tư duy quy luật",
+        prompt: `Tìm số thích hợp điền vào dấu ? theo quy luật: ${seq.join(", ")}, ?`,
+        answer: String(ans),
+        options: buildNumericOptions(ans),
+        explanation: `Khoảng cách giữa các số tăng dần (+1, +2, +3, +4, +5). Số cần tìm là: ${seq[4]} + 5 = ${ans}.`,
+        svg: ""
+      };
+    }
+    const mode = pick(["inc2", "fibo", "mulAdd"]);
+    if (mode === "inc2") {
+      const start = rand(2, 15);
+      const d0 = pick([2, 3, 4]);
+      const seq = [start];
+      for (let i = 0; i < 5; i++) seq.push(seq[i] + d0 + i * 2);
+      const ans = seq.pop();
+      const lastJump = d0 + 8;
+      return {
+        iqType: "iq_seq",
+        pill: "Tư duy quy luật",
+        prompt: `Tìm số tiếp theo thay cho dấu ? trong dãy số: ${seq.join(", ")}, ?`,
+        answer: String(ans),
+        options: buildNumericOptions(ans),
+        explanation: `Hiệu hai số liên tiếp lần lượt là ${d0}, ${d0 + 2}, ${d0 + 4}, ${d0 + 6}, ${lastJump}. Số cần tìm là: ${seq[4]} + ${lastJump} = ${ans}.`,
+        svg: ""
+      };
+    }
+    if (mode === "fibo") {
+      const a = rand(1, 5), b = rand(2, 6);
+      const seq = [a, b];
+      for (let i = 2; i <= 5; i++) seq.push(seq[i - 1] + seq[i - 2]);
+      const ans = seq.pop();
+      return {
+        iqType: "iq_seq",
+        pill: "Tư duy quy luật",
+        prompt: `Tìm số thích hợp điền vào dấu ?: ${seq.join(", ")}, ?`,
+        answer: String(ans),
+        options: buildNumericOptions(ans),
+        explanation: `Từ số thứ 3, mỗi số bằng tổng hai số đứng ngay trước nó: ${seq[3]} + ${seq[4]} = ${ans}.`,
+        svg: ""
+      };
+    }
+    const start = rand(2, 4), add = rand(1, 3);
+    const seq = [start];
+    for (let i = 0; i < 4; i++) seq.push(seq[i] * 2 + add);
+    const ans = seq.pop();
+    return {
+      iqType: "iq_seq",
+      pill: "Tư duy quy luật",
+      prompt: `Tìm số thích hợp điền vào dấu ? theo quy luật: ${seq.join(", ")}, ?`,
+      answer: String(ans),
+      options: buildNumericOptions(ans),
+      explanation: `Mỗi số đứng sau bằng số đứng trước nhân 2 rồi cộng ${add}: ${seq[3]} × 2 + ${add} = ${ans}.`,
+      svg: ""
+    };
+  }
+
+  function genIqTrianglePuzzle(grade) {
+    const isMul = grade >= 3;
+    const bonusFixed = isMul && grade >= 4 ? rand(1, 5) : 0;
+    const tris = [0, 1, 2].map(() => {
+      if (!isMul) {
+        const l = rand(2, grade === 1 ? 8 : 22);
+        const r = rand(2, grade === 1 ? 8 : 22);
+        return { l, r, t: l + r };
+      }
+      const l = rand(2, grade === 3 ? 6 : 9);
+      const r = rand(2, grade === 3 ? 6 : 9);
+      return { l, r, t: l * r + bonusFixed };
+    });
+    const ans = tris[2].t;
+    const drawOne = (tr, cx, hideTop) => `
+      <polygon points="${cx},18 ${cx - 48},98 ${cx + 48},98" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.2" stroke-linejoin="round"/>
+      <circle cx="${cx}" cy="24" r="15" fill="${hideTop ? "#fef3c7" : "#dbeafe"}" stroke="${hideTop ? "#d97706" : "#1d4ed8"}" stroke-width="2"/>
+      <text x="${cx}" y="29" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="${hideTop ? "#b45309" : "#1e3a8a"}">${hideTop ? "?" : tr.t}</text>
+      <circle cx="${cx - 42}" cy="94" r="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="${cx - 42}" y="99" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">${tr.l}</text>
+      <circle cx="${cx + 42}" cy="94" r="14" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+      <text x="${cx + 42}" y="99" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13.5" font-weight="700" fill="#0f172a">${tr.r}</text>`;
+    const svg = `<svg viewBox="0 0 380 120" width="380" height="120" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="376" height="116" rx="12" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+      ${drawOne(tris[0], 68, false)}${drawOne(tris[1], 190, false)}${drawOne(tris[2], 312, true)}
+    </svg>`;
+    const explain = !isMul
+      ? `Số ở đỉnh bằng tổng hai số ở đáy. Vậy ? = ${tris[2].l} + ${tris[2].r} = ${ans}.`
+      : (bonusFixed
+        ? `Số ở đỉnh bằng tích hai số ở đáy cộng thêm ${bonusFixed}. Vậy ? = ${tris[2].l} × ${tris[2].r} + ${bonusFixed} = ${ans}.`
+        : `Số ở đỉnh bằng tích hai số ở đáy. Vậy ? = ${tris[2].l} × ${tris[2].r} = ${ans}.`);
+    return {
+      iqType: "iq_tri",
+      pill: "Tư duy hình số",
+      prompt: "Quan sát quy luật của 2 hình tam giác đầu tiên, tìm số thích hợp thay cho dấu ? ở hình thứ ba:",
+      answer: String(ans),
+      options: buildNumericOptions(ans),
+      explanation: explain,
+      svg
+    };
+  }
+
+  function genIqSymbolEq(grade) {
+    const a = rand(grade === 1 ? 2 : 4, grade === 1 ? 7 : (grade === 2 ? 15 : 25));
+    let b = rand(grade === 1 ? 1 : 3, grade === 1 ? 8 : (grade === 2 ? 16 : 28));
+    if (b === a) b += 2;
+    const askDouble = grade >= 2;
+    const ans = askDouble ? b * 2 : b;
+    const drawApple = (x, y) => `
+      <circle cx="${x}" cy="${y + 2}" r="10" fill="#ef4444" stroke="#991b1b" stroke-width="1.5"/>
+      <path d="M${x},${y - 8} Q${x + 2},${y - 13} ${x + 5},${y - 12}" fill="none" stroke="#78350f" stroke-width="1.8"/>
+      <ellipse cx="${x + 4}" cy="${y - 9}" rx="4" ry="2.2" fill="#4ade80"/>`;
+    const drawStar = (x, y) => {
+      const pts = [];
+      for (let i = 0; i < 10; i++) {
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = i % 2 === 0 ? 11 : 5;
+        pts.push(`${(x + r * Math.cos(ang)).toFixed(1)},${(y + r * Math.sin(ang)).toFixed(1)}`);
+      }
+      return `<polygon points="${pts.join(" ")}" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>`;
+    };
+    const svg = `<svg viewBox="0 0 360 116" width="360" height="116" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="356" height="112" rx="12" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+      ${drawApple(46, 26)}<text x="74" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#334155">+</text>
+      ${drawApple(104, 26)}<text x="134" y="32" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#1e3a8a">= ${2 * a}</text>
+      ${drawApple(46, 62)}<text x="74" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#334155">+</text>
+      ${drawStar(104, 62)}<text x="134" y="68" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#1e3a8a">= ${a + b}</text>
+      ${askDouble
+        ? `${drawStar(46, 95)}<text x="74" y="101" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="800" fill="#334155">+</text>${drawStar(104, 95)}<text x="134" y="101" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#b45309">= ?</text>`
+        : `${drawStar(46, 95)}<text x="76" y="101" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="#b45309">= ?</text>`}
+    </svg>`;
+    return {
+      iqType: "iq_sym",
+      pill: "Tư duy suy luận",
+      prompt: "Mỗi hình dưới đây đại diện cho một số. Hãy tìm số thích hợp thay cho dấu ?:",
+      answer: String(ans),
+      options: buildNumericOptions(ans),
+      explanation: `1 quả táo = ${2 * a} : 2 = ${a}. 1 ngôi sao = ${a + b} − ${a} = ${b}.${askDouble ? ` Vậy 2 ngôi sao = ${b} + ${b} = ${ans}.` : ""}`,
+      svg
+    };
+  }
+
+  function genIqBalance(grade) {
+    const a = rand(grade <= 2 ? 2 : 3, grade <= 2 ? 6 : 12);
+    const b = rand(a + 1, a + (grade <= 2 ? 6 : 14));
+    const ans = b;
+    const svg = `<svg viewBox="0 0 380 128" width="380" height="128" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="376" height="124" rx="12" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+      <line x1="34" y1="86" x2="156" y2="86" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="95,86 84,108 106,108" fill="#64748b"/>
+      <rect x="36" y="60" width="24" height="22" rx="5" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.6"/>
+      <rect x="64" y="60" width="24" height="22" rx="5" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.6"/>
+      <rect x="116" y="54" width="38" height="28" rx="6" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+      <text x="135" y="73" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#78350f">${2 * a}kg</text>
+      <text x="95" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">Cân 1 (thăng bằng)</text>
+      <line x1="216" y1="86" x2="346" y2="86" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+      <polygon points="281,86 270,108 292,108" fill="#64748b"/>
+      <rect x="218" y="60" width="24" height="22" rx="5" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.6"/>
+      <circle cx="262" cy="70" r="13" fill="#4ade80" stroke="#15803d" stroke-width="1.8"/>
+      <text x="262" y="74" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" fill="#064e3b">?</text>
+      <rect x="304" y="54" width="40" height="28" rx="6" fill="#fde68a" stroke="#b45309" stroke-width="1.8"/>
+      <text x="324" y="73" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12.5" font-weight="800" fill="#78350f">${a + b}kg</text>
+      <text x="281" y="24" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#475569">Cân 2 (thăng bằng)</text>
+    </svg>`;
+    return {
+      iqType: "iq_bal",
+      pill: "Tư duy cân thăng bằng",
+      prompt: "Quan sát hai chiếc cân đang ở trạng thái thăng bằng dưới đây. Hỏi quả bóng tròn màu xanh nặng bao nhiêu kg?",
+      answer: `${ans} kg`,
+      options: buildNumericOptions(ans, "kg"),
+      explanation: `Từ Cân 1: 1 khối vuông nặng ${2 * a} : 2 = ${a} kg. Từ Cân 2: quả bóng xanh nặng ${a + b} − ${a} = ${ans} kg.`,
+      svg
+    };
+  }
+
+  function genIqCountTriangles(grade) {
+    const segments = grade === 1 ? pick([2, 3]) : (grade === 2 ? pick([3, 4]) : pick([4, 5]));
+    const total = (segments * (segments + 1)) / 2;
+    const xL = 65, xR = 315, yTop = 18, yBot = 116;
+    let lines = "";
+    for (let i = 1; i < segments; i++) {
+      const xi = xL + ((xR - xL) * i) / segments;
+      lines += `<line x1="190" y1="${yTop}" x2="${xi.toFixed(1)}" y2="${yBot}" stroke="#1d4ed8" stroke-width="2.2"/>`;
+    }
+    const svg = `<svg viewBox="0 0 380 132" width="380" height="132" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="376" height="128" rx="12" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+      <polygon points="190,${yTop} ${xL},${yBot} ${xR},${yBot}" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.4" stroke-linejoin="round"/>
+      ${lines}
+    </svg>`;
+    const sumParts = Array.from({ length: segments }, (_, i) => i + 1).join(" + ");
+    return {
+      iqType: "iq_cnt",
+      pill: "Tư duy đếm hình",
+      prompt: "Hình vẽ bên dưới có tất cả bao nhiêu hình tam giác?",
+      answer: `${total} hình tam giác`,
+      options: buildNumericOptions(total, "hình tam giác"),
+      explanation: `Tổng số hình tam giác đếm được là: ${sumParts} = ${total} (hình tam giác).`,
+      svg
+    };
+  }
+
+  function genIqLogicWord(grade) {
+    const name = pick(["An", "Bình", "Lan", "Minh", "Khôi", "Hà", "Nam", "Vy"]);
+    if (grade <= 3) {
+      const a = rand(3, grade === 1 ? 6 : 12);
+      const b = rand(3, grade === 1 ? 6 : 12);
+      const ans = a + b - 1;
+      return {
+        iqType: "iq_line",
+        pill: "Tư duy logic",
+        prompt: `Các bạn học sinh xếp thành một hàng dọc. Bạn ${name} đứng thứ ${a} tính từ đầu hàng và đứng thứ ${b} tính từ cuối hàng. Hỏi hàng đó có tất cả bao nhiêu bạn?`,
+        answer: `${ans} bạn`,
+        options: buildNumericOptions(ans, "bạn"),
+        explanation: `Nếu cộng ${a} + ${b} thì bạn ${name} bị tính 2 lần. Vậy hàng đó có: ${a} + ${b} − 1 = ${ans} (bạn).`,
+        svg: ""
+      };
+    }
+    const pieces = rand(5, 9), mins = pick([3, 4, 5, 6]);
+    const cuts = pieces - 1, ans = cuts * mins;
+    return {
+      iqType: "iq_cut",
+      pill: "Tư duy khoảng cách",
+      prompt: `Bác thợ mộc cưa một khúc gỗ dài thành ${pieces} đoạn bằng nhau. Biết mỗi lần cưa hết ${mins} phút. Hỏi bác thợ mộc cần bao nhiêu phút để cưa xong khúc gỗ đó?`,
+      answer: `${ans} phút`,
+      options: buildNumericOptions(ans, "phút"),
+      explanation: `Chia thành ${pieces} đoạn cần ${pieces} − 1 = ${cuts} lần cưa. Tổng thời gian: ${cuts} × ${mins} = ${ans} (phút).`,
+      svg: ""
+    };
+  }
+
+  function genIqMagicSquare(grade) {
+    const base = [[8, 1, 6], [3, 5, 7], [4, 9, 2]];
+    const k = grade >= 4 ? pick([1, 2]) : 1;
+    const shift = rand(0, grade === 3 ? 4 : 8);
+    const grid = base.map((r) => r.map((v) => v * k + shift));
+    const sum = 15 * k + 3 * shift;
+    const hideR = pick([0, 2]), hideC = pick([0, 1, 2]);
+    const ans = grid[hideR][hideC];
+    let cells = "";
+    const x0 = 115, y0 = 12, cs = 46;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        const isHide = r === hideR && c === hideC;
+        const x = x0 + c * cs, y = y0 + r * cs;
+        cells += `<rect x="${x}" y="${y}" width="${cs}" height="${cs}" fill="${isHide ? "#fef3c7" : "#ffffff"}" stroke="#1d4ed8" stroke-width="2"/>`;
+        cells += `<text x="${x + cs / 2}" y="${y + cs / 2 + 6}" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="${isHide ? "#b45309" : "#0f172a"}">${isHide ? "?" : grid[r][c]}</text>`;
+      }
+    }
+    const svg = `<svg viewBox="0 0 368 162" width="368" height="162" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="364" height="158" rx="12" fill="#f8fafc" stroke="#dbeafe" stroke-width="1.5"/>
+      ${cells}
+    </svg>`;
+    const rowOthers = grid[hideR].filter((_, idx) => idx !== hideC);
+    return {
+      iqType: "iq_magic",
+      pill: "Tư duy bảng số",
+      prompt: "Biết tổng 3 số ở mỗi hàng ngang, mỗi cột dọc và mỗi đường chéo của hình vuông dưới đây đều bằng nhau. Tìm số điền vào ô ?:",
+      answer: String(ans),
+      options: buildNumericOptions(ans),
+      explanation: `Tổng mỗi hàng là ${grid[1][0]} + ${grid[1][1]} + ${grid[1][2]} = ${sum}. Vậy ô ? = ${sum} − ${rowOthers[0]} − ${rowOthers[1]} = ${ans}.`,
+      svg
+    };
+  }
+
+  function genIqClassic(grade) {
+    if (grade <= 3) {
+      const days = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
+      const s = rand(0, 6), add = pick([8, 9, 10, 12, 15, 16]);
+      const ans = days[(s + add) % 7];
+      const opts = shuffle([ans, ...shuffle(days.filter((d) => d !== ans)).slice(0, 3)]);
+      return {
+        iqType: "iq_day",
+        pill: "Tư duy thời gian",
+        prompt: `Hôm nay là ${days[s]}. Hỏi ${add} ngày sau kể từ hôm nay là thứ mấy trong tuần?`,
+        answer: ans,
+        options: opts,
+        explanation: `${add} : 7 = ${Math.floor(add / 7)} (dư ${add % 7}). Đếm thêm ${add % 7} ngày từ ${days[s]} ta được ${ans}.`,
+        svg: ""
+      };
+    }
+    const ga = rand(4, 14), cho = rand(3, 10);
+    const heads = ga + cho, legs = ga * 2 + cho * 4;
+    return {
+      iqType: "iq_chick",
+      pill: "Tư duy suy luận",
+      prompt: `Trong sân có cả gà và chó, đếm được tất cả ${heads} con và ${legs} cái chân. Hỏi trong sân có bao nhiêu con chó?`,
+      answer: `${cho} con chó`,
+      options: buildNumericOptions(cho, "con chó"),
+      explanation: `Giả sử cả ${heads} con đều là gà thì có ${heads * 2} chân. Số chân hụt là ${legs} − ${heads * 2} = ${legs - heads * 2}. Số con chó là: ${legs - heads * 2} : 2 = ${cho} (con).`,
+      svg: ""
+    };
+  }
+
+  function generateIqQuestions(grade, count) {
+    const g = Math.max(1, Math.min(5, Number(grade) || 3));
+    const n = Math.max(0, Math.min(10, Number(count) || 0));
+    if (!n) return [];
+    const pool = g === 1
+      ? [genIqSequence, genIqTrianglePuzzle, genIqSymbolEq, genIqBalance, genIqCountTriangles, genIqLogicWord]
+      : (g === 2
+        ? [genIqSequence, genIqTrianglePuzzle, genIqSymbolEq, genIqBalance, genIqCountTriangles, genIqLogicWord, genIqClassic]
+        : [genIqSequence, genIqTrianglePuzzle, genIqSymbolEq, genIqBalance, genIqCountTriangles, genIqLogicWord, genIqMagicSquare, genIqClassic]);
+
+    const out = [];
+    const seen = new Set();
+    let order = shuffle(pool);
+    let idx = 0;
+    for (let attempt = 0; attempt < n * 12 && out.length < n; attempt++) {
+      if (idx >= order.length) { order = shuffle(pool); idx = 0; }
+      const q = order[idx++](g);
+      const sig = `${q.prompt}|${q.answer}`;
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      out.push(q);
+    }
+    return out;
+  }
+
+  /* ==================== 2. XÓA SẠCH NHÃN "[Toán IQ]." & "(Toán IQ – ...)." ==================== */
+  const BAD_IQ_LABEL_RE = /(?:\[\s*Toán\s*IQ[^\]]*\]|\(\s*(?:Toán\s*IQ|Thử\s*thách\s*IQ)[^)]*\))\s*\.?/gi;
+  const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "SELECT", "OPTION", "CODE", "PRE", "SVG"]);
+
+  function stripBadIqLabelsInRoot(root) {
+    if (!root) return;
+    const doc = root.ownerDocument || document;
+    const walker = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
+    let node;
+    while ((node = walker.nextNode())) {
+      const val = node.nodeValue;
+      if (!val || !/Toán\s*IQ|Thử\s*thách\s*IQ/i.test(val)) continue;
+      const p = node.parentElement;
+      if (!p || SKIP_TAGS.has(p.tagName) || p.closest("#page-admin, .iq-picker-box")) continue;
+      if (!BAD_IQ_LABEL_RE.test(val)) continue;
+      BAD_IQ_LABEL_RE.lastIndex = 0;
+
+      let cleaned = val.replace(BAD_IQ_LABEL_RE, " ");
+      // Chuẩn hóa khoảng trắng và dấu chấm thừa sau khi xóa (không đụng vào dãy dấu chấm ".......")
+      cleaned = cleaned
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/ +\.(?!\.)/g, ".")
+        .replace(/(?<!\.)\.\.(?!\.)/g, ".");
+
+      // Đảm bảo vẫn còn 1 dấu chấm sau "Bài 5 (1đ)" nếu trước đó chỉ có dấu chấm nằm sau [Toán IQ]
+      const prevTxt = (node.previousSibling?.textContent || "").trim();
+      if (prevTxt && /(?:Câu|Bài)\s*\d+\s*(?:\([^)]+\))?$/i.test(prevTxt) && cleaned.trim() && !/^[.:]/.test(cleaned.trim())) {
+        cleaned = ". " + cleaned.trimStart();
+      }
+      node.nodeValue = cleaned;
+    }
+  }
+
+  /* ==================== 3. THUẬT TOÁN XEN KẼ CHỦ ĐỀ (KHÔNG LIỀN KỀ) & XEN KẼ CÂU IQ ==================== */
+  function extractTopicKey(cardEl) {
+    if (!cardEl) return "other";
+    if (cardEl.dataset.iqTopic) return cardEl.dataset.iqTopic;
+
+    // 1. Ưu tiên đọc nhãn bài học / chủ đề ở đầu thẻ (VD: "📖 Bài 4. So sánh số")
+    const pillCands = Array.from(cardEl.querySelectorAll("span, div, small, header")).slice(0, 8);
+    for (const el of pillCands) {
+      if (el.children.length > 2) continue;
+      const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (t.length >= 4 && t.length <= 75) {
+        if (/📖|Bài\s+\d+\s*[.:]|Chủ\s*đề|Toán\s*IQ/i.test(t)) {
+          return t.replace(/^📖\s*/, "").toLowerCase();
+        }
+      }
+    }
+
+    // 2. Dự phòng: nhận diện nhóm dạng bài theo cụm mở đầu đề bài
+    const full = (cardEl.textContent || "").replace(/\s+/g, " ").trim();
+    const afterHead = full.replace(/^.*?(?:Câu|Bài)\s+\d+\s*(?:\([^)]*\))?\s*[.:]?\s*/i, "").toLowerCase();
+    const patternGroups = [
+      [/đặt tính rồi tính/, "dat_tinh"],
+      [/tính nhẩm|tính nhanh|tính giá trị/, "tinh_nham"],
+      [/điền dấu|so sánh|bé hơn|lớn hơn/, "so_sanh"],
+      [/tìm\s+x|tìm số thích hợp|điền số/, "dien_so"],
+      [/đồng hồ|mấy giờ|thời gian/, "thoi_gian"],
+      [/đổi đơn vị|cm|dm|mm|kg|lít|m²|ha/, "do_luong"],
+      [/chu vi|diện tích|hình tam giác|hình vuông|hình chữ nhật|góc/, "hinh_hoc"],
+      [/phân số|rút gọn|quy đồng/, "phan_so"],
+      [/thập phân/, "thap_phan"],
+      [/tỉ số|phần trăm|%/, "phan_tram"],
+      [/biểu đồ|thống kê|xác suất/, "thong_ke"]
+    ];
+    for (const [re, key] of patternGroups) {
+      if (re.test(afterHead.slice(0, 90))) return key;
+    }
+    return "txt_" + afterHead.slice(0, 26);
+  }
+
+  // Thuật toán tham lam chọn chủ đề còn nhiều nhất nhưng KHÁC chủ đề vừa đặt
+  function interleaveNoAdjacentTopics(items) {
+    if (items.length <= 2) return items.slice();
+
+    const buckets = new Map();
+    items.forEach((it) => {
+      const k = it.topicKey || "other";
+      if (!buckets.has(k)) buckets.set(k, []);
+      buckets.get(k).push(it);
+    });
+    if (buckets.size <= 1) return items.slice();
+
+    const result = [];
+    let lastKey = "";
+    const total = items.length;
+
+    while (result.length < total) {
+      // Sắp xếp các nhóm còn phần tử theo số lượng giảm dần (ưu tiên nhóm nhiều nhất để tránh dồn cuối)
+      const avail = Array.from(buckets.entries())
+        .filter(([, arr]) => arr.length > 0)
+        .sort((a, b) => b[1].length - a[1].length);
+
+      let chosen = avail.find(([k]) => k !== lastKey);
+      if (!chosen) chosen = avail[0];
+      const [k, arr] = chosen;
+      result.push(arr.shift());
+      lastKey = k;
+    }
+    return result;
+  }
+
+  // Xen kẽ k câu IQ phân bố đều vào giữa danh sách câu bài tập (ưu tiên chèn vào vị trí phá vỡ 2 câu trùng chủ đề nếu có)
+  function weaveIqIntoList(regularItems, iqItems) {
+    if (!iqItems.length) return regularItems.slice();
+    if (!regularItems.length) return iqItems.slice();
+
+    const out = regularItems.slice();
+    const k = iqItems.length;
+
+    // Bước 1: Tìm các vị trí còn trùng chủ đề liền kề (nếu 1 chủ đề chiếm quá nửa số câu)
+    const breakSlots = [];
+    for (let i = 1; i < out.length; i++) {
+      if (out[i].topicKey && out[i].topicKey === out[i - 1].topicKey) {
+        breakSlots.push(i);
+      }
+    }
+
+    // Bước 2: Tính các vị trí phân bố đều trên toàn đề (tránh dồn hết về cuối hoặc đặt ngay câu 1)
+    const totalLen = out.length + k;
+    const evenTargets = [];
+    for (let j = 0; j < k; j++) {
+      const pos = Math.max(1, Math.min(totalLen - 1, Math.round(((j + 1) * (totalLen + 0.5)) / (k + 1)) - 1));
+      evenTargets.push(pos);
+    }
+
+    // Chèn lần lượt từng câu IQ
+    const insertedIndices = [];
+    iqItems.forEach((iqItem, j) => {
+      let targetIdx;
+      if (breakSlots.length) {
+        targetIdx = breakSlots.shift() + insertedIndices.filter((p) => p <= breakSlots[0]).length;
+      } else {
+        targetIdx = evenTargets[j];
+      }
+      targetIdx = Math.max(1, Math.min(out.length, targetIdx));
+      // Tránh 2 câu IQ đứng ngay cạnh nhau khi danh sách còn đủ chỗ
+      if (out[targetIdx - 1]?.isIq && targetIdx < out.length) targetIdx++;
+      if (out[targetIdx]?.isIq && targetIdx > 1) targetIdx--;
+
+      out.splice(targetIdx, 0, iqItem);
+      insertedIndices.push(targetIdx);
+    });
+
+    return out;
+  }
+
+  /* ==================== 4. ĐÁNH SỐ LẠI CÂU HỎI & ĐỒNG BỘ ĐÁP ÁN ==================== */
+  const Q_HEAD_RE = /^(\s*)(Câu|Bài)(\s+)(\d{1,3})(\b)/i;
+
+  function parseCardHeadingInfo(el) {
+    const walker = (el.ownerDocument || document).createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+    let n;
+    while ((n = walker.nextNode())) {
+      const txt = n.nodeValue || "";
+      if (!txt.trim()) continue;
+      if (n.parentElement && n.parentElement.closest(".iq-q-pill")) continue;
+      const m = txt.match(Q_HEAD_RE);
+      if (m) {
+        return { textNode: n, prefix: m[2], num: Number(m[4]) };
+      }
+      // Bỏ qua các nhãn pill ở đầu (VD: "📖 Bài 4. So sánh số") rồi tìm tiếp dòng đề
+      if (/📖|Tư duy|Cơ bản|Vận dụng|Nâng cao/i.test(txt)) continue;
+    }
+    return null;
+  }
+
+  function renumberCardElement(el, newNum, fallbackPrefix = "Câu") {
+    const info = parseCardHeadingInfo(el);
+    if (info && info.textNode) {
+      info.textNode.nodeValue = info.textNode.nodeValue.replace(Q_HEAD_RE, `$1$2$3${newNum}$5`);
+      return info.prefix;
+    }
+    return fallbackPrefix;
+  }
+
+  function buildIqCardElement(doc, q, qNo, prefix, opts) {
+    const isMcq = opts.useMcq && Array.isArray(q.options) && q.options.length === 4;
+    const scoreStr = opts.scoreLabel ? ` (${opts.scoreLabel})` : "";
+    const letters = ["A", "B", "C", "D"];
+
+    const card = doc.createElement("div");
+    card.className = "iq-q-card";
+    card.dataset.iqCard = "1";
+    card.dataset.iqTopic = q.iqType;
+
+    const pillHtml = opts.showPill
+      ? `<div class="iq-q-top"><span class="iq-q-pill">📖 ${esc(q.pill || "Tư duy nâng cao")}</span></div>`
+      : "";
+
+    const bodyExtra = isMcq
+      ? `<div class="iq-q-opts">${q.options.map((o, k) => `<div class="iq-q-opt"><b>${letters[k]}.</b> ${esc(o)}</div>`).join("")}</div>`
+      : `<div class="iq-q-workline">Đáp số: ..............................................................</div>`;
+
+    card.innerHTML = `
+      ${pillHtml}
+      <div class="iq-q-prompt"><b>${esc(prefix)} ${qNo}${esc(scoreStr)}.</b> ${esc(q.prompt)}</div>
+      ${q.svg ? `<div class="iq-q-vis">${q.svg}</div>` : ""}
+      ${bodyExtra}
+    `;
+    return card;
+  }
+
+  function buildIqAnswerText(q, qNo, prefix, useMcq) {
+    const letters = ["A", "B", "C", "D"];
+    let ansLabel = q.answer;
+    if (useMcq && Array.isArray(q.options)) {
+      const idx = q.options.indexOf(q.answer);
+      if (idx >= 0) ansLabel = `${letters[idx]}. ${q.answer}`;
+    }
+    return `<b>${esc(prefix)} ${qNo}:</b> <span style="color:#0f766e;font-weight:800">${esc(ansLabel)}</span> — ${esc(q.explanation)}`;
+  }
+
+  // Kiểm tra xem phần tử có phải thẻ câu hỏi đơn lẻ không
+  function isSingleQuestionCard(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.matches("script, style, table, thead, tbody, tr, button, .iq-picker-box, [data-iq-ans]")) return false;
+    if (el.dataset.iqCard === "1") return true;
+    const txt = (el.textContent || "").trim();
+    if (txt.length < 10 || txt.length > 2600) return false;
+    // Không lấy phần tử bọc nhiều câu hỏi con bên trong
+    const headMatches = txt.match(/(?:^|\n|\s)(?:Câu|Bài)\s+\d{1,3}\s*(?:\([^)]*\))?\s*[.:]/gi) || [];
+    if (headMatches.length > 2) return false;
+    return Boolean(parseCardHeadingInfo(el));
+  }
+
+  // Tìm các cụm liên tiếp các thẻ câu hỏi trong 1 tờ đề (giữ nguyên tiêu đề Phần I / Phần II)
+  function findQuestionRuns(sheetEl) {
+    const candidates = Array.from(sheetEl.querySelectorAll("div, li, article, section")).filter((el) => {
+      if (el.closest(".iq-picker-box, [data-iq-ans-wrap]")) return false;
+      if (isAnswerContainer(el)) return false;
+      return isSingleQuestionCard(el);
+    });
+
+    // Chỉ giữ phần tử cấp câu hỏi (loại bỏ con trực tiếp nằm trong 1 thẻ câu hỏi khác)
+    const leafCards = candidates.filter((el) => !candidates.some((other) => other !== el && other.contains(el)));
+    const leafSet = new Set(leafCards);
+
+    // Nhóm thành các chuỗi (run) liên tiếp trong cùng parentElement
+    const parents = new Set(leafCards.map((c) => c.parentElement).filter(Boolean));
+    const runs = [];
+
+    parents.forEach((parent) => {
+      let curRun = [];
+      Array.from(parent.children).forEach((child) => {
+        if (leafSet.has(child)) {
+          curRun.push(child);
+        } else {
+          if (curRun.length >= 2) runs.push({ parent, cards: curRun });
+          curRun = [];
+        }
+      });
+      if (curRun.length >= 2) runs.push({ parent, cards: curRun });
+    });
+
+    return runs;
+  }
+
+  function isAnswerContainer(el) {
+    if (!el) return false;
+    const meta = `${el.id || ""} ${el.className || ""}`.toLowerCase();
+    if (/(?:^|[-_ ])(ans|answer|key|solution|dap-?an)(?:$|[-_ ])/.test(meta)) return true;
+    const firstHead = el.querySelector(":scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > .title, :scope > b");
+    if (firstHead && /đáp\s*án|hướng\s*dẫn\s*chấm|lời\s*giải/i.test(firstHead.textContent || "")) return true;
+    return false;
+  }
+
+  // Tìm và đồng bộ khối Đáp án khớp 1-1 với danh sách câu hỏi sau khi xen kẽ & thêm IQ
+  function syncAnswersForRun(doc, searchRoot, runItems, prefix, startNum, useMcq) {
+    const ansContainers = Array.from(searchRoot.querySelectorAll("div, section, ol, ul, table")).filter((el) => {
+      if (el.closest(".iq-picker-box")) return false;
+      return isAnswerContainer(el);
+    });
+
+    // Khớp các dòng đáp án riêng lẻ có dạng "Câu X" / "Bài X"
+    let syncedAny = false;
+    const origNums = new Set(runItems.filter((it) => !it.isIq).map((it) => it.origNo));
+
+    for (const box of ansContainers) {
+      // Xóa đáp án IQ cũ trước
+      box.querySelectorAll("[data-iq-ans='1']").forEach((x) => x.remove());
+
+      const itemCands = Array.from(box.querySelectorAll("li, p, tr, div")).filter((el) => {
+        if (el.children.length > 6) return false;
+        const t = (el.textContent || "").trim();
+        const m = t.match(/^(?:Câu|Bài)?\s*(\d{1,3})\s*(?:\([^)]*\))?\s*[.:–—-]/i);
+        return m && origNums.has(Number(m[1]));
+      });
+      // Chỉ lấy phần tử lá không lồng nhau
+      const ansNodes = itemCands.filter((el) => !itemCands.some((o) => o !== el && o.contains(el)));
+      if (ansNodes.length < Math.max(2, Math.floor(origNums.size * 0.6))) continue;
+
+      const byOrigNo = new Map();
+      ansNodes.forEach((node) => {
+        const stored = Number(node.dataset.iqOrigAnsNo || 0);
+        let no = stored;
+        if (!no) {
+          const m = (node.textContent || "").trim().match(/^(?:Câu|Bài)?\s*(\d{1,3})\b/i);
+          no = m ? Number(m[1]) : 0;
+          if (no) node.dataset.iqOrigAnsNo = String(no);
+        }
+        if (no && !byOrigNo.has(no)) byOrigNo.set(no, node);
+      });
+
+      const parent = ansNodes[0].parentElement;
+      if (!parent || byOrigNo.size < 2) continue;
+
+      const anchor = ansNodes[ansNodes.length - 1].nextSibling;
+      const sampleTag = ansNodes[0].tagName.toLowerCase();
+      const sampleCls = ansNodes[0].className || "iq-ans-row";
+
+      runItems.forEach((it, idx) => {
+        const newNo = startNum + idx;
+        if (it.isIq) {
+          const el = doc.createElement(sampleTag === "tr" ? "tr" : (sampleTag === "li" ? "li" : "div"));
+          el.className = sampleCls;
+          el.dataset.iqAns = "1";
+          if (sampleTag === "tr") {
+            const colCount = Math.max(1, ansNodes[0].children.length);
+            el.innerHTML = `<td colspan="${colCount}">${buildIqAnswerText(it.iqObj, newNo, prefix, useMcq)}</td>`;
+          } else {
+            el.innerHTML = buildIqAnswerText(it.iqObj, newNo, prefix, useMcq);
+          }
+          parent.insertBefore(el, anchor);
+        } else {
+          const origAns = byOrigNo.get(it.origNo);
+          if (origAns) {
+            // Đánh lại số câu trong dòng đáp án gốc
+            const w = doc.createTreeWalker(origAns, NodeFilter.SHOW_TEXT, null);
+            let tn;
+            while ((tn = w.nextNode())) {
+              if (/^\s*(?:Câu|Bài)?\s*\d{1,3}\b/i.test(tn.nodeValue || "")) {
+                tn.nodeValue = tn.nodeValue.replace(/^(\s*(?:Câu|Bài)?\s*)\d{1,3}(\b)/i, `$1${newNo}$2`);
+                break;
+              }
+            }
+            parent.insertBefore(origAns, anchor);
+          }
+        }
+      });
+
+      syncedAny = true;
+      break;
+    }
+
+    // Dự phòng: nếu đề có câu IQ mới nhưng khu vực đáp án không tách dòng chuẩn -> bổ sung bảng đáp án IQ cuối mục đáp án
+    const iqWithNums = runItems
+      .map((it, idx) => (it.isIq ? { q: it.iqObj, no: startNum + idx } : null))
+      .filter(Boolean);
+
+    if (!syncedAny && iqWithNums.length && ansContainers.length) {
+      const targetBox = ansContainers[0];
+      targetBox.querySelectorAll("[data-iq-ans='1']").forEach((x) => x.remove());
+      const wrap = doc.createElement("div");
+      wrap.className = "iq-ans-fallback";
+      wrap.dataset.iqAns = "1";
+      wrap.innerHTML = iqWithNums
+        .map((x) => `<div class="iq-ans-row">${buildIqAnswerText(x.q, x.no, prefix, useMcq)}</div>`)
+        .join("");
+      targetBox.appendChild(wrap);
+    }
+
+    return syncedAny;
+  }
+
+  /* ==================== 5. XỬ LÝ TOÀN DIỆN MỘT TỜ ĐỀ / PHIẾU BÀI TẬP ==================== */
+  function detectGrade(scopeEl) {
+    const roots = [scopeEl, document].filter(Boolean);
+    for (const r of roots) {
+      const sels = Array.from(r.querySelectorAll("select"));
+      for (const s of sels) {
+        const meta = `${s.id || ""} ${s.name || ""} ${s.className || ""}`.toLowerCase();
+        const txt = Array.from(s.options || []).map((o) => o.textContent || "").join(" ");
+        if (/grade|lop|khoi/.test(meta) || (/lớp\s*1/i.test(txt) && /lớp\s*5/i.test(txt))) {
+          const m = String(s.value || "").match(/[1-5]/);
+          if (m) return Number(m[0]);
+        }
+      }
+    }
+    try { if (typeof currentGrade !== "undefined" && Number(currentGrade) >= 1) return Number(currentGrade); } catch (_) {}
+    return 3;
+  }
+
+  function runLooksLikeMcq(cards) {
+    let mcqCount = 0;
+    cards.forEach((c) => {
+      const t = c.textContent || "";
+      if (/\bA\./.test(t) && /\bB\./.test(t) && /\bC\./.test(t)) mcqCount++;
+    });
+    return mcqCount >= Math.ceil(cards.length * 0.5);
+  }
+
+  function runHasTopicPills(cards) {
+    return cards.some((c) => /📖/.test((c.textContent || "").slice(0, 80)));
+  }
+
+  function detectScoreLabelFromRun(cards, mode) {
+    if (cfg.scoring === "none") return "";
+    if (cfg.scoring === "0.5") return "0,5đ";
+    if (cfg.scoring === "1") return "1đ";
+    if (mode !== "exam") return "";
+    for (const c of cards) {
+      const m = (c.textContent || "").match(/\(\s*([0-9]+[,.]?[0-9]*\s*đ)\s*\)/i);
+      if (m) return m[1];
+    }
+    return "";
+  }
+
+  function processSheet(sheetEl, hostScope, mode, grade, iqCount, presetIqList) {
+    const doc = sheetEl.ownerDocument || document;
+    // 1. Luôn xóa sạch nhãn [Toán IQ]. & (Toán IQ – ...)
+    stripBadIqLabelsInRoot(sheetEl);
+
+    // 2. Xóa các thẻ IQ đã chèn từ lần trước (nếu người dùng đổi số lượng câu IQ)
+    sheetEl.querySelectorAll("[data-iq-card='1'], [data-iq-ans='1'], [data-iq-injected], [data-iq-ans-injected]").forEach((x) => x.remove());
+
+    const runs = findQuestionRuns(sheetEl);
+    if (!runs.length) return null;
+
+    // Chọn phần nào sẽ nhận các câu IQ (nếu có nhiều phần: khớp MCQ với Trắc nghiệm, Tự luận với Tự luận)
+    let targetRunIdx = 0;
+    if (runs.length > 1) {
+      if (cfg.format === "mcq") {
+        const found = runs.findIndex((r) => runLooksLikeMcq(r.cards));
+        targetRunIdx = found >= 0 ? found : 0;
+      } else if (cfg.format === "fill") {
+        const found = runs.findIndex((r) => !runLooksLikeMcq(r.cards));
+        targetRunIdx = found >= 0 ? found : runs.length - 1;
+      } else {
+        // Mặc định chọn phần có nhiều câu hỏi nhất
+        targetRunIdx = runs.reduce((best, r, i) => (r.cards.length > runs[best].cards.length ? i : best), 0);
+      }
+    }
+
+    const iqPool = iqCount > 0 ? (presetIqList || generateIqQuestions(grade, iqCount)) : [];
+    let prevOrigEnd = 0;
+    let prevNewEnd = 0;
+
+    runs.forEach((run, rIdx) => {
+      const origCards = run.cards;
+      const firstInfo = parseCardHeadingInfo(origCards[0]);
+      const prefix = firstInfo?.prefix || "Câu";
+      const origStart = Number(origCards[0].dataset.iqOrigNo || firstInfo?.num || 1);
+      const isContinuation = rIdx > 0 && origStart === prevOrigEnd + 1;
+      const startNum = isContinuation ? (prevNewEnd + 1) : origStart;
+
+      // Ghi nhớ số câu gốc và chủ đề gốc của từng thẻ
+      const regularItems = origCards.map((el, i) => {
+        if (!el.dataset.iqOrigNo) {
+          const hi = parseCardHeadingInfo(el);
+          el.dataset.iqOrigNo = String(hi?.num || (origStart + i));
+        }
+        return {
+          isIq: false,
+          origNo: Number(el.dataset.iqOrigNo),
+          topicKey: extractTopicKey(el),
+          el
+        };
+      });
+
+      prevOrigEnd = Math.max(...regularItems.map((x) => x.origNo));
+
+      // Bước A: Sắp xếp xen kẽ các câu bài tập để không liền kề cùng chủ đề
+      const arrangedRegular = cfg.interleaveTopics
+        ? interleaveNoAdjacentTopics(regularItems)
+        : regularItems;
+
+      // Bước B: Tạo và xen kẽ câu IQ vào đúng phần
+      const isTargetRun = rIdx === targetRunIdx && iqPool.length > 0;
+      const useMcq = cfg.format === "mcq" ? true : (cfg.format === "fill" ? false : runLooksLikeMcq(origCards));
+      const showPill = runHasTopicPills(origCards);
+      const scoreLabel = detectScoreLabelFromRun(origCards, mode);
+
+      const iqItems = isTargetRun
+        ? iqPool.map((q) => ({
+            isIq: true,
+            topicKey: q.iqType,
+            iqObj: q,
+            el: buildIqCardElement(doc, q, 0, prefix, { useMcq, showPill, scoreLabel })
+          }))
+        : [];
+
+      const finalItems = weaveIqIntoList(arrangedRegular, iqItems);
+
+      // Bước C: Cập nhật lại vị trí DOM trong cùng run & đánh lại số câu liên tiếp
+      const anchor = origCards[origCards.length - 1].nextSibling;
+      finalItems.forEach((it, i) => {
+        const newNo = startNum + i;
+        renumberCardElement(it.el, newNo, prefix);
+        run.parent.insertBefore(it.el, anchor);
+      });
+
+      prevNewEnd = startNum + finalItems.length - 1;
+
+      // Bước D: Đồng bộ lại thứ tự & số câu bên khu vực Đáp án
+      syncAnswersForRun(doc, hostScope || sheetEl, finalItems, prefix, startNum, useMcq);
+    });
+
+    sheetEl.dataset.iqProcessed = "1";
+    return iqPool;
+  }
+
+  function findSheetsInHost(hostEl) {
+    const sheetSelectors = [
+      ".exam-sheet", ".paper-sheet", ".print-sheet", ".ws-sheet", ".worksheet-sheet",
+      ".exam-paper", ".test-paper", ".a4-sheet", ".sheet-card", "[data-exam-code]"
+    ];
+    let sheets = Array.from(hostEl.querySelectorAll(sheetSelectors.join(","))).filter((el) => {
+      if (el.closest(".iq-picker-box") || isAnswerContainer(el)) return false;
+      return /(?:Câu|Bài)\s+\d+/i.test(el.textContent || "");
+    });
+
+    if (!sheets.length) {
+      const cands = Array.from(hostEl.querySelectorAll(
+        "[id*='preview' i], [id*='output' i], [id*='result' i], [id*='sheet' i], [id*='paper' i], [id*='exam' i], [id*='work' i], [id*='list' i]"
+      )).filter((el) => {
+        if (el === hostEl || el.closest(".iq-picker-box") || el.querySelector(".iq-picker-box") || isAnswerContainer(el)) return false;
+        const t = el.textContent || "";
+        return (t.match(/(?:Câu|Bài)\s+\d+/gi) || []).length >= 2;
+      });
+      sheets = cands.filter((el) => !cands.some((o) => o !== el && el.contains(o)));
+    }
+
+    if (!sheets.length && (hostEl.textContent || "").match(/(?:Câu|Bài)\s+\d+/gi)?.length >= 2) {
+      sheets = [hostEl];
+    }
+    return sheets;
+  }
+
+  function processHostPage(hostEl, mode) {
+    if (!hostEl || isMutating) return;
+    isMutating = true;
+    try {
+      stripBadIqLabelsInRoot(hostEl);
+      const iqCount = mode === "exam" ? Number(cfg.examCount) : Number(cfg.worksheetCount);
+      const grade = detectGrade(hostEl);
+      const sheets = findSheetsInHost(hostEl);
+      const savedPools = [];
+
+      sheets.forEach((sh) => {
+        const pool = processSheet(sh, hostEl, mode, grade, iqCount, null);
+        if (pool) savedPools.push(pool);
+      });
+
+      if (sheets.length) {
+        lastExportSnapshot = { mode, grade, iqCount, pools: savedPools, at: Date.now() };
+      }
+    } finally {
+      isMutating = false;
+    }
+  }
+
+  /* ==================== 6. GẮN HỘP CHỌN IQ VÀO CẢ ĐỀ KIỂM TRA & PHIẾU BÀI TẬP ==================== */
+  function syncAllPickerControlsUI() {
+    document.querySelectorAll(".iq-picker-box").forEach((box) => {
+      const mode = box.dataset.iqMode;
+      const cnt = mode === "exam" ? cfg.examCount : cfg.worksheetCount;
+      const selCnt = box.querySelector("[data-iq-field='count']");
+      const selFmt = box.querySelector("[data-iq-field='format']");
+      const selScr = box.querySelector("[data-iq-field='scoring']");
+      const chkMix = box.querySelector("[data-iq-field='interleave']");
+      const badge = box.querySelector("[data-iq-badge]");
+      if (selCnt) selCnt.value = String(cnt);
+      if (selFmt) selFmt.value = cfg.format;
+      if (selScr) selScr.value = cfg.scoring;
+      if (chkMix) chkMix.checked = Boolean(cfg.interleaveTopics);
+      if (badge) {
+        badge.textContent = Number(cnt) === 0 ? "Đang tắt" : `+${cnt} câu IQ`;
+        badge.classList.toggle("is-off", Number(cnt) === 0);
+      }
+    });
+  }
+
+  function createPickerBox(mode) {
+    const curCount = mode === "exam" ? cfg.examCount : cfg.worksheetCount;
+    const box = document.createElement("div");
+    box.className = "iq-picker-box";
+    box.dataset.iqMode = mode;
+
+    const optionsCount = Array.from({ length: 11 }, (_, i) =>
+      `<option value="${i}" ${Number(curCount) === i ? "selected" : ""}>${i === 0 ? "0 câu (Không thêm)" : `${i} câu IQ`}</option>`
+    ).join("");
+
+    box.innerHTML = `
+      <div class="iq-picker-title">
+        <span>🧠 Thêm câu hỏi Toán IQ xen kẽ (${mode === "exam" ? "Đề kiểm tra" : "Phiếu bài tập"})</span>
+        <span class="iq-picker-badge ${Number(curCount) === 0 ? "is-off" : ""}" data-iq-badge>${Number(curCount) === 0 ? "Đang tắt" : `+${curCount} câu IQ`}</span>
+      </div>
+      <div class="iq-picker-controls">
+        <label>Số câu:
+          <select data-iq-field="count">${optionsCount}</select>
+        </label>
+        <label>Kiểu câu:
+          <select data-iq-field="format">
+            <option value="auto" ${cfg.format === "auto" ? "selected" : ""}>Tự khớp kiểu đề</option>
+            <option value="mcq" ${cfg.format === "mcq" ? "selected" : ""}>Trắc nghiệm (A–D)</option>
+            <option value="fill" ${cfg.format === "fill" ? "selected" : ""}>Tự luận / Điền đáp số</option>
+          </select>
+        </label>
+        ${mode === "exam" ? `
+          <label>Điểm câu IQ:
+            <select data-iq-field="scoring">
+              <option value="auto" ${cfg.scoring === "auto" ? "selected" : ""}>Theo mức điểm đề</option>
+              <option value="0.5" ${cfg.scoring === "0.5" ? "selected" : ""}>0,5đ / câu</option>
+              <option value="1" ${cfg.scoring === "1" ? "selected" : ""}>1đ / câu</option>
+              <option value="none" ${cfg.scoring === "none" ? "selected" : ""}>Không ghi điểm</option>
+            </select>
+          </label>` : ""}
+        <label title="Tự động trộn các câu bài tập để 2 câu liên tiếp không trùng 1 chủ đề">
+          <input type="checkbox" data-iq-field="interleave" ${cfg.interleaveTopics ? "checked" : ""}>
+          🔀 Xen kẽ chủ đề
+        </label>
+      </div>
+    `;
+
+    box.addEventListener("change", (e) => {
+      const el = e.target.closest("[data-iq-field]");
+      if (!el) return;
+      const field = el.dataset.iqField;
+      if (field === "count") {
+        const val = Math.max(0, Math.min(10, Number(el.value) || 0));
+        if (mode === "exam") cfg.examCount = val;
+        else cfg.worksheetCount = val;
+      } else if (field === "format") {
+        cfg.format = el.value;
+      } else if (field === "scoring") {
+        cfg.scoring = el.value;
+      } else if (field === "interleave") {
+        cfg.interleaveTopics = Boolean(el.checked);
+      }
+      saveCfg();
+      syncAllPickerControlsUI();
+
+      const hostPage = box.closest("[id^='page-'], .subpane, .tab-pane, section, .page") || document.body;
+      processHostPage(hostPage, mode);
+    });
+
+    return box;
+  }
+
+  function inferModeFromButtonAndContext(btn) {
+    const btnTxt = (btn.textContent || "").toLowerCase();
+    const pane = btn.closest("[id^='page-'], .subpane, .tab-pane, section, .card, .panel");
+    const paneMeta = `${pane?.id || ""} ${pane?.className || ""} ${pane?.querySelector("h1,h2,h3")?.textContent || ""}`.toLowerCase();
+    const combined = `${btnTxt} ${paneMeta}`;
+    if (/kiểm\s*tra|đề\s*thi|7991|mã\s*đề|ma\s*trận|exam/.test(combined)) return "exam";
+    return "worksheet";
+  }
+
+  // Quét mọi nút Tạo đề kiểm tra & Tạo phiếu bài tập trên toàn ứng dụng (gồm cả subtab ẩn/động)
+  function mountAllPickers() {
+    if (isMutating) return;
+    const allBtns = Array.from(document.querySelectorAll("button"));
+    const genBtnRe = /(tạo|sinh|lập)\s*(ngay\s*)?(bộ\s*|mới\s*)?(đề\s*(kiểm\s*tra|thi|luyện|ôn|mới|7991)?|phiếu\s*(bài\s*tập|luyện|ôn)?|bài\s*tập|mã\s*đề)/i;
+    const excludeRe = /xuất|in\s|tải|lưu|xóa|học|quét|gửi|đóng|hủy|xem\s*thử|trò\s*chơi|vòng\s*quay|chia\s*nhóm/i;
+
+    const mountedControls = new Set();
+
+    for (const btn of allBtns) {
+      if (btn.closest("#page-admin, .iq-picker-box, .sl-card, .anm-card, .tem-overlay, .pex-overlay")) continue;
+      const txt = (btn.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || txt.length > 60) continue;
+      if (!genBtnRe.test(txt) || excludeRe.test(txt)) continue;
+
+      const controlContainer = btn.closest(".card, .box, .panel, .controls, .toolbar, .subpane, .tab-pane, form, [id^='page-']") || btn.parentElement;
+      if (!controlContainer) continue;
+      if (controlContainer.querySelector(".iq-picker-box") || mountedControls.has(controlContainer)) continue;
+
+      const mode = inferModeFromButtonAndContext(btn);
+      const picker = createPickerBox(mode);
+
+      // Chèn ngay phía trên hàng nút bấm
+      const btnRow = btn.parentElement;
+      if (btnRow && btnRow !== controlContainer && btnRow.tagName === "DIV") {
+        btnRow.insertAdjacentElement("beforebegin", picker);
+      } else {
+        btn.insertAdjacentElement("beforebegin", picker);
+      }
+      mountedControls.add(controlContainer);
+    }
+  }
+
+  /* ==================== 7. ĐỒNG BỘ SANG CỬA SỔ IN A4 & XUẤT FILE WORD ==================== */
+  function processExportHtml(html) {
+    let out = String(html || "");
+    if (!/(?:Câu|Bài)\s+\d+/i.test(out)) return out;
+
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(out, "text/html");
+      // Luôn dọn sạch [Toán IQ]. & (Toán IQ – ...)
+      stripBadIqLabelsInRoot(doc.body);
+
+      const alreadyProcessed = Boolean(doc.body.querySelector("[data-iq-processed='1'], [data-iq-card='1']"));
+      if (!alreadyProcessed && lastExportSnapshot && (lastExportSnapshot.iqCount > 0 || cfg.interleaveTopics)) {
+        const sheets = findSheetsInHost(doc.body);
+        sheets.forEach((sh, idx) => {
+          const preset = lastExportSnapshot.pools?.[idx] || lastExportSnapshot.pools?.[0] || null;
+          processSheet(sh, doc.body, lastExportSnapshot.mode, lastExportSnapshot.grade, lastExportSnapshot.iqCount, preset);
+        });
+      }
+
+      // Ẩn hộp chọn nếu vô tình lọt vào HTML in
+      doc.body.querySelectorAll(".iq-picker-box").forEach((x) => x.remove());
+      return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+    } catch (_) {
+      return out.replace(BAD_IQ_LABEL_RE, " ");
+    }
+  }
+
+  function hookPrintAndWordExport() {
+    const origOpen = window.open;
+    if (typeof origOpen === "function" && !origOpen.__iqV2Wrapped) {
+      const wrapped = function () {
+        const win = origOpen.apply(this, arguments);
+        try {
+          if (win && win.document && typeof win.document.write === "function") {
+            const origWrite = win.document.write.bind(win.document);
+            win.document.write = function (markup) {
+              if (typeof markup === "string" && /(?:Câu|Bài)\s+\d+/i.test(markup)) {
+                return origWrite(processExportHtml(markup));
+              }
+              return origWrite.apply(win.document, arguments);
+            };
+          }
+        } catch (_) {}
+        return win;
+      };
+      wrapped.__iqV2Wrapped = true;
+      window.open = wrapped;
+    }
+
+    if (typeof window.Blob === "function" && !window.Blob.__iqV2Wrapped) {
+      const OrigBlob = window.Blob;
+      class IqV2Blob extends OrigBlob {
+        constructor(parts, options) {
+          try {
+            const mime = String(options?.type || "").toLowerCase();
+            if (Array.isArray(parts) && mime.includes("msword")) {
+              parts = parts.map((p) =>
+                typeof p === "string" && /(?:Câu|Bài)\s+\d+/i.test(p) ? processExportHtml(p) : p
+              );
+            }
+          } catch (_) {}
+          super(parts, options);
+        }
+      }
+      IqV2Blob.__iqV2Wrapped = true;
+      window.Blob = IqV2Blob;
+    }
+  }
+
+  window.IQExamAdder = {
+    getConfig: () => ({ ...cfg }),
+    generate: generateIqQuestions,
+    processNow: (el, mode = "exam") => processHostPage(el || document.body, mode)
+  };
+
+  function boot() {
+    hookPrintAndWordExport();
+    mountAllPickers();
+    stripBadIqLabelsInRoot(document.body);
+
+    // Theo dõi DOM khi chuyển tab (đặc biệt là tab Tạo đề kiểm tra) hoặc khi sinh đề mới
+    const obs = new MutationObserver(() => {
+      if (isMutating) return;
+      clearTimeout(mountTimer);
+      mountTimer = setTimeout(() => {
+        mountAllPickers();
+        stripBadIqLabelsInRoot(document.body);
+      }, 160);
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.closest("#page-admin, .iq-picker-box")) return;
+
+      const txt = (btn.textContent || "").toLowerCase();
+      if (/(tạo|sinh|lập)\s*(ngay\s*)?(bộ\s*|mới\s*)?(đề|phiếu|bài\s*tập|mã\s*đề)|đổi\s*số|làm\s*mới\s*đề/i.test(txt)) {
+        const host = btn.closest("[id^='page-'], .subpane, .tab-pane, section, .page") || document.body;
+        const mode = inferModeFromButtonAndContext(btn);
+        clearTimeout(processTimer);
+        processTimer = setTimeout(() => processHostPage(host, mode), 220);
+      } else {
+        setTimeout(mountAllPickers, 120);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT MODULE CHỌN SỐ LƯỢNG CÂU HỎI TOÁN IQ & XEN KẼ CHỦ ĐỀ ==================== -->
+<!-- ==================== MODULE QUẢN LÝ & CHỈNH SỬA HẠN SỬ DỤNG TÀI KHOẢN PHỤ HUYNH ==================== -->
+<style>
+  .pex-toolbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin: 0 0 12px; padding: 10px 14px; border-radius: 13px;
+    background: linear-gradient(95deg, #f0f9ff, #f5f3ff);
+    border: 1.5px solid #bfdbfe; font-size: 13px; color: #1e3a8a;
+  }
+  .pex-toolbar-actions { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .pex-btn {
+    border: 1.5px solid #93c5fd; background: #ffffff; color: #1d4ed8;
+    border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: background .15s, border-color .15s; white-space: nowrap;
+  }
+  .pex-btn:hover { background: #eff6ff; border-color: #2563eb; }
+  .pex-btn-primary { border-color: #1d4ed8; background: linear-gradient(110deg, #1d4ed8, #2563eb); color: #ffffff; }
+  .pex-btn-primary:hover { filter: brightness(1.06); }
+  .pex-btn-danger { border-color: #fca5a5; background: #fff1f2; color: #b91c1c; }
+  .pex-btn-danger:hover { background: #ffe4e6; }
+  .pex-cell { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 145px; }
+  .pex-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+    border-radius: 999px; font-size: 11.5px; font-weight: 800; line-height: 1.4;
+  }
+  .pex-pill.is-ok { background: #dcfce7; color: #166534; }
+  .pex-pill.is-soon { background: #fef3c7; color: #92400e; }
+  .pex-pill.is-exp { background: #fee2e2; color: #b91c1c; }
+  .pex-pill.is-life { background: #e0e7ff; color: #3730a3; }
+  .pex-pill.is-none { background: #f1f5f9; color: #475569; }
+  .pex-note-sub { font-size: 11px; color: #64748b; max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .pex-overlay {
+    position: fixed; inset: 0; z-index: 999996;
+    background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center; padding: 16px;
+    font-family: inherit;
+  }
+  .pex-modal {
+    width: 100%; max-width: 460px; background: #ffffff; border-radius: 18px;
+    padding: 18px 20px; box-shadow: 0 22px 55px rgba(15, 23, 42, 0.35);
+    border: 1.5px solid #bfdbfe; animation: pexPop .18s ease-out;
+  }
+  @keyframes pexPop {
+    from { opacity: 0; transform: translateY(8px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .pex-modal h3 { margin: 0 0 4px; font-size: 17px; color: #1e3a8a; }
+  .pex-modal-sub { margin: 0 0 12px; font-size: 12.5px; color: #475569; }
+  .pex-field { margin-bottom: 10px; }
+  .pex-field label { display: block; font-size: 12.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+  .pex-field input, .pex-field select {
+    width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid #cbd5e1;
+    border-radius: 10px; font-size: 13.5px; font-family: inherit; color: #0f172a; background: #fff;
+  }
+  .pex-presets { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
+  .pex-preset {
+    border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8;
+    border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .pex-preset:hover { background: #dbeafe; }
+  .pex-preset.is-life { border-color: #c7d2fe; background: #eef2ff; color: #3730a3; }
+  .pex-preset.is-exp { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+  .pex-foot { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  @media print {
+    .pex-toolbar, .pex-overlay { display: none !important; }
+  }
+</style>
+
+<script>
+(function () {
+  "use strict";
+
+  const FB_URL_STORAGE = "ttt_kntt_2026_fb_url";
+  const FALLBACK_FB_URL = "https://tkd-giahao-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const LS_CACHE_KEY = "toanoi_parent_expiries_cache_v1";
+
+  let expiryMap = loadLocalCache(); // { [normalizedKey]: { account, displayName, mode, expireDate, expireMs, note, updatedAt } }
+  let dataVersion = 1;
+  let isMutatingDom = false;
+  let domSyncTimer = null;
+  let lastEnforcedKey = "";
+  let lastEnforceFetchAt = 0;
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function normalizeKey(raw) {
+    return String(raw || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9_-]/g, "_")
+      .replace(/_+/g, "_")
+      .replace(/^_|_$/g, "");
+  }
+
+  function getFbBaseUrl() {
+    try {
+      const saved = (localStorage.getItem(FB_URL_STORAGE) || "").trim();
+      if (saved && /^https?:\/\//i.test(saved)) return saved.replace(/\/+$/, "");
+    } catch (_) {}
+    return FALLBACK_FB_URL;
+  }
+
+  function loadLocalCache() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(LS_CACHE_KEY) || "{}");
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    } catch (_) {}
+    return {};
+  }
+
+  function saveLocalCache() {
+    try { localStorage.setItem(LS_CACHE_KEY, JSON.stringify(expiryMap)); } catch (_) {}
+  }
+
+  function toIsoDate(d) {
+    const dt = d instanceof Date ? d : new Date(d);
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+  }
+
+  function isoToEndOfDayMs(isoStr) {
+    const m = String(isoStr || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 23, 59, 59, 999).getTime();
+  }
+
+  function fmtVnDate(isoOrMs) {
+    if (!isoOrMs) return "";
+    if (typeof isoOrMs === "string" && /^\d{4}-\d{2}-\d{2}$/.test(isoOrMs)) {
+      const [y, m, d] = isoOrMs.split("-");
+      return `${d}/${m}/${y}`;
+    }
+    const d = new Date(isoOrMs);
+    if (!Number.isFinite(d.getTime())) return "";
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+  }
+
+  /* ==================== 1. ĐỒNG BỘ FIREBASE ==================== */
+  async function loadAllExpiriesFromCloud() {
+    try {
+      const resp = await fetch(`${getFbBaseUrl()}/math_app/parent_expiries.json?_t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) return expiryMap;
+      const data = await resp.json();
+      expiryMap = (data && typeof data === "object" && !Array.isArray(data)) ? data : {};
+      saveLocalCache();
+      dataVersion++;
+      syncParentTabUI();
+    } catch (_) {}
+    return expiryMap;
+  }
+
+  async function fetchSingleExpiryFromCloud(key) {
+    try {
+      const resp = await fetch(`${getFbBaseUrl()}/math_app/parent_expiries/${encodeURIComponent(key)}.json?_t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) return expiryMap[key] || null;
+      const rec = await resp.json();
+      if (rec && typeof rec === "object") {
+        expiryMap[key] = rec;
+      } else {
+        delete expiryMap[key];
+      }
+      saveLocalCache();
+      return rec || null;
+    } catch (_) {
+      return expiryMap[key] || null;
+    }
+  }
+
+  async function saveParentExpiry(key, payload) {
+    const resp = await fetch(`${getFbBaseUrl()}/math_app/parent_expiries/${encodeURIComponent(key)}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    expiryMap[key] = payload;
+    saveLocalCache();
+    dataVersion++;
+    tryPatchNativeParentRecord(key, payload);
+    syncParentTabUI();
+  }
+
+  async function removeParentExpiry(key) {
+    await fetch(`${getFbBaseUrl()}/math_app/parent_expiries/${encodeURIComponent(key)}.json`, { method: "DELETE" });
+    delete expiryMap[key];
+    saveLocalCache();
+    dataVersion++;
+    syncParentTabUI();
+  }
+
+  // Thử đồng bộ thêm vào dữ liệu phụ huynh gốc trong bộ nhớ nếu web có lưu sẵn mảng/đối tượng phụ huynh
+  function tryPatchNativeParentRecord(key, rec) {
+    const pools = [];
+    const globalNames = ["parents", "parentList", "parentAccounts", "users", "accounts", "DB", "db", "appData"];
+    for (const name of globalNames) {
+      try {
+        const val = window[name];
+        if (!val) continue;
+        if (Array.isArray(val)) pools.push(val);
+        else if (typeof val === "object") {
+          if (Array.isArray(val.parents)) pools.push(val.parents);
+          if (Array.isArray(val.users)) pools.push(val.users);
+          if (val.parents && typeof val.parents === "object") pools.push(Object.values(val.parents));
+        }
+      } catch (_) {}
+    }
+
+    for (const list of pools) {
+      for (const item of list) {
+        if (!item || typeof item !== "object") continue;
+        const itemKey = normalizeKey(item.username || item.user || item.account || item.email || item.phone || item.id);
+        if (itemKey !== key) continue;
+        if (rec.mode === "lifetime") {
+          item.lifetime = true;
+          item.isExpired = false;
+          item.trialExpired = false;
+          if ("expireAt" in item) item.expireAt = null;
+          if ("expiresAt" in item) item.expiresAt = null;
+          if ("trialEnd" in item) item.trialEnd = null;
+          if ("endDate" in item) item.endDate = "";
+        } else if (rec.mode === "expired") {
+          const past = Date.now() - 86400000;
+          item.lifetime = false;
+          item.isExpired = true;
+          if ("expireAt" in item) item.expireAt = past;
+          if ("expiresAt" in item) item.expiresAt = past;
+          if ("trialEnd" in item) item.trialEnd = past;
+          if ("endDate" in item) item.endDate = toIsoDate(past);
+        } else if (rec.expireMs) {
+          item.lifetime = false;
+          item.isExpired = Date.now() > rec.expireMs;
+          item.trialExpired = Date.now() > rec.expireMs;
+          if ("expireAt" in item) item.expireAt = rec.expireMs;
+          if ("expiresAt" in item) item.expiresAt = rec.expireMs;
+          if ("trialEnd" in item) item.trialEnd = rec.expireMs;
+          if ("endDate" in item) item.endDate = rec.expireDate;
+          if ("hanSuDung" in item) item.hanSuDung = rec.expireDate;
+        }
+      }
+    }
+  }
+
+  /* ==================== 2. TÌM TAB "PHỤ HUYNH ĐĂNG KÝ" & GẮN CỘT HẠN SỬ DỤNG ==================== */
+  function getAppUser() {
+    const getters = [
+      () => (typeof currentUser !== "undefined" ? currentUser : null),
+      () => (typeof curUser !== "undefined" ? curUser : null),
+      () => (typeof authUser !== "undefined" ? authUser : null),
+      () => window.currentUser,
+      () => window.curUser,
+      () => window.state?.user || window.state?.currentUser
+    ];
+    for (const fn of getters) {
+      try {
+        const u = fn();
+        if (u && typeof u === "object") return u;
+      } catch (_) {}
+    }
+    return null;
+  }
+
+  function isAdminUser(u) {
+    if (!u || typeof u !== "object") return false;
+    const r = String(u.role || u.type || "").toLowerCase().trim();
+    const un = String(u.username || u.user || u.account || "").toLowerCase().trim();
+    return r === "admin" || r === "superadmin" || u.isAdmin === true || un === "admin";
+  }
+
+  function findParentAdminPane() {
+    const adminPage = document.getElementById("page-admin");
+    const tabBar = document.getElementById("adminSubtabs");
+    if (!adminPage || !tabBar) return null;
+
+    const tabs = Array.from(tabBar.querySelectorAll(".subtab"));
+    const phTabIdx = tabs.findIndex((b) => /phụ\s*huynh/i.test(b.textContent || ""));
+    if (phTabIdx < 0) return null;
+
+    const phTab = tabs[phTabIdx];
+    const key = phTab.dataset.atab || "";
+    if (key) {
+      const byId = document.getElementById("atab-" + key) || adminPage.querySelector(`.subpane[data-atab="${CSS.escape(key)}"]`);
+      if (byId) return byId;
+    }
+    const panes = Array.from(adminPage.querySelectorAll(".subpane"));
+    return panes[phTabIdx] || null;
+  }
+
+  function extractRowAccountInfo(tr) {
+    // 1. Ưu tiên đọc từ data-* trên dòng hoặc nút bên trong
+    const dataHolder = tr.hasAttribute("data-username") || tr.hasAttribute("data-user") || tr.hasAttribute("data-account")
+      ? tr
+      : tr.querySelector("[data-username],[data-user],[data-account],[data-id],[data-uid]");
+
+    let username = "";
+    if (dataHolder) {
+      username = String(
+        dataHolder.dataset.username || dataHolder.dataset.user || dataHolder.dataset.account || dataHolder.dataset.id || dataHolder.dataset.uid || ""
+      ).trim();
+    }
+
+    // 2. Thử lấy từ thuộc tính onclick của các nút thao tác trong dòng (VD: deleteParent('ph_01'))
+    if (!username) {
+      const btns = Array.from(tr.querySelectorAll("button[onclick], a[onclick]"));
+      for (const b of btns) {
+        const oc = b.getAttribute("onclick") || "";
+        const m = oc.match(/\(\s*['"]([^'"]{2,45})['"]/);
+        if (m && !/^(true|false|edit|delete|approve|reject|parent|teacher)$/i.test(m[1])) {
+          username = m[1].trim();
+          break;
+        }
+      }
+    }
+
+    // 3. Đọc từ thẻ <code> hoặc các ô <td>
+    const tds = Array.from(tr.children).filter((el) => el.tagName === "TD" && !el.classList.contains("pex-td"));
+    if (!username) {
+      const codeEl = tr.querySelector("code");
+      if (codeEl && codeEl.textContent.trim().length >= 2) {
+        username = codeEl.textContent.trim();
+      }
+    }
+    if (!username) {
+      for (let i = 0; i < tds.length; i++) {
+        if (tds[i].querySelector("button")) continue;
+        const txt = (tds[i].textContent || "").trim();
+        if (!txt) continue;
+        if (i === 0 && /^\d{1,3}$/.test(txt)) continue; // Bỏ qua cột STT
+        if (/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(txt)) continue; // Bỏ qua ngày tháng
+        if (/^(hoạt động|đang mở|đã khóa|chờ duyệt|đã duyệt|hết hạn|dùng thử|phụ huynh)$/i.test(txt)) continue;
+        if (/^[a-zA-Z0-9._@-]{2,45}$/.test(txt)) {
+          username = txt;
+          break;
+        }
+      }
+    }
+    // Dự phòng cuối: lấy ô đầu tiên có chữ (sau STT)
+    if (!username) {
+      const fallbackCell = tds.find((td, idx) => !td.querySelector("button") && (idx > 0 || !/^\d{1,3}$/.test(td.textContent.trim())) && td.textContent.trim().length >= 2);
+      if (fallbackCell) username = fallbackCell.textContent.trim().split(/\s+/)[0];
+    }
+
+    if (!username) return null;
+    const key = normalizeKey(username);
+    if (!key || key === "admin") return null;
+
+    // Lấy tên hiển thị (ô chữ tiếng Việt khác username)
+    let displayName = username;
+    for (let i = 0; i < tds.length; i++) {
+      if (tds[i].querySelector("button")) continue;
+      const txt = (tds[i].textContent || "").trim();
+      if (txt && txt !== username && !/^\d{1,3}$/.test(txt) && !/^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(txt)) {
+        displayName = txt.slice(0, 40);
+        break;
+      }
+    }
+
+    return { key, username, displayName };
+  }
+
+  function renderStatusBadgeHtml(rec) {
+    if (!rec) {
+      return `<span class="pex-pill is-none">Chưa cài hạn</span>`;
+    }
+    if (rec.mode === "lifetime") {
+      return `<span class="pex-pill is-life">♾️ Vĩnh viễn</span>`;
+    }
+    if (rec.mode === "expired") {
+      return `<span class="pex-pill is-exp">🔴 Đã hết hạn</span>`;
+    }
+    const ms = rec.expireMs || isoToEndOfDayMs(rec.expireDate);
+    if (!ms) return `<span class="pex-pill is-none">Chưa cài hạn</span>`;
+
+    const daysLeft = Math.ceil((ms - Date.now()) / 86400000);
+    const dStr = fmtVnDate(rec.expireDate || ms);
+    if (daysLeft <= 0) {
+      return `<span class="pex-pill is-exp">🔴 Hết hạn (${esc(dStr)})</span>`;
+    }
+    if (daysLeft <= 5) {
+      return `<span class="pex-pill is-soon">🟠 ${esc(dStr)} · Còn ${daysLeft} ngày</span>`;
+    }
+    return `<span class="pex-pill is-ok">🟢 ${esc(dStr)} · Còn ${daysLeft} ngày</span>`;
+  }
+
+  function syncParentTabUI() {
+    const pane = findParentAdminPane();
+    if (!pane || isMutatingDom) return;
+
+    isMutatingDom = true;
+    try {
+      // 1. Gắn thanh công cụ quản lý hạn sử dụng ở đầu tab Phụ huynh đăng ký
+      let bar = pane.querySelector("#pexParentToolbar");
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "pexParentToolbar";
+        bar.className = "pex-toolbar";
+        pane.insertBefore(bar, pane.firstChild);
+      }
+      const totalManaged = Object.keys(expiryMap).length;
+      const expiredCount = Object.values(expiryMap).filter((r) =>
+        r && (r.mode === "expired" || (r.mode === "date" && (r.expireMs || isoToEndOfDayMs(r.expireDate)) < Date.now()))
+      ).length;
+
+      bar.innerHTML = `
+        <div><b>📅 Hạn sử dụng tài khoản Phụ huynh:</b> Đang quản lý <b>${totalManaged}</b> tài khoản${expiredCount ? ` · <span style="color:#b91c1c"><b>${expiredCount}</b> đã hết hạn</span>` : ""}</div>
+        <div class="pex-toolbar-actions">
+          <button type="button" class="pex-btn pex-btn-primary" id="pexQuickAddBtn">➕ Sửa / Cài hạn theo tên TK</button>
+          <button type="button" class="pex-btn" id="pexReloadBtn">🔄 Tải lại</button>
+        </div>
+      `;
+      bar.querySelector("#pexQuickAddBtn").onclick = () => openExpiryEditorModal({ key: "", username: "", displayName: "" }, true);
+      bar.querySelector("#pexReloadBtn").onclick = () => loadAllExpiriesFromCloud();
+
+      // 2. Gắn cột "Hạn sử dụng" và nút "📅 Sửa hạn" vào bảng Phụ huynh đăng ký
+      const tables = Array.from(pane.querySelectorAll("table"));
+      for (const tbl of tables) {
+        const headRow = tbl.querySelector("thead tr");
+        if (headRow && !headRow.querySelector(".pex-th")) {
+          const th = document.createElement("th");
+          th.className = "pex-th";
+          th.textContent = "Hạn sử dụng";
+          const lastTh = headRow.lastElementChild;
+          if (lastTh && /thao tác|hành động|xử lý|tùy chọn/i.test(lastTh.textContent || "")) {
+            headRow.insertBefore(th, lastTh);
+          } else {
+            headRow.appendChild(th);
+          }
+        }
+
+        const insertBeforeLast = Boolean(headRow && headRow.querySelector(".pex-th") !== headRow.lastElementChild);
+        const rows = Array.from(tbl.querySelectorAll("tbody tr"));
+
+        for (const tr of rows) {
+          if (tr.querySelector("td[colspan]")) continue;
+          const baseTds = Array.from(tr.children).filter((el) => el.tagName === "TD" && !el.classList.contains("pex-td"));
+          if (baseTds.length < 2) continue;
+
+          const info = extractRowAccountInfo(tr);
+          if (!info) continue;
+
+          const existingTd = tr.querySelector("td.pex-td");
+          if (existingTd && existingTd.dataset.pexVer === String(dataVersion) && existingTd.dataset.pexKey === info.key) {
+            continue;
+          }
+
+          const rec = expiryMap[info.key] || null;
+          const td = existingTd || document.createElement("td");
+          td.className = "pex-td";
+          td.dataset.pexKey = info.key;
+          td.dataset.pexVer = String(dataVersion);
+          td.innerHTML = `
+            <div class="pex-cell">
+              ${renderStatusBadgeHtml(rec)}
+              ${rec?.note ? `<div class="pex-note-sub" title="${esc(rec.note)}">📝 ${esc(rec.note)}</div>` : ""}
+              <button type="button" class="pex-btn" data-pex-edit="1">📅 Sửa hạn</button>
+            </div>
+          `;
+          td.querySelector("[data-pex-edit]").onclick = () => openExpiryEditorModal(info, false);
+
+          if (!existingTd) {
+            if (insertBeforeLast && tr.lastElementChild) {
+              tr.insertBefore(td, tr.lastElementChild);
+            } else {
+              tr.appendChild(td);
+            }
+          }
+        }
+      }
+    } finally {
+      isMutatingDom = false;
+    }
+  }
+
+  /* ==================== 3. HỘP THOẠI CHỈNH SỬA HẠN SỬ DỤNG PHỤ HUYNH ==================== */
+  function openExpiryEditorModal(info, allowEditUsername) {
+    document.getElementById("pexEditorOverlay")?.remove();
+    const curRec = info.key ? expiryMap[info.key] : null;
+
+    const defaultDate = curRec?.expireDate
+      || toIsoDate(Date.now() + 30 * 86400000);
+    const initMode = curRec?.mode || "date";
+
+    // Thu thập danh sách gợi ý tài khoản phụ huynh đang có trong bảng
+    const pane = findParentAdminPane();
+    const suggestions = [];
+    if (pane) {
+      pane.querySelectorAll("tbody tr").forEach((tr) => {
+        const it = extractRowAccountInfo(tr);
+        if (it && !suggestions.some((s) => s.key === it.key)) suggestions.push(it);
+      });
+    }
+    Object.values(expiryMap).forEach((r) => {
+      if (r?.account) {
+        const k = normalizeKey(r.account);
+        if (k && !suggestions.some((s) => s.key === k)) suggestions.push({ key: k, username: r.account, displayName: r.displayName || r.account });
+      }
+    });
+
+    const ov = document.createElement("div");
+    ov.id = "pexEditorOverlay";
+    ov.className = "pex-overlay";
+    ov.innerHTML = `
+      <div class="pex-modal" role="dialog" aria-modal="true">
+        <h3>📅 Chỉnh sửa hạn sử dụng tài khoản Phụ huynh</h3>
+        <p class="pex-modal-sub">${info.username ? `Tài khoản: <b>${esc(info.username)}</b>${info.displayName && info.displayName !== info.username ? ` (${esc(info.displayName)})` : ""}` : "Nhập tên đăng nhập tài khoản phụ huynh cần cài hoặc gia hạn."}</p>
+
+        ${allowEditUsername ? `
+          <div class="pex-field">
+            <label for="pexAccInput">Tên đăng nhập tài khoản Phụ huynh</label>
+            <input id="pexAccInput" list="pexParentList" value="${esc(info.username || "")}" placeholder="VD: phuhuynh01, ph_an...">
+            <datalist id="pexParentList">
+              ${suggestions.map((s) => `<option value="${esc(s.username)}">${esc(s.displayName)}</option>`).join("")}
+            </datalist>
+          </div>` : ""}
+
+        <div class="pex-field">
+          <label for="pexModeSel">Chế độ sử dụng</label>
+          <select id="pexModeSel">
+            <option value="date" ${initMode === "date" ? "selected" : ""}>📅 Có thời hạn đến ngày chọn bên dưới</option>
+            <option value="lifetime" ${initMode === "lifetime" ? "selected" : ""}>♾️ Vĩnh viễn (Không giới hạn thời gian)</option>
+            <option value="expired" ${initMode === "expired" ? "selected" : ""}>🔒 Khóa hết hạn ngay lập tức</option>
+          </select>
+        </div>
+
+        <div class="pex-field" id="pexDateWrap" ${initMode !== "date" ? "hidden" : ""}>
+          <label for="pexDateInp">Ngày hết hạn (hiệu lực đến hết 23:59 ngày này)</label>
+          <input type="date" id="pexDateInp" value="${esc(defaultDate)}">
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:4px">Chọn nhanh từ hôm nay:</div>
+        <div class="pex-presets">
+          <button type="button" class="pex-preset" data-days="3">+3 ngày</button>
+          <button type="button" class="pex-preset" data-days="30">+1 tháng</button>
+          <button type="button" class="pex-preset" data-days="90">+3 tháng</button>
+          <button type="button" class="pex-preset" data-days="180">+6 tháng</button>
+          <button type="button" class="pex-preset" data-days="365">+1 năm</button>
+          <button type="button" class="pex-preset is-life" data-mode="lifetime">♾️ Vĩnh viễn</button>
+          <button type="button" class="pex-preset is-exp" data-mode="expired">🔒 Hết hạn ngay</button>
+        </div>
+
+        <div class="pex-field">
+          <label for="pexNoteInp">Ghi chú (tùy chọn — chỉ Admin xem)</label>
+          <input id="pexNoteInp" value="${esc(curRec?.note || "")}" placeholder="VD: Đã đăng ký gói năm học 2026–2027">
+        </div>
+
+        <div id="pexErrMsg" style="font-size:12.5px;color:#b91c1c;font-weight:700;min-height:18px"></div>
+
+        <div class="pex-foot">
+          ${curRec ? `<button type="button" class="pex-btn pex-btn-danger" id="pexDelBtn" style="margin-right:auto">🗑️ Xóa hạn</button>` : ""}
+          <button type="button" class="pex-btn" id="pexCancelBtn">Hủy</button>
+          <button type="button" class="pex-btn pex-btn-primary" id="pexSaveBtn">💾 Lưu hạn sử dụng</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(ov);
+
+    const modeSel = ov.querySelector("#pexModeSel");
+    const dateWrap = ov.querySelector("#pexDateWrap");
+    const dateInp = ov.querySelector("#pexDateInp");
+    const errEl = ov.querySelector("#pexErrMsg");
+
+    modeSel.addEventListener("change", () => {
+      dateWrap.hidden = modeSel.value !== "date";
+    });
+
+    ov.querySelectorAll(".pex-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.dataset.mode) {
+          modeSel.value = btn.dataset.mode;
+          dateWrap.hidden = true;
+        } else if (btn.dataset.days) {
+          modeSel.value = "date";
+          dateWrap.hidden = false;
+          const days = Number(btn.dataset.days);
+          dateInp.value = toIsoDate(Date.now() + days * 86400000);
+        }
+      });
+    });
+
+    ov.querySelector("#pexCancelBtn").onclick = () => ov.remove();
+    ov.addEventListener("click", (e) => { if (e.target === ov) ov.remove(); });
+
+    const delBtn = ov.querySelector("#pexDelBtn");
+    if (delBtn) {
+      delBtn.onclick = async () => {
+        if (!confirm(`Xóa thiết lập hạn sử dụng của tài khoản "${info.username}"?`)) return;
+        delBtn.disabled = true;
+        try {
+          await removeParentExpiry(info.key);
+          ov.remove();
+          if (typeof showToast === "function") showToast("Đã xóa hạn sử dụng của tài khoản phụ huynh.");
+        } catch (e) {
+          errEl.textContent = "Lỗi xóa trên Firebase: " + (e.message || e);
+          delBtn.disabled = false;
+        }
+      };
+    }
+
+    ov.querySelector("#pexSaveBtn").onclick = async () => {
+      const accRaw = allowEditUsername ? (ov.querySelector("#pexAccInput")?.value.trim() || "") : info.username;
+      const key = normalizeKey(accRaw);
+      if (!key || key === "admin") {
+        errEl.textContent = "Vui lòng nhập tên đăng nhập tài khoản phụ huynh hợp lệ.";
+        return;
+      }
+
+      const mode = modeSel.value;
+      const expireDate = mode === "date" ? dateInp.value : "";
+      const expireMs = mode === "date" ? isoToEndOfDayMs(expireDate) : null;
+      if (mode === "date" && !expireMs) {
+        errEl.textContent = "Vui lòng chọn ngày hết hạn hợp lệ.";
+        return;
+      }
+
+      const saveBtn = ov.querySelector("#pexSaveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Đang lưu...";
+
+      const payload = {
+        account: accRaw,
+        displayName: info.displayName || accRaw,
+        mode,
+        expireDate,
+        expireMs,
+        note: ov.querySelector("#pexNoteInp")?.value.trim() || "",
+        updatedAt: Date.now()
+      };
+
+      try {
+        await saveParentExpiry(key, payload);
+        ov.remove();
+        if (typeof showToast === "function") {
+          const msg = mode === "lifetime"
+            ? `Đã cấp quyền vĩnh viễn cho tài khoản ${accRaw}!`
+            : (mode === "expired"
+              ? `Đã chuyển tài khoản ${accRaw} sang trạng thái hết hạn!`
+              : `Đã cập nhật hạn sử dụng của ${accRaw} đến hết ngày ${fmtVnDate(expireDate)}!`);
+          showToast(msg);
+        }
+      } catch (err) {
+        errEl.textContent = "Không lưu được lên Firebase (" + (err.message || err) + ").";
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Lưu hạn sử dụng";
+      }
+    };
+  }
+
+  /* ==================== 4. ÁP DỤNG KIỂM TRA HẠN KHI TÀI KHOẢN PHỤ HUYNH ĐĂNG NHẬP ==================== */
+  function showFallbackExpiredOverlay(accName, expText) {
+    if (document.getElementById("pexLockOverlay") || document.getElementById("temModalOverlay")) return;
+    const ov = document.createElement("div");
+    ov.id = "pexLockOverlay";
+    ov.className = "pex-overlay";
+    ov.innerHTML = `
+      <div class="pex-modal" style="text-align:center;border-color:#fde68a">
+        <h3 style="color:#b45309">⏳ Tài khoản Phụ huynh đã hết hạn sử dụng</h3>
+        <p class="pex-modal-sub">Tài khoản <b>${esc(accName)}</b>${expText ? ` đã hết hạn vào ngày <b>${esc(expText)}</b>` : " đã hết hạn"}. Vui lòng liên hệ Zalo <b>0937.707.001 (Nguyễn Minh Quân)</b> để gia hạn tiếp tục sử dụng.</p>
+        <div class="pex-foot" style="justify-content:center">
+          <a href="https://zalo.me/0937707001" target="_blank" rel="noopener" class="pex-btn pex-btn-primary" style="text-decoration:none;padding:9px 14px">💬 Nhắn Zalo gia hạn</a>
+          <button type="button" class="pex-btn" id="pexForceOutBtn" style="padding:9px 14px">🚪 Đăng xuất</button>
+        </div>
+      </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector("#pexForceOutBtn").onclick = () => {
+      const origC = window.confirm;
+      window.confirm = () => true;
+      try {
+        if (typeof doLogout === "function") doLogout();
+        else if (typeof logoutUser === "function") logoutUser();
+        else if (typeof logout === "function") logout();
+      } catch (_) {}
+      window.confirm = origC;
+      location.reload();
+    };
+  }
+
+  async function enforceForCurrentUser(forceFetch) {
+    const u = getAppUser();
+    if (!u || isAdminUser(u)) {
+      lastEnforcedKey = "";
+      return;
+    }
+
+    const rawId = String(u.username || u.user || u.account || u.email || u.phone || u.id || "").trim();
+    const key = normalizeKey(rawId);
+    if (!key) return;
+
+    const needFetch = forceFetch || key !== lastEnforcedKey || (Date.now() - lastEnforceFetchAt > 60000);
+    lastEnforcedKey = key;
+
+    let rec = expiryMap[key] || null;
+    if (needFetch) {
+      lastEnforceFetchAt = Date.now();
+      rec = await fetchSingleExpiryFromCloud(key);
+    }
+    if (!rec) return;
+
+    if (rec.mode === "lifetime") {
+      u.lifetime = true;
+      u.isExpired = false;
+      u.trialExpired = false;
+      return;
+    }
+
+    const expMs = rec.expireMs || isoToEndOfDayMs(rec.expireDate);
+    const isOverdue = rec.mode === "expired" || (rec.mode === "date" && expMs && Date.now() > expMs);
+
+    if (isOverdue) {
+      const expText = rec.mode === "date" ? fmtVnDate(rec.expireDate || expMs) : fmtVnDate(rec.updatedAt);
+      if (window.TrialExpireModal && typeof window.TrialExpireModal.show === "function") {
+        window.TrialExpireModal.show({
+          locked: true,
+          accountName: rawId || u.fullName || u.name || key,
+          expiredAtText: expText
+        });
+      } else {
+        showFallbackExpiredOverlay(rawId || key, expText);
+      }
+    }
+  }
+
+  window.ParentExpiryManager = {
+    reload: loadAllExpiriesFromCloud,
+    openEditor: openExpiryEditorModal,
+    getRecord: (username) => expiryMap[normalizeKey(username)] || null
+  };
+
+  function boot() {
+    loadAllExpiriesFromCloud();
+
+    const adminPage = document.getElementById("page-admin");
+    if (adminPage) {
+      const obs = new MutationObserver(() => {
+        if (isMutatingDom) return;
+        clearTimeout(domSyncTimer);
+        domSyncTimer = setTimeout(syncParentTabUI, 120);
+      });
+      obs.observe(adminPage, { childList: true, subtree: true });
+    }
+
+    const tabBar = document.getElementById("adminSubtabs");
+    if (tabBar) {
+      tabBar.addEventListener("click", (e) => {
+        const b = e.target.closest(".subtab");
+        if (b && /phụ\s*huynh/i.test(b.textContent || "")) {
+          setTimeout(() => {
+            loadAllExpiriesFromCloud();
+            syncParentTabUI();
+          }, 150);
+        }
+      });
+    }
+
+    setTimeout(() => {
+      syncParentTabUI();
+      enforceForCurrentUser(true);
+      setInterval(() => enforceForCurrentUser(false), 2000);
+    }, 500);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") enforceForCurrentUser(true);
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+<!-- ==================== HẾT MODULE QUẢN LÝ HẠN SỬ DỤNG TÀI KHOẢN PHỤ HUYNH ==================== -->
+<!-- ==================== ĐỒNG BỘ NÚT "IN TẤT CẢ MÃ ĐỀ (A4)" THEO CHUẨN "IN ĐỀ CHUẨN A4" ==================== -->
+<script>
+(function () {
+  "use strict";
+
+  function findButtonByText(regex, excludeRegex) {
+    const btns = Array.from(document.querySelectorAll("button"));
+    return btns.find((b) => {
+      const txt = (b.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt || !regex.test(txt)) return false;
+      if (excludeRegex && excludeRegex.test(txt)) return false;
+      return true;
+    }) || null;
+  }
+
+  function findScopeSelectNear(stdBtn) {
+    const card = stdBtn.closest("div, section, form") || document;
+    const selects = Array.from(card.querySelectorAll("select"));
+    for (const sel of selects) {
+      const opts = Array.from(sel.options || []);
+      if (opts.some((o) => /tất\s*cả\s*mã\s*đề/i.test(o.textContent || ""))) {
+        return sel;
+      }
+    }
+    return Array.from(document.querySelectorAll("select")).find((sel) =>
+      Array.from(sel.options || []).some((o) => /tất\s*cả\s*mã\s*đề/i.test(o.textContent || ""))
+    ) || null;
+  }
+
+  document.addEventListener("click", (e) => {
+    const clickedBtn = e.target.closest("button");
+    if (!clickedBtn) return;
+
+    const btnText = (clickedBtn.textContent || "").replace(/\s+/g, " ").trim();
+    // Bắt đúng nút "In tất cả mã đề (A4)" (không nhầm với nút "In đề chuẩn A4")
+    if (!/in\s*tất\s*cả\s*mã\s*đề/i.test(btnText) || /in\s*đề\s*chuẩn\s*a4/i.test(btnText)) {
+      return;
+    }
+
+    const stdPrintBtn = findButtonByText(/in\s*đề\s*chuẩn\s*a4/i, null);
+    if (!stdPrintBtn) return;
+
+    // Chặn kiểu in màn hình cũ và chuyển sang bộ xuất "In đề chuẩn A4" cho toàn bộ mã đề
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+
+    const scopeSel = findScopeSelectNear(stdPrintBtn);
+    let prevValue = null;
+    let changedScope = false;
+
+    if (scopeSel) {
+      prevValue = scopeSel.value;
+      const curOptText = scopeSel.options[scopeSel.selectedIndex]?.textContent || "";
+      // Nếu đang chọn chế độ 1 mã đề thì tạm chuyển sang "Xuất tất cả mã đề đã tạo"
+      if (!/tất\s*cả\s*mã\s*đề/i.test(curOptText)) {
+        const allOpt = Array.from(scopeSel.options).find((o) => /tất\s*cả\s*mã\s*đề/i.test(o.textContent || ""));
+        if (allOpt) {
+          scopeSel.value = allOpt.value;
+          scopeSel.dispatchEvent(new Event("change", { bubbles: true }));
+          changedScope = true;
+        }
+      }
+    }
+
+    stdPrintBtn.click();
+
+    if (scopeSel && changedScope && prevValue !== null) {
+      setTimeout(() => {
+        scopeSel.value = prevValue;
+        scopeSel.dispatchEvent(new Event("change", { bubbles: true }));
+      }, 200);
+    }
+  }, true);
+})();
+</script>
+<!-- ==================== HẾT ĐỒNG BỘ IN TẤT CẢ MÃ ĐỀ CHUẨN A4 ==================== -->
 </body>
 </html>
