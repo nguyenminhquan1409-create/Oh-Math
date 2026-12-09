@@ -9338,7 +9338,7 @@ html.force-desktop-view #nav a.nav-en-promo {
             <label class="small" style="display:flex;align-items:center;gap:7px;cursor:pointer"><input id="mtIncludeKey" type="checkbox" checked> In kèm Đáp án &amp; Biểu điểm tất cả mã đề</label>
           </div>
           <div class="mt-stack-actions">
-            <button type="button" class="btn primary" id="btnBuildMultiExam">✨ Sinh bộ đề kiểm tra</button>
+            <button type="button" class="btn primary" id="btnBuildMultiExam">✨ Tạo bộ đề kiểm tra</button>
             <button type="button" class="btn teal" id="btnPrintMultiExam" disabled>🖨️ In tất cả mã đề (A4)</button>
           </div>
         </div>
@@ -26433,7 +26433,7 @@ ${JSON.stringify(safeTpl)}`;
 })();
 </script>
 <!-- ==================== HẾT MODULE THÔNG BÁO HẾT HẠN DÙNG THỬ ==================== -->
-<!-- ==================== TOÁN ƠI ! — BỘ MODULE HỢP NHẤT (V1.4 - CHỐNG TRÀN KHUNG, HOA 8/3 & TRĂNG-CÂY ĐA SẮC NÉT) ==================== -->
+<!-- ==================== TOÁN ƠI ! — BỘ MODULE HỢP NHẤT (V1.5 - PHÂN QUYỀN CÔNG VĂN 7991 (CHỈ GV & ADMIN) · HÌNH LỄ HỘI & GỌN NHẸ) ==================== -->
 <style id="toanOiAddonsStyle">
 /* ==========================================================================
    TOÁN ƠI ! — ADDONS.CSS (GỘP GỌN & TỐI ƯU HIỆU NĂNG)
@@ -27507,6 +27507,12 @@ html {
   .st-theme-pill { display: none !important; }
 }
 
+/* 10. PHÂN QUYỀN KHỐI CÔNG VĂN 7991: CHỈ HIỆN VỚI GIÁO VIÊN & ADMIN */
+body:not(.toanoi-can-7991) #cv7991ControlBox,
+body:not(.toanoi-can-7991) .cv7991-box {
+  display: none !important;
+}
+
 /* 8. QUY TẮC IN A4 ĐỒNG BỘ */
 @media print {
   .toanoi-sticky-topbar {
@@ -27628,6 +27634,9 @@ html {
     },
 
     getAppUser() {
+      const authOv = document.getElementById("authOverlay");
+      if (authOv && !authOv.hidden) return null;
+
       const getters = [
         () => (typeof currentUser !== "undefined" ? currentUser : null),
         () => (typeof curUser !== "undefined" ? curUser : null),
@@ -27642,6 +27651,13 @@ html {
           if (u && typeof u === "object") return u;
         } catch (_) {}
       }
+      try {
+        const raw = sessionStorage.getItem("ttt_kntt_2026_session_v1") || localStorage.getItem("ttt_kntt_2026_session_v1");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        }
+      } catch (_) {}
       return null;
     },
 
@@ -29623,6 +29639,61 @@ html {
           scopeSel.value = prevValue;
           scopeSel.dispatchEvent(new Event("change", { bubbles: true }));
         }, 200);
+      }
+    }
+  };
+
+  /* ==================== 5B. PHÂN QUYỀN KHỐI CÔNG VĂN 7991 (CHỈ HIỆN VỚI GV & ADMIN) ==================== */
+  const Cv7991RoleGuard = {
+    canView() {
+      const authOv = document.getElementById("authOverlay");
+      if (authOv && !authOv.hidden) return false;
+
+      // 1. Ưu tiên đọc thẻ vai trò chuẩn trên giao diện (#userRoleTag)
+      const roleTag = document.getElementById("userRoleTag");
+      if (roleTag) {
+        if (roleTag.classList.contains("role-admin") || roleTag.classList.contains("role-teacher")) {
+          return true;
+        }
+        if (roleTag.classList.contains("role-parent") || roleTag.classList.contains("role-student")) {
+          return false;
+        }
+      }
+
+      // 2. Đọc từ phiên đăng nhập (sessionStorage / localStorage / currentUser)
+      const u = Core.getAppUser();
+      if (u && typeof u === "object") {
+        const r = String(u.role || u.type || u.perm || "").toLowerCase().trim();
+        if (r === "admin" || r === "superadmin" || r === "teacher" || r === "gv" || u.isAdmin === true || u.isTeacher === true) {
+          return true;
+        }
+        if (r === "parent" || r === "ph" || r === "student" || r === "hs" || r === "guest" || u.isTrial === true) {
+          return false;
+        }
+      }
+
+      // 3. Dự phòng theo 2 tab đặc quyền Quản trị / Quản lý học sinh
+      const navAdmin = document.getElementById("navAdmin");
+      const navStudents = document.getElementById("navStudents");
+      if ((navAdmin && !navAdmin.hidden) || (navStudents && !navStudents.hidden)) {
+        return true;
+      }
+      return false;
+    },
+
+    sync() {
+      const allowed = Cv7991RoleGuard.canView();
+      document.body.classList.toggle("toanoi-can-7991", allowed);
+
+      const box = document.getElementById("cv7991ControlBox");
+      if (box) {
+        box.hidden = !allowed;
+        if (!allowed) {
+          const chk = document.getElementById("chkCv7991Profile");
+          if (chk && chk.checked) chk.checked = false;
+          const panel = document.getElementById("cv7991HeaderPanel");
+          if (panel) panel.classList.remove("open");
+        }
       }
     }
   };
@@ -32357,6 +32428,7 @@ html {
     syncDomNow() {
       Core.runSafely(() => {
         StickyTopBar.init();
+        Cv7991RoleGuard.sync();
         VisualGallery.installHooks();
         MathBlankBox.upgradeInRoot(document.body, false, false);
         IqEquationFix.cleanInRoot(document.body);
@@ -32382,6 +32454,7 @@ html {
 
     heartbeat() {
       if (document.hidden) return;
+      Cv7991RoleGuard.sync();
       const uInfo = Core.detectUserIdentity();
 
       if (!uInfo) {
@@ -32486,7 +32559,7 @@ html {
   };
 
   window.ToanOiAddons = {
-    version: "1.4-seasonal-unified",
+    version: "1.5-role7991-unified",
     syncNow: Scheduler.syncDomNow,
     reloadData: () => Promise.all([
       VisualGallery.loadDisabledFromCloud(),
